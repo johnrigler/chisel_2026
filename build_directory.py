@@ -117,7 +117,8 @@ def directory_listing(folder, dest, site):
     entries = sorted((p for p in folder.iterdir() if not p.name.startswith(".")
                       and not p.is_symlink() and p != dest),
                      key=lambda p: (not p.is_dir(), p.name.lower()))
-    parent = folder.parent / "index.html" if folder != site else None
+    parent = (site / "directory.html" if folder.parent == site else
+              folder.parent / "index.html") if folder != site else None
     label = str(folder.relative_to(site)) if folder != site else "chisel_2026"
     body = nav(dest, site, parent) + "<h1>" + e(label) + "/</h1><ul>"
     for p in entries:
