@@ -130,3 +130,8 @@ if count != 1:
     raise SystemExit("Upstream cache declaration changed.")
 page.write_text(html)
 worker.write_text(sw)
+
+# Compile static block views after assembling the existing Portal.
+from build_blocks import generate
+
+generate(out)
