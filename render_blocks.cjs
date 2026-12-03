@@ -56,11 +56,78 @@ async function main() {
 body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overflow:visible}
 .archive-transaction{margin:0;padding:.35rem 0;border-top:1px solid #8886}
 .archive-transaction .portalStreamItem{margin:0;max-width:100%}
-.archive-transaction .portalStreamRow{cursor:default;min-width:0}
-.archive-transaction .portalStreamTitle{white-space:normal;overflow-wrap:anywhere}
+/* Serialized rows no longer have the live expand button. Use named
+   areas so removing controls cannot shift content into a metadata column. */
+.archive-transaction .portalStreamItem .portalStreamRow{
+  display:grid;grid-template-columns:104px minmax(0,1fr) max-content minmax(0,auto);
+  grid-template-areas:"thumb time coin finance" "thumb title title title";
+  align-items:start;gap:6px 12px;padding:10px;min-width:0;min-height:0;
+  box-sizing:border-box;cursor:default
+}
+.archive-transaction .portalStreamItem .portalStreamRow:not(:has(.portalStreamThumb img)){
+  grid-template-columns:minmax(0,1fr) max-content minmax(0,auto);
+  grid-template-areas:"time coin finance" "title title title"
+}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamThumb{
+  grid-area:thumb;display:flex;visibility:visible;width:104px;height:56px
+}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamThumb:not(:has(img)){display:none}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamTime{
+  grid-area:time;display:block;min-width:0;width:auto;white-space:normal;overflow-wrap:anywhere
+}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamCoin{
+  grid-area:coin;display:block;justify-self:start;width:auto;min-width:0
+}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamFinance{
+  grid-area:finance;min-width:0;white-space:normal;overflow-wrap:anywhere
+}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamFinance:empty{display:none}
+.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamTitle{
+  grid-area:title;display:block;min-width:0;width:100%;max-width:none;
+  box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
+  word-break:normal;overflow:visible;text-overflow:clip;
+  -webkit-line-clamp:unset;line-height:1.45
+}
+.archive-transaction .portalStreamTitle :is(.portalStreamHeading,.portalStreamOpReturn,.portalStreamMetadata){
+  display:block;max-width:none;min-width:0;width:auto;white-space:pre-wrap;
+  overflow-wrap:anywhere;word-break:normal;overflow:visible;-webkit-line-clamp:unset
+}
+@media(max-width:600px){
+  .archive-transaction .portalStreamItem .portalStreamRow{
+    grid-template-columns:80px minmax(0,1fr) max-content;
+    grid-template-areas:"thumb time coin" "title title title" "finance finance finance"
+  }
+  .archive-transaction .portalStreamItem .portalStreamRow:not(:has(.portalStreamThumb img)){
+    grid-template-columns:minmax(0,1fr) max-content;
+    grid-template-areas:"time coin" "title title" "finance finance"
+  }
+  .archive-transaction .portalStreamItem .portalStreamRow>.portalStreamThumb{width:80px;height:46px}
+}
 .archive-source{display:block;font-size:.75rem;overflow-wrap:anywhere;padding:.25rem}
 .archive-transaction img{max-width:100%;object-fit:contain}
 `);
+    // Guard against the live grid's positional columns returning after
+    // serialization. Test real archive CSS with and without thumbnails.
+    const check = await context.newPage();
+    try {
+      for (const width of [375, 600, 930, 1280]) {
+        await check.setViewportSize({width,height:800});
+        await check.setContent('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+
+          fs.readFileSync(cssFile,"utf8")+'</style>'+
+          [false,true].map(thumb=>'<article class="archive-transaction"><div class="portalStreamItem isCompactGeneric"><div class="portalStreamRow">'+
+            '<span class="portalStreamThumb '+(thumb?'':'isEmpty')+'">'+(thumb?'<img alt="thumbnail">':'')+'</span>'+
+            '<a class="portalStreamTime">2026-11-22 12:00 UTC</a><span class="portalStreamCoin">BSV</span>'+
+            '<span class="portalStreamTitle"><span class="portalStreamOpReturn">'+
+            'Example archived payload '.repeat(8)+'</span></span><span class="portalStreamFinance"></span></div></div></article>').join(""));
+        const bad = await check.evaluate(()=>[...document.querySelectorAll(".portalStreamRow")].some(row=>{
+          const w=row.getBoundingClientRect().width;
+          const t=row.querySelector(".portalStreamTitle").getBoundingClientRect().width;
+          return t < w*.65 || row.scrollWidth > row.clientWidth+2;
+        }));
+        if(bad) throw Error("Static row layout regression at "+width+"px");
+      }
+      console.log("Static row layout checked at 375, 600, 930 and 1280px");
+    } finally {await check.close();}
     const files=[];
     function walk(dir,depth=0) {
       if (depth>3) return;
@@ -172,7 +239,7 @@ body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overfl
       }
       let n=0;
       html=html.replace(rowPattern,()=>replacements[n++]);
-      html=html.replace("<style>",'<link rel="stylesheet" href="'+escape(rel(file,cssFile))+'"><style>');
+      html=html.replace("<style>",'<link rel="stylesheet" href="'+escape(rel(file,cssFile))+'?rev=archive-row-v2"><style>');
       fs.writeFileSync(file,html);
     }
     console.log("Native Chisel rows:",rendered,"fallbacks:",failed,JSON.stringify([...reasons].slice(0,15)));
