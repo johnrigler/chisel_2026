@@ -60,7 +60,15 @@ for file in ("archive.json", "chisel.portal.config.json"):
 page = out / "index.html"
 html = page.read_text()
 html, count = re.subn(r"<script>\s*\(function\(\)\{\s*if\(document\.body\.dataset\.mode!==\"portal\"\)return;\s*const list=document\.getElementById\(\"portalTransactionList\"\);.*?</script>", "", html, flags=re.S)
-if count != 1:
+if count == 0:
+    # Preserve shared bundle functions, disable its global feed boot preview.
+    bundle = out / "chisel.bundle.js"
+    b = bundle.read_text()
+    needle = 'if(document.body.dataset.mode!=="portal")return;'
+    if b.count(needle) != 1:
+        raise SystemExit("Upstream bundle boot preview changed.")
+    bundle.write_text(b.replace(needle, "return; // Archive disables global boot preview.", 1))
+elif count != 1:
     raise SystemExit("Upstream boot preview changed; review archive build.")
 page.write_text(html)
 # Namespace the recent-feed cache so archive previews do not inherit the main feed.
@@ -103,7 +111,7 @@ html = html.replace('value="https://rigler.org/chisel_data/"', 'value=""', 1)
 html = re.sub(r'(<script src="chisel\.portal\.js\?rev=)[^"]+', r'\g<1>archive-isolation-v1', html)
 page.write_text(html)
 worker = out / "service-worker.js"
-worker.write_text(worker.read_text().replace("-shell-v71", "-shell-v71-isolation1"))
+worker.write_text(re.sub(r"(-shell-v\d+)(';)", r"\g<1>-isolation2\g<2>", worker.read_text(), count=1))
 
 # Keep browser tabs short and archive-specific, including after app startup.
 tab_title = m.group(1) if m else "Legacy" if name.lower() == "chisel_legacy" else "Template"
@@ -131,6 +139,13 @@ if count != 1:
 page.write_text(html)
 worker.write_text(sw)
 
+# YAML rendering is a required publication contract, not a cosmetic option.
+if "function yamlTextForRow(" not in portal.read_text():
+    raise SystemExit("Pinned core predates shared YAML rendering.")
+if not (out / "chisel.bundle.js").is_file():
+    raise SystemExit("Missing shared payload/link renderer.")
+if ".portalYamlPre" not in (out / "chisel.portal.mobile.css").read_text():
+    raise SystemExit("Missing YAML whitespace stylesheet.")
 # Compile static block views after assembling the existing Portal.
 from build_blocks import generate
 

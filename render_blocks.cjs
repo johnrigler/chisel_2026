@@ -18,7 +18,8 @@ const selected = scripts.slice(0,end+1).filter(s=>!s.startsWith("http") &&
 const family = scripts.find(s=>s.split("?")[0]==="chisel.bitcoin-family.js");
 if (family) selected.push(family);
 const styles = [...shell.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
-  .map(m=>m[1]).join("\n");
+  .map(m=>m[1]).join("\n") + "\n" +
+  fs.readFileSync(path.join(site,"chisel.portal.mobile.css"),"utf8");
 if (!styles.includes(".portalStreamRow")) throw Error("Pinned Portal CSS missing");
 const escape = s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
   .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -51,6 +52,44 @@ async function main() {
       if (!window.CHISEL_PORTAL?.renderStreamItem || !window.CHISEL_PORTAL?.extractSummary)
         throw Error("Chisel rendering API unavailable");
     });
+    // Exercise the same public API used by interactive Portal rows.
+    // This is representative decoded data, not a claim about a real TXID.
+    await tab.evaluate(()=>{
+      const api=window.CHISEL_PORTAL;
+      const yaml="--- register hashtag x.com\n  targets:\n    - DBxYoUTUBE\n  url: https://example.com/post\n";
+      const txid="9".repeat(64);
+      const raw={coin:"evm",chainId:137,hash:"0x"+txid,
+        tx:{hash:"0x"+txid,blockNumber:98175019,timeStamp:1795987200},
+        decoded:{kind:"chisel.logRecord",message:yaml}};
+      const index={coin:"evm",ticker:"POL",chainId:"137",contractName:"mogwai"};
+      const row={key:"evmChisel:"+txid,coin:"evm",sourceId:"evmChisel",txid,
+        index,raw,summary:api.extractSummary(raw,index)};
+      function assertYaml(holder, label) {
+        const blocks=holder.querySelectorAll("pre[data-format=yaml]");
+        if(blocks.length!==1)throw Error(label+": expected exactly one YAML pre; got "+blocks.length);
+        if(!blocks[0].textContent.startsWith(yaml))
+          throw Error(label+": YAML whitespace changed");
+        if(blocks[0].querySelectorAll("a").length!==1 ||
+           blocks[0].querySelector("a").textContent!=="https://example.com/post")
+          throw Error(label+": only the URL should be linked");
+        if(holder.querySelector(".portalEvmMediaThumb"))throw Error(label+": spurious media preview");
+      }
+      const holder=document.createElement("div");
+      const node=api.renderStreamItem(holder,row,{expanded:false});
+      assertYaml(holder,"collapsed");
+      if(node.querySelector(".portalStreamCoin")?.textContent!=="POL")
+        throw Error("Polygon label regression");
+      if(node.querySelector(".portalStreamTitle"))throw Error("YAML in ordinary stream title");
+      api.renderStreamItem(null,row,{item:node,expanded:true});
+      assertYaml(holder,"expanded");
+      api.renderStreamItem(null,row,{item:node,expanded:false});
+      assertYaml(holder,"collapsed again");
+      const record=document.createElement("div");
+      api.appendPortalInlineDetails(record,row,{recordPage:true});
+      assertYaml(record,"record page");
+    });
+    console.log("YAML contract passed: collapse, expand, collapse again, record page");
+    if(process.argv.includes("--check-only"))return;
     fs.writeFileSync(cssFile,styles + `
 /* Static archive: native row styles, without the application shell. */
 body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overflow:visible}
@@ -82,12 +121,13 @@ body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overfl
   grid-area:finance;min-width:0;white-space:normal;overflow-wrap:anywhere
 }
 .archive-transaction .portalStreamItem .portalStreamRow>.portalStreamFinance:empty{display:none}
-.archive-transaction .portalStreamItem .portalStreamRow>.portalStreamTitle{
+.archive-transaction .portalStreamItem .portalStreamRow>:is(.portalStreamTitle,.portalStreamYaml){
   grid-area:title;display:block;min-width:0;width:100%;max-width:none;
   box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
   word-break:normal;overflow:visible;text-overflow:clip;
   -webkit-line-clamp:unset;line-height:1.45
 }
+.archive-transaction .portalStreamYaml .portalYamlPre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible;margin:0}
 .archive-transaction .portalStreamTitle :is(.portalStreamHeading,.portalStreamOpReturn,.portalStreamMetadata){
   display:block;max-width:none;min-width:0;width:auto;white-space:pre-wrap;
   overflow-wrap:anywhere;word-break:normal;overflow:visible;-webkit-line-clamp:unset
@@ -196,6 +236,8 @@ body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overfl
                 try{const img=document.createElement("img");img.src=c.toDataURL("image/png");img.alt="Chisel graphic";c.replaceWith(img);}
                 catch(_){c.remove();}
               }
+              // Static pages have no [more] control: retain all YAML.
+              node.querySelectorAll("pre[data-format=yaml]").forEach(p=>p.removeAttribute("data-preview"));
               // Strip interactive application controls and executable markup.
               node.querySelectorAll("script,iframe,object,embed,form,input,textarea,select,button,video,audio,svg,style,link,meta").forEach(x=>x.remove());
               for(const el of [node,...node.querySelectorAll("*")]){
@@ -239,7 +281,7 @@ body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overfl
       }
       let n=0;
       html=html.replace(rowPattern,()=>replacements[n++]);
-      html=html.replace("<style>",'<link rel="stylesheet" href="'+escape(rel(file,cssFile))+'?rev=archive-row-v2"><style>');
+      html=html.replace("<style>",'<link rel="stylesheet" href="'+escape(rel(file,cssFile))+'?rev=archive-row-v3"><style>');
       fs.writeFileSync(file,html);
     }
     console.log("Native Chisel rows:",rendered,"fallbacks:",failed,JSON.stringify([...reasons].slice(0,15)));
