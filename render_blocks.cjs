@@ -87,8 +87,42 @@ async function main() {
       const record=document.createElement("div");
       api.appendPortalInlineDetails(record,row,{recordPage:true});
       assertYaml(record,"record page");
+
+      // Literal multiline text is not YAML. Test both native ledger carriers.
+      const bash="function example() {\n    printf '%s\\n' \"$1\"\n\n    return 0\n}\n";
+      const utf8 = new TextEncoder().encode(bash);
+      const hex = Array.from(utf8,b=>b.toString(16).padStart(2,"0")).join("");
+      const fixtures=[
+        {coin:"evm",chainId:"137",sourceId:"evmChisel",raw:{coin:"evm",chainId:137,
+          hash:"0x"+"8".repeat(64),decoded:{kind:"chisel.logRecord",message:bash},
+          tx:{hash:"0x"+"8".repeat(64),blockNumber:98175019,timeStamp:1795987200}}},
+        {coin:"litecoin",chainId:"",sourceId:"litecoin",raw:{txid:"7".repeat(64),
+          time:1795987200,vout:[{n:0,value:0,scriptPubKey:{hex:"6a4c"+utf8.length.toString(16).padStart(2,"0")+hex}}]}}
+      ];
+      for (const fixture of fixtures) {
+        const id=String(fixture.raw.txid||fixture.raw.hash).replace(/^0x/,"");
+        const ix={coin:fixture.coin,ticker:fixture.coin==="evm"?"POL":"LTC",chainId:fixture.chainId};
+        const row={key:fixture.sourceId+":"+id,txid:id,coin:fixture.coin,sourceId:fixture.sourceId,
+          raw:fixture.raw,index:ix,summary:api.extractSummary(fixture.raw,ix)};
+        const target=document.createElement("div");
+        function assertCode(container) {
+          const pre=container.querySelectorAll("pre[data-format=text]");
+          if(pre.length!==1 || pre[0].textContent!==bash)
+            throw Error(fixture.coin+": multiline payload lost or changed");
+          if(container.querySelector("pre[data-format=yaml]"))throw Error("Bash incorrectly labelled YAML");
+        }
+        const node=api.renderStreamItem(target,row,{expanded:false});
+        assertCode(target);
+        api.renderStreamItem(null,row,{item:node,expanded:true});
+        assertCode(target);
+        api.renderStreamItem(null,row,{item:node,expanded:false});
+        assertCode(target);
+        const record=document.createElement("div");
+        api.appendPortalInlineDetails(record,row,{recordPage:true});
+        assertCode(record);
+      }
     });
-    console.log("YAML contract passed: collapse, expand, collapse again, record page");
+    console.log("YAML and literal multiline contract passed: collapse, expand, collapse again, record page");
     if(process.argv.includes("--check-only"))return;
     fs.writeFileSync(cssFile,styles + `
 /* Static archive: native row styles, without the application shell. */
@@ -237,7 +271,7 @@ body{display:block;max-width:72rem;margin:0 auto;padding:1rem;height:auto;overfl
                 catch(_){c.remove();}
               }
               // Static pages have no [more] control: retain all YAML.
-              node.querySelectorAll("pre[data-format=yaml]").forEach(p=>p.removeAttribute("data-preview"));
+              node.querySelectorAll("pre[data-format]").forEach(p=>p.removeAttribute("data-preview"));
               // Strip interactive application controls and executable markup.
               node.querySelectorAll("script,iframe,object,embed,form,input,textarea,select,button,video,audio,svg,style,link,meta").forEach(x=>x.remove());
               for(const el of [node,...node.querySelectorAll("*")]){

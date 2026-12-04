@@ -26,6 +26,8 @@ jobs:
           path: core
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - name: Check EVM duplicate protection and release
+        run: node --test core/tests/evm-write.test.mjs core/tests/version-release.test.mjs
       - name: Assemble archive
         run: python3 build_archive.py core _site "${GITHUB_REPOSITORY##*/}"
       - name: Install build-only browser renderer
@@ -33,7 +35,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/chisel-render" --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/chisel-render/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Require YAML presentation contract
+      - name: Require YAML and multiline presentation contract
         env:
           CHISEL_PLAYWRIGHT: ${{ runner.temp }}/chisel-render/node_modules/playwright
         run: node render_blocks.cjs _site --check-only

@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 import os
+import shutil
 import re
 
 TXID = re.compile(r"(?:0x)?([0-9a-f]{64})\.json", re.I)
@@ -45,7 +46,7 @@ def write_page(path, title, body, style=STYLE):
 
 
 def nav(page, site, parent=None):
-    links = [link(relative(page, site / "index.html"), "Archive home", True)]
+    links = [link(relative(page, site / "browse.html"), "Directory home", True)]
     if parent:
         links.append(link(relative(page, parent), "../ Parent"))
     return '<nav>' + ' '.join(links) + '</nav>'
@@ -136,13 +137,16 @@ def generate(site):
     portal = site / "portal.html"
     if portal.exists() or not root.is_file():
         raise ValueError("Expected a fresh assembled archive")
-    root.rename(portal)
+    shutil.copy2(root, portal)
     # Keep the interactive app at the same directory depth so its
     # relative assets and manifest references still resolve.
     html = portal.read_text(encoding="utf-8")
     html = html.replace('href="blocks/">Browse archived blocks',
                         'href="blocks/index.html">Browse archived blocks')
+    html = html.replace('href="blocks/index.html">Browse archived blocks</a>',
+                        'href="blocks/index.html">Browse archived blocks</a> · <a href="browse.html">Directory tree</a>', 1)
     portal.write_text(html, encoding="utf-8")
+    root.write_text(html, encoding="utf-8")
     blocks = site / "blocks/index.html"
     html = blocks.read_text(encoding="utf-8")
     html = html.replace('href="../">Chisel Portal',
@@ -165,13 +169,12 @@ def generate(site):
     worker = site / "service-worker.js"
     if worker.is_file():
         s = worker.read_text(encoding="utf-8")
-        s = s.replace("'./index.html'", "'./portal.html'")
-        s = s.replace("'./', './portal.html'", "'./portal.html'")
+        # Keep the interactive index.html as the root and offline shell.
         s = re.sub(r"(const CACHE = '[^']+)(';)", r"\g<1>-directory-v1\g<2>", s)
         # Directory navigation is network-first and must not turn
         # missing directories into a cached interactive application.
         s = s.replace("if (isNav) {\n        const shell", 
-                      "if (isNav && url.pathname.endsWith('/portal.html')) {\n        const shell")
+                      "if (isNav && (url.pathname.endsWith('/portal.html') || url.pathname.endsWith('/index.html') && url.pathname === new URL('./index.html',self.registration.scope).pathname || url.pathname === new URL('./',self.registration.scope).pathname)) {\n        const shell")
         worker.write_text(s, encoding="utf-8")
 
     outer = """<header><h1>chisel_2026</h1>
@@ -185,7 +188,7 @@ def generate(site):
 an index.html. Use Parent to climb the filesystem; use Archive home to
 reset. The block view shows preserved records, not necessarily every
 transaction on the ledger. Source JSON links are original archive files.
-The Portal is an optional interactive application.</p>
+The interactive Portal is the archive home page.</p>
 <p>Pages are generated at publication time. The graphical renderer may
 fall back to text when a record cannot be rendered. Refresh this outer
 page to return to the root directory.</p></details></header>
@@ -200,7 +203,7 @@ if (location.hash || new URLSearchParams(location.search).has("mode") ||
     new URLSearchParams(location.search).has("opreturn"))
   location.replace("portal.html"+location.search+location.hash);
 </script>"""
-    write_page(root, "chisel_2026", outer, STYLE + """
+    write_page(site / "browse.html", "chisel_2026 directories", outer, STYLE + """
 body{margin:0;min-height:100vh;display:flex;flex-direction:column}
 header{padding:.6rem 1rem;border-bottom:1px solid #8886}
 h1{font-size:1.25rem;margin:0}header p{margin:.35rem 0;font-size:.875rem}

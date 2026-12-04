@@ -146,6 +146,14 @@ if not (out / "chisel.bundle.js").is_file():
     raise SystemExit("Missing shared payload/link renderer.")
 if ".portalYamlPre" not in (out / "chisel.portal.mobile.css").read_text():
     raise SystemExit("Missing YAML whitespace stylesheet.")
+# All modified assets must carry the same core-derived revision.
+revision = cfg["core"]["ref"][:12] + "-archive"
+for filename in ("index.html", "service-worker.js"):
+    target = out / filename
+    source = target.read_text()
+    source = re.sub(r"((?:chisel\.portal(?:\.store)?|chisel\.bundle)\.js\?rev=)[A-Za-z0-9_-]+",
+                    lambda match: match.group(1) + revision, source)
+    target.write_text(source)
 # Compile static block views after assembling the existing Portal.
 from build_blocks import generate
 
