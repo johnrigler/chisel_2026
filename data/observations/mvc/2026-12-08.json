@@ -1,0 +1,28 @@
+{
+  "schema": "chisel-provider-observation-v1",
+  "coin": "mvc",
+  "symbol": "SPACE",
+  "observedAt": "2026-12-08T07:09:31Z",
+  "source": "https://api.microvisionchain.com/open-api-mvc/block/info",
+  "provenance": "User-supplied Termux curl HTTP 200 response; not independently fetched by Chisel",
+  "httpStatus": 200,
+  "accessControlAllowOrigin": "*",
+  "response": {
+    "chain": "main",
+    "blocks": 202173,
+    "headers": 202173,
+    "bestBlockHash": "00000000000000006608a014dad11bed3a7e7fb9883bbe105c6f1e9c3be7b530",
+    "difficulty": "45862245.7282",
+    "medianTime": 1796702414,
+    "chainwork": "000000000000000000000000000000000000000000149860885c7e7bf2b550b2",
+    "networkHashPerSecond": "280289610527224",
+    "mempoolTxCount": 105,
+    "mempoolUsage": 921819,
+    "estimatedBlockSize": 4273602
+  },
+  "coverage": {
+    "enumeratedBlocks": 0,
+    "archivedTransactions": 0
+  },
+  "note": "Provider tip observation only; neither complete block enumeration nor a canonical transaction record. Earlier tested block 100000 belongs to 2024."
+}
