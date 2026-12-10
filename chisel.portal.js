@@ -74,6 +74,7 @@ const ARCHIVE_LOW = 1767225600; const ARCHIVE_HIGH = 1798761600; const ARCHIVE_N
     portalFilterLitecoin: true,
     portalFilterBitcoin: true,
     portalFilterBsv: true,
+    portalFilterMvc: true,
     portalFilterDogecoin: true,
     portalFilterEcash: true,
     portalFilterEvmGomez: true,
@@ -4176,7 +4177,7 @@ const ARCHIVE_LOW = 1767225600; const ARCHIVE_HIGH = 1798761600; const ARCHIVE_N
   }
 
   const PORTAL_FILTER_IDS = [
-    "digibyte", "ravencoin", "litecoin", "bitcoin", "bsv", "dogecoin", "ecash", "evmGomez", "evmJethro", "evmChisel", "evmPolygonThunderword", "other"
+    "digibyte", "ravencoin", "litecoin", "bitcoin", "bsv", "mvc", "dogecoin", "ecash", "evmGomez", "evmJethro", "evmChisel", "evmPolygonThunderword", "other"
   ];
 
   function portalFilterConfigKey(id) {
@@ -10394,6 +10395,8 @@ function getPortalFirstCharacter() {
     if (focusJethro) focusJethro.onclick = function () { focusPortalSources(["evmJethro"]); };
     const focusBsv = $("#portalFocusBsvButton");
     if (focusBsv) focusBsv.onclick = function () { focusPortalSources(["bsv"]); };
+    const focusMvc = $("#portalFocusMvcButton");
+    if (focusMvc) focusMvc.onclick = function () { focusPortalSources(["mvc"]); };
     const showAll = $("#portalShowAllSourcesButton");
     if (showAll) showAll.onclick = function () { focusPortalSources(PORTAL_FILTER_IDS.slice()); };
 
