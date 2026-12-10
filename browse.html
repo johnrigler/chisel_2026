@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>chisel_2026 directories</title><style>
+:root{color-scheme:light dark;font:16px system-ui,sans-serif}
+body{margin:1rem;line-height:1.5}a{color:inherit}
+nav{display:flex;gap:1rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+ul{list-style:none;padding-left:0}li{padding:.2rem 0}
+a{overflow-wrap:anywhere}small{opacity:.75}
+code{overflow-wrap:anywhere}
+
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+header{padding:.6rem 1rem;border-bottom:1px solid #8886}
+h1{font-size:1.25rem;margin:0}header p{margin:.35rem 0;font-size:.875rem}
+header nav{margin:.5rem 0}iframe{border:0;width:100%;flex:1;min-height:65vh}
+</style></head><body><header><h1>chisel_2026</h1>
+<nav><a href="directory.html" target="archive">Root directory</a>
+<a href="blocks/index.html" target="archive">Block catalog</a>
+<a href="portal.html">Chisel Portal</a>
+<a href="directory.html">Unframed tree</a>
+<a href="https://github.com/johnrigler/chisel_2026">GitHub source</a></nav>
+<details open><summary>Archive notes and instructions</summary>
+<p>Walk from chain to block to TXID byte directory. Every directory has
+an index.html. Use Parent to climb the filesystem; use Archive home to
+reset. The block view shows preserved records, not necessarily every
+transaction on the ledger. Source JSON links are original archive files.
+The interactive Portal is the archive home page.</p>
+<p>Pages are generated at publication time. The graphical renderer may
+fall back to text when a record cannot be rendered. Refresh this outer
+page to return to the root directory.</p></details></header>
+<iframe name="archive" title="Archive directory tree" src="directory.html"
+sandbox="allow-same-origin allow-top-navigation-by-user-activation allow-popups"></iframe>
+<noscript><p><a href="directory.html">Browse directories directly</a></p></noscript>
+<script>
+// Existing compact record URLs and old Portal query links still work.
+if (location.hash || new URLSearchParams(location.search).has("mode") ||
+    new URLSearchParams(location.search).has("txid") ||
+    new URLSearchParams(location.search).has("coin") ||
+    new URLSearchParams(location.search).has("opreturn"))
+  location.replace("portal.html"+location.search+location.hash);
+</script></body></html>
