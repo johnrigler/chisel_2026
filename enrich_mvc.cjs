@@ -8,7 +8,7 @@ for (const name of ["chisel.bsv.media.js","chisel.portal.payload.js","chisel.tra
 const api = globalThis.CHISEL_TRANSFORM;
 const catalog = path.join(root,"data/index/portal.index.json");
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
-const revision = "metaid-public-v1";
+const revision = "metaid-public-v2";
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
 for (const row of doc.transactions) {
@@ -45,7 +45,10 @@ for (const row of doc.transactions) {
     examined++;
   } catch(error) {errors++;console.warn(txid,error.message);}
 }
+console.log(JSON.stringify({examined,images,text,skipped,errors}));
+if(errors) {
+  console.error("Enrichment failed; catalog not replaced; raw custody unchanged.");
+  process.exit(1);
+}
 const tmp=catalog+".tmp";
 fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
-console.log(JSON.stringify({examined,images,text,skipped,errors}));
-if(errors) console.warn("Some records could not be enriched; custody unchanged.");

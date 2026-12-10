@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: 4d06d0e985e2e76ee6d53dbbaf4ac4cc0f87e77b
+          ref: 55746ce148e2c804d2158efabef3cc1bb6faebb8
           path: scanner
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -58,6 +58,8 @@ jobs:
           python3 chisel_2026/test_mvc_ingest.py -v
           node --test scanner/tests/chisel-transform.test.mjs scanner/tests/version-release.test.mjs
       - name: Enrich preserved MVC transactions and publish derived assets
+        # Retry after preservation; a derived-data error must not stop raw custody.
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -110,7 +112,6 @@ jobs:
             fi
             if ((status != 0)); then exit "$status"; fi
             python3 "$root/mvc_ingest.py" preserve "$root" "$stage"
-            python3 "$root/audit_mvc.py" "$root" || echo "::warning::Archive audit reports inconsistencies; raw custody remains independent."
             cd "$root"
             git add -- data/coverage/mvc data/index/portal.index.json data/manifest.json
             if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
@@ -119,6 +120,8 @@ jobs:
             git commit -m "Preserve MVC transaction selection at height $height"
             # Never force or overwrite a concurrent archive writer.
             timeout 90s git push origin HEAD:main
+            # Raw custody is durable before a failed integrity check stops the run.
+            python3 "$root/audit_mvc.py" "$root"
             completed=$((completed + 1))
             echo "Durably preserved $completed scan attempt(s); last height $height"
           done

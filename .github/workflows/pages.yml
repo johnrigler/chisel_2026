@@ -2,6 +2,15 @@ name: Deploy Chisel archive
 on:
   push:
     branches: [main]
+    # Ingestion-only pushes deploy once, after the worker finishes successfully.
+    paths-ignore:
+      - '.github/workflows/mvc-ingest.yml'
+      - 'mvc_ingest.py'
+      - 'test_mvc_ingest.py'
+      - 'selective_scan.py'
+      - 'archive_layout.py'
+      - 'enrich_mvc.cjs'
+      - 'archive.json'
   workflow_dispatch:
   workflow_run:
     workflows: [MVC archive ingestion pilot]
@@ -16,6 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
