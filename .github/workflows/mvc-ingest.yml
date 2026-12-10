@@ -115,8 +115,29 @@ jobs:
                   raise ValueError("Symlink in destination")
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(item, target)
+          # Index the same selected records that were just preserved.
+          catalog = root / "data/index/portal.index.json"
+          index = json.loads(catalog.read_text())
+          rows = {(row["coin"], row["txid"]): row for row in index["transactions"]}
+          for item in sorted((stage / "data/coverage/mvc").glob("[0-9]*.json")):
+              block = json.loads(item.read_text())
+              for txid in block["selectedTxids"]:
+                  raw = f'transactions/mvc/{block["height"]}/{txid[:2]}/{txid}.json'
+                  rows[("mvc", txid)] = {
+                      "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
+                      "rawPath": raw, "streamLabel": "MVC archive",
+                      "summary": {"txid": txid, "coin": "mvc", "ticker": "SPACE",
+                                  "blockTime": block["blockTime"], "blockHeight": block["height"],
+                                  "title": "MVC transaction"},
+                  }
+          index["transactions"] = list(rows.values())
+          catalog.write_text(json.dumps(index, indent=2) + "\n")
+          manifest = root / "data/manifest.json"
+          doc = json.loads(manifest.read_text())
+          doc["records"] = len(rows)
+          manifest.write_text(json.dumps(doc, indent=2) + "\n")
           PY
-          git add -- data/coverage/mvc
+          git add -- data/coverage/mvc data/index/portal.index.json data/manifest.json
           if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
           git diff --cached --stat
           if git diff --cached --quiet; then exit 0; fi
