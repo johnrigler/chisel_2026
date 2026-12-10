@@ -217,6 +217,7 @@ def generate(site):
         if changed:
             path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
+    from archive_layout import block_path
     networks = defaultdict(list)
     for network, h in blocks:
         networks[network].append(h)
@@ -257,6 +258,11 @@ def generate(site):
                     if len(times) > 1:
                         body += " to " + e(timestamp(times[-1])) + " (multiple timestamps)"
                     body += "</p>"
+                if network == "mvc" and len(times) == 1:
+                    inventory = site / block_path("mvc", h, times[0]) / "block.json"
+                    if inventory.is_file():
+                        body += "<p>" + link(relative(dest, inventory), "Complete ordered TXID inventory (JSON)") + "</p>"
+                        body += "<p>" + link(relative(dest, inventory.parent / "index.html"), "Physical week/block directory") + "</p>"
                 if hashes:
                     body += "<p>Recorded block hash(es): <code>" + e(", ".join(hashes)) + "</code></p>"
                 for txid in ids[n*PAGE_SIZE:(n+1)*PAGE_SIZE]:
@@ -272,6 +278,9 @@ def generate(site):
                     body += "</article>"
                 body += "<nav>" + " ".join(nav) + "</nav>"
                 page(dest, f"{network} {h}", body)
+        if network == "mvc":
+            chain_links.insert(0, "<li>" + link(relative(chain_page, rawroot / "mvc/index.html"),
+                                                  "Browse physical ISO-week directories") + "</li>")
         page(chain_page, network, "<nav>" + link(relative(chain_page, root),
              "All chains") + "</nav><h1>" + e(network) + "</h1><ul>" +
              "".join(chain_links) + "</ul>")

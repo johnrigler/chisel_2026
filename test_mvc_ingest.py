@@ -76,5 +76,34 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(r["selectedTxids"], ["b"])
 
 
+class LayoutTests(unittest.TestCase):
+    def test_iso_week_boundary(self):
+        from archive_layout import week_label
+        from datetime import datetime, timezone
+        stamp = datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp()
+        self.assertEqual(week_label(stamp), "2026-W53")
+
+    def test_inventory_is_independent_of_custody(self):
+        from archive_layout import write_inventory, stage_transaction
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            stage = Path(tmp) / "stage"
+            ids = ["a" * 64, "b" * 64]
+            stamp = 1796709070
+            inv = write_inventory(stage, "mvc", 10, stamp, "c" * 64, "d" * 64, ids, "test")
+            self.assertEqual(inv.relative_to(stage).as_posix(),
+                             "data/transactions/mvc/2026-W50/10/block.json")
+            self.assertEqual(json.loads(inv.read_text())["txids"], ids)
+            tx = {"coin": "mvc", "blockHeight": 10, "blockTime": stamp,
+                  "blockHash": "c" * 64, "txid": ids[0], "hex": "00"}
+            rel = stage_transaction(root, stage, tx)
+            self.assertEqual(rel.parent.parent, inv.relative_to(stage).parent)
+            self.assertFalse((stage / rel.parent.parent / "bb" / (ids[1] + ".json")).exists())
+            legacy = root / "data/transactions/mvc/10/aa" / (ids[0] + ".json")
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text(json.dumps(tx))
+            self.assertEqual(stage_transaction(root, stage, tx), legacy.relative_to(root))
+
+
 if __name__ == "__main__":
     unittest.main()

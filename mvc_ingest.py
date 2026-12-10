@@ -11,6 +11,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     import time
     import uuid
     from selective_scan import select_slice
+    from archive_layout import write_inventory, stage_transaction
     sys.path.insert(0, str(scanner / "tools"))
     import mvc_skulker as mvc
     state = root / "data/coverage/mvc/pilot.json"
@@ -37,6 +38,8 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         stamp = int(block["timestamp"]) // 1000
         if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
             raise ValueError("Archive year boundary; no writes")
+        write_inventory(stage, "mvc", height, stamp, block["blockHash"],
+                        block["merkleRoot"], ids, mvc.BASE)
         def fetch_verified(ordinal, txid):
             raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
             if len(raw) > 80 * 1024 * 1024:
@@ -48,7 +51,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
                       blockOrdinal=ordinal, source=mvc.BASE, txidVerified=True)
             return tx
         coverage = select_slice(ids, fetch_verified, lambda tx: mvc.reasons(tx, 1000),
-                                lambda tx: mvc.save(stage, tx), start=start, deadline=deadline)
+                                lambda tx: stage_transaction(root, stage, tx), start=start, deadline=deadline)
         coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
                         enumerationComplete=True)
         # The ordered inventory was Merkle-verified. Do not publish if a
@@ -106,6 +109,8 @@ def preserve(root, stage):
         print("Catalog unavailable; raw records preserved:", exc, file=sys.stderr)
         return
     for item in sorted((stage / "data/transactions/mvc").rglob("*.json")):
+        if item.name == "block.json":
+            continue
         tx = json.loads(item.read_text())
         txid = tx["txid"]
         raw = item.relative_to(stage / "data").as_posix()

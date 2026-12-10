@@ -9,7 +9,7 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0,
     import json
     if not 0 <= start <= len(ids):
         raise ValueError("Invalid start ordinal")
-    selected, unavailable = [], []
+    selected, unavailable, observations = [], [], []
     ordinal, verified, size = start, 0, 0
     stop = "end"
     while ordinal < len(ids):
@@ -24,6 +24,9 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0,
             unavailable.append({"ordinal": ordinal, "txid": txid, "reason": str(exc)[:300]})
             ordinal += 1
             continue
+        observation = {"ordinal": ordinal, "txid": txid,
+                       "size": tx.get("size"), "selectionReasons": reasons,
+                       "preserved": False}
         if reasons:
             tx["selectionReasons"] = reasons
             n = len((json.dumps(tx, ensure_ascii=False, indent=2) + "\n").encode())
@@ -35,10 +38,13 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0,
             else:
                 retain(tx)
                 selected.append(txid)
+                observation["preserved"] = True
                 size += n
+        observations.append(observation)
         verified += 1
         ordinal += 1
     return {"startOrdinal": start, "nextOrdinal": ordinal,
             "enumerated": len(ids), "verified": verified, "selected": len(selected),
-            "selectedTxids": selected, "unavailable": unavailable, "stop": stop,
+            "selectedTxids": selected, "unavailable": unavailable, "observations": observations,
+            "stop": stop,
             "complete": start == 0 and ordinal == len(ids) and not unavailable}

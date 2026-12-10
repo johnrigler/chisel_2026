@@ -7,6 +7,7 @@ on:
       - 'mvc_ingest.py'
       - 'test_mvc_ingest.py'
       - 'selective_scan.py'
+      - 'archive_layout.py'
   workflow_dispatch:
     inputs:
       max_blocks:

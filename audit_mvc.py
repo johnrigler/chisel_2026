@@ -50,13 +50,15 @@ def audit(root):
             selected.add(txid)
             relative = f"transactions/mvc/{height}/{txid[:2]}/{txid}.json"
             row = index.get(("mvc", txid))
-            require(row is not None and row["rawPath"] == relative,
+            from archive_layout import transaction_path
+            weekly = transaction_path("mvc", height, receipt["blockTime"], txid).relative_to("data").as_posix()
+            require(row is not None and row["rawPath"] in (relative, weekly),
                     f"Missing or incorrect catalog path: {txid}")
             summary = row["summary"]
             require(summary["blockHeight"] == height and
                     summary["blockTime"] == receipt["blockTime"],
                     f"Catalog metadata differs from receipt: {txid}")
-            raw = read(data / relative)
+            raw = read(data / row["rawPath"])
             require(raw["coin"] == "mvc" and raw["txid"] == txid and
                     raw["txidVerified"] is True and
                     raw["blockHeight"] == height and
