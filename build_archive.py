@@ -44,6 +44,9 @@ for relative in paths:
         t = summary.get("blockTime") or row.get("blockTime")
         if not isinstance(t, (int, float)) or isinstance(t, bool) or not (t > 0 and low <= t < high):
             raise SystemExit("Missing or out-of-scope UTC blockTime: " + str(row.get("txid")))
+# Verify preserved MVC receipts before publishing any static output.
+from audit_mvc import audit
+audit(ROOT)
 out.mkdir()
 # Copy the browser application, not upstream transaction collections or server tools.
 for item in core.iterdir():
