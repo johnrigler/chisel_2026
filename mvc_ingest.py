@@ -27,7 +27,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     p = stage / "data/coverage/mvc"
     p.mkdir(parents=True, exist_ok=True)
     info = {"height": height, "source": mvc.BASE,
-            "scannerRef": "08b8d8e0dc8042114db5e23a9cc68ffcc2937086"}
+            "scannerRef": "4d06d0e985e2e76ee6d53dbbaf4ac4cc0f87e77b"}
     try:
         block, ids = mvc.block_ids(api, height)
     except (OSError, ValueError, KeyError) as exc:
@@ -114,6 +114,8 @@ def preserve(root, stage):
         tx = json.loads(item.read_text())
         txid = tx["txid"]
         raw = item.relative_to(stage / "data").as_posix()
+        if ("mvc", txid) in rows and rows[("mvc", txid)].get("rawPath") == raw:
+            continue
         rows[("mvc", txid)] = {
             "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
             "rawPath": raw, "streamLabel": "MVC archive",

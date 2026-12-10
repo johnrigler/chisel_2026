@@ -8,6 +8,8 @@ on:
       - 'test_mvc_ingest.py'
       - 'selective_scan.py'
       - 'archive_layout.py'
+      - 'enrich_mvc.cjs'
+      - 'archive.json'
   workflow_dispatch:
     inputs:
       max_blocks:
@@ -43,13 +45,32 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: 08b8d8e0dc8042114db5e23a9cc68ffcc2937086
+          ref: 4d06d0e985e2e76ee6d53dbbaf4ac4cc0f87e77b
           path: scanner
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Verify scanner and archive worker
         run: |
           python3 scanner/tests/test_mvc_skulker.py -v
           python3 chisel_2026/test_mvc_ingest.py -v
+          node --test scanner/tests/chisel-transform.test.mjs scanner/tests/version-release.test.mjs
+      - name: Enrich preserved MVC transactions and publish derived assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          cd "$root"
+          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          git add -- data/index/portal.index.json
+          if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Enrich MVC records with shared Chisel transform"
+          timeout 90s git push origin HEAD:main
       - name: Preserve selective transaction slices
         shell: bash
         env:
@@ -102,3 +123,18 @@ jobs:
             echo "Durably preserved $completed scan attempt(s); last height $height"
           done
           echo "Batch completed: $completed scan attempt(s)"
+      - name: Enrich newly preserved MVC transactions
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          cd "$root"
+          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          git add -- data/index/portal.index.json
+          if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Enrich MVC records with shared Chisel transform"
+          timeout 90s git push origin HEAD:main

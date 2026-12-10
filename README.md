@@ -48,3 +48,7 @@ The [MVC Skulker](https://github.com/johnrigler/chisel/blob/08b8d8e0dc8042114db5
     python3 tools/mvc_skulker.py --start 202173 --blocks 100 --archives ~/mnt
 
 The first scan is dry-run; the last writes local files only. Review and index local selections before committing. Coordinate with the GitHub pilot to avoid concurrent conflicting writes. Local hardware and rigler.org are optional for the pilot, not required.
+
+## Shared JavaScript enrichment
+
+The ingestion job runs `node enrich_mvc.cjs . /path/to/pinned/chisel` before and after scanning. It uses Chisel's shared browser transform, writes derived public MetaID text and image metadata into the catalog, and extracts complete signature-matched raster payloads under `data/assets/mvc/`. The asset name includes its SHA-256 digest. Raw transactions remain unchanged. It is incremental and requires no npm packages or FileProxy. Actual resized thumbnails and broader MetaID variants are not yet implemented. The archive pins the same core revision for ingestion and Pages.
