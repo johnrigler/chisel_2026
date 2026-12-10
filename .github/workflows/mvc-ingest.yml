@@ -1,0 +1,126 @@
+name: MVC archive ingestion pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mvc-ingest.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 10 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: mvc-archive-ingestion
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          path: chisel_2026
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: johnrigler/chisel
+          ref: 08b8d8e0dc8042114db5e23a9cc68ffcc2937086
+          path: scanner
+          persist-credentials: false
+      - name: Verify scanner
+        run: python3 scanner/tests/test_mvc_skulker.py -v
+      - name: Scan at most one complete block into a staging checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mvc-stage/chisel_2026"
+          python3 - "$RUNNER_TEMP/mvc-stage" <<'PY'
+          import datetime as dt
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scanner/tools")
+          import mvc_skulker as mvc
+          root = Path("chisel_2026")
+          state = root / "data/coverage/mvc/pilot.json"
+          previous = json.loads(state.read_text()) if state.exists() else None
+          height = previous["nextHeight"] if previous else 202173
+          if type(height) is not int or height < 1:
+              raise ValueError("Invalid checkpoint")
+          api = mvc.API(.35)
+          tip = api.get("/block/info")
+          if tip.get("chain") != "main" or height > int(tip["blocks"]) - 6:
+              raise ValueError("Expected sufficiently confirmed MVC mainnet block")
+          block, ids = mvc.block_ids(api, height)
+          if len(ids) > 500:
+              raise ValueError("Pilot limit: more than 500 transactions; checkpoint unchanged")
+          stamp = int(block["timestamp"]) // 1000
+          if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
+              raise ValueError("Archive year boundary; no writes")
+          stage = Path(sys.argv[1]) / "chisel_2026"
+          selected = []
+          size = 0
+          for ordinal, txid in enumerate(ids):
+              raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
+              if len(raw) > 2_000_000:
+                  raise ValueError("Pilot transaction byte limit exceeded")
+              tx = mvc.decode(raw)
+              if tx["txid"] != txid:
+                  raise ValueError("TXID mismatch")
+              why = mvc.reasons(tx, 1000)
+              if why:
+                  tx.update(blockHeight=height, blockHash=block["blockHash"],
+                            blockTime=stamp, blockOrdinal=ordinal, source=mvc.BASE,
+                            txidVerified=True, selectionReasons=why)
+                  size += len(json.dumps(tx).encode())
+                  if size > 8_000_000:
+                      raise ValueError("Pilot selected data byte limit exceeded")
+                  mvc.save(stage, tx)
+                  selected.append(txid)
+          if api.get("/block/" + str(height)).get("blockHash") != block["blockHash"]:
+              raise ValueError("Block changed during scan")
+          coverage = {"height": height, "blockHash": block["blockHash"],
+                      "blockTime": stamp, "enumerated": len(ids), "verified": len(ids),
+                      "selected": len(selected), "selectedTxids": selected,
+                      "source": mvc.BASE, "scannerRef": "08b8d8e0dc8042114db5e23a9cc68ffcc2937086"}
+          p = stage / "data/coverage/mvc"
+          p.mkdir(parents=True, exist_ok=True)
+          (p / (str(height) + ".json")).write_text(json.dumps(coverage, indent=2) + "\n")
+          (p / "pilot.json").write_text(json.dumps({"nextHeight": height - 1,
+              "lastCompleteHeight": height, "lastBlockHash": block["blockHash"]}, indent=2) + "\n")
+          print(json.dumps(coverage, indent=2))
+          PY
+      - name: Preserve verified files and checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd chisel_2026
+          python3 - "$RUNNER_TEMP/mvc-stage/chisel_2026" <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          import sys
+          stage = Path(sys.argv[1])
+          root = Path.cwd()
+          for item in sorted(stage.rglob("*.json")):
+              relative = item.relative_to(stage)
+              target = root / relative
+              if target.exists() and relative.as_posix() != "data/coverage/mvc/pilot.json":
+                  if target.is_symlink() or json.loads(target.read_text()) != json.loads(item.read_text()):
+                      raise ValueError("Existing record differs: " + str(relative))
+                  continue
+              if any(p.is_symlink() for p in [target, *target.parents]):
+                  raise ValueError("Symlink in destination")
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(item, target)
+          PY
+          git add -- data/coverage/mvc
+          if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
+          git diff --cached --stat
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Preserve verified MVC block selection"
+          git push origin HEAD:main
