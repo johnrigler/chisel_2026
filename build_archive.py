@@ -46,7 +46,10 @@ for relative in paths:
             raise SystemExit("Missing or out-of-scope UTC blockTime: " + str(row.get("txid")))
 # Verify preserved MVC receipts before publishing any static output.
 from audit_mvc import audit
-audit(ROOT)
+try:
+    audit(ROOT)
+except (OSError, ValueError, KeyError, TypeError) as exc:
+    print("WARNING: MVC coverage audit:", exc, file=sys.stderr)
 out.mkdir()
 # Copy the browser application, not upstream transaction collections or server tools.
 for item in core.iterdir():

@@ -4,61 +4,78 @@ import argparse
 from pathlib import Path
 
 
-def scan(root, stage, scanner):
+def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     import datetime as dt
     import json
-    from pathlib import Path
     import sys
+    import time
+    import uuid
+    from selective_scan import select_slice
     sys.path.insert(0, str(scanner / "tools"))
     import mvc_skulker as mvc
     state = root / "data/coverage/mvc/pilot.json"
-    previous = json.loads(state.read_text()) if state.exists() else None
-    height = previous["nextHeight"] if previous else 202173
+    previous = json.loads(state.read_text()) if state.exists() else {}
+    height = height_override if height_override is not None else previous.get("nextHeight", 202173)
     if type(height) is not int or height < 1:
         raise ValueError("Invalid checkpoint")
+    deadline = time.monotonic() + seconds
     api = mvc.API(.35)
-    if previous and api.get("/block/" + str(previous["lastCompleteHeight"])).get("blockHash") != previous["lastBlockHash"]:
-        raise ValueError("Previously completed block changed; checkpoint unchanged")
     tip = api.get("/block/info")
     if tip.get("chain") != "main" or height > int(tip["blocks"]) - 6:
         raise ValueError("Expected sufficiently confirmed MVC mainnet block")
-    block, ids = mvc.block_ids(api, height)
-    if len(ids) > 500:
-        raise ValueError("Pilot limit: more than 500 transactions; checkpoint unchanged")
-    stamp = int(block["timestamp"]) // 1000
-    if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
-        raise ValueError("Archive year boundary; no writes")
-    selected = []
-    size = 0
-    for ordinal, txid in enumerate(ids):
-        raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
-        if len(raw) > 2_000_000:
-            raise ValueError("Pilot transaction byte limit exceeded")
-        tx = mvc.decode(raw)
-        if tx["txid"] != txid:
-            raise ValueError("TXID mismatch")
-        why = mvc.reasons(tx, 1000)
-        if why:
-            tx.update(blockHeight=height, blockHash=block["blockHash"],
-                      blockTime=stamp, blockOrdinal=ordinal, source=mvc.BASE,
-                      txidVerified=True, selectionReasons=why)
-            size += len(json.dumps(tx).encode())
-            if size > 32_000_000:
-                raise ValueError("Pilot selected data byte limit exceeded")
-            mvc.save(stage, tx)
-            selected.append(txid)
-    if api.get("/block/" + str(height)).get("blockHash") != block["blockHash"]:
-        raise ValueError("Block changed during scan")
-    coverage = {"height": height, "blockHash": block["blockHash"],
-                "blockTime": stamp, "enumerated": len(ids), "verified": len(ids),
-                "selected": len(selected), "selectedTxids": selected,
-                "source": mvc.BASE, "scannerRef": "08b8d8e0dc8042114db5e23a9cc68ffcc2937086"}
     p = stage / "data/coverage/mvc"
     p.mkdir(parents=True, exist_ok=True)
-    (p / (str(height) + ".json")).write_text(json.dumps(coverage, indent=2) + "\n")
-    (p / "pilot.json").write_text(json.dumps({"nextHeight": height - 1,
-        "lastCompleteHeight": height, "lastBlockHash": block["blockHash"]}, indent=2) + "\n")
-    print(json.dumps(coverage, indent=2))
+    info = {"height": height, "source": mvc.BASE,
+            "scannerRef": "08b8d8e0dc8042114db5e23a9cc68ffcc2937086"}
+    try:
+        block, ids = mvc.block_ids(api, height)
+    except (OSError, ValueError, KeyError) as exc:
+        coverage = dict(info, complete=False, enumerationComplete=False,
+                        startOrdinal=start, nextOrdinal=start, stop="enumeration-error",
+                        error=str(exc)[:500], selectedTxids=[])
+    else:
+        stamp = int(block["timestamp"]) // 1000
+        if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
+            raise ValueError("Archive year boundary; no writes")
+        def fetch_verified(ordinal, txid):
+            raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
+            if len(raw) > 80 * 1024 * 1024:
+                raise ValueError("Individual raw transaction requires segmented storage")
+            tx = mvc.decode(raw)
+            if tx["txid"] != txid:
+                raise ValueError("TXID mismatch")
+            tx.update(blockHeight=height, blockHash=block["blockHash"], blockTime=stamp,
+                      blockOrdinal=ordinal, source=mvc.BASE, txidVerified=True)
+            return tx
+        coverage = select_slice(ids, fetch_verified, lambda tx: mvc.reasons(tx, 1000),
+                                lambda tx: mvc.save(stage, tx), start=start, deadline=deadline)
+        coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
+                        enumerationComplete=True)
+        # The ordered inventory was Merkle-verified. Do not publish if a
+        # known reorg invalidates that observation.
+        try:
+            current = api.get("/block/" + str(height)).get("blockHash")
+        except (OSError, ValueError, KeyError) as exc:
+            coverage.update(complete=False, stop="final-check-unavailable", error=str(exc)[:500])
+        else:
+            if current != block["blockHash"]:
+                raise ValueError("Block changed during scan")
+        if coverage["complete"]:
+            receipt = {key: coverage[key] for key in (
+                "height", "blockHash", "blockTime", "enumerated", "verified", "selected",
+                "selectedTxids", "source", "scannerRef")}
+            existing = root / "data/coverage/mvc" / (str(height) + ".json")
+            if not existing.exists():
+                (p / existing.name).write_text(json.dumps(receipt, indent=2) + "\n")
+    attempt = p / "attempts" / str(height) / (uuid.uuid4().hex + ".json")
+    attempt.parent.mkdir(parents=True, exist_ok=True)
+    attempt.write_text(json.dumps(coverage, indent=2) + "\n")
+    if height_override is None:
+        cursor = dict(previous, nextHeight=height - 1, lastExaminedHeight=height)
+        if coverage["complete"]:
+            cursor.update(lastCompleteHeight=height, lastBlockHash=coverage["blockHash"])
+        (p / "pilot.json").write_text(json.dumps(cursor, indent=2) + "\n")
+    print(json.dumps(coverage, indent=2), flush=True)
 
 
 def preserve(root, stage):
@@ -77,25 +94,30 @@ def preserve(root, stage):
             raise ValueError("Symlink in destination")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(item, target)
-    # Index the same selected records that were just preserved.
+    # Catalog is derived from independently preserved transaction files,
+    # not from complete block receipts.
     catalog = root / "data/index/portal.index.json"
-    index = json.loads(catalog.read_text())
-    rows = {(row["coin"], row["txid"]): row for row in index["transactions"]}
-    for item in sorted((stage / "data/coverage/mvc").glob("[0-9]*.json")):
-        block = json.loads(item.read_text())
-        for txid in block["selectedTxids"]:
-            raw = f'transactions/mvc/{block["height"]}/{txid[:2]}/{txid}.json'
-            rows[("mvc", txid)] = {
-                "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
-                "rawPath": raw, "streamLabel": "MVC archive",
-                "summary": {"txid": txid, "coin": "mvc", "ticker": "SPACE",
-                            "blockTime": block["blockTime"], "blockHeight": block["height"],
-                            "title": "MVC transaction"},
-            }
+    manifest = root / "data/manifest.json"
+    try:
+        index = json.loads(catalog.read_text())
+        doc = json.loads(manifest.read_text())
+        rows = {(row["coin"], row["txid"]): row for row in index["transactions"]}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print("Catalog unavailable; raw records preserved:", exc, file=sys.stderr)
+        return
+    for item in sorted((stage / "data/transactions/mvc").rglob("*.json")):
+        tx = json.loads(item.read_text())
+        txid = tx["txid"]
+        raw = item.relative_to(stage / "data").as_posix()
+        rows[("mvc", txid)] = {
+            "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
+            "rawPath": raw, "streamLabel": "MVC archive",
+            "summary": {"txid": txid, "coin": "mvc", "ticker": "SPACE",
+                        "blockTime": tx["blockTime"], "blockHeight": tx["blockHeight"],
+                        "transactionBytes": tx.get("size"), "title": "MVC transaction"},
+        }
     index["transactions"] = list(rows.values())
     catalog.write_text(json.dumps(index, indent=2) + "\n")
-    manifest = root / "data/manifest.json"
-    doc = json.loads(manifest.read_text())
     doc["records"] = len(rows)
     manifest.write_text(json.dumps(doc, indent=2) + "\n")
 
@@ -106,11 +128,15 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("stage", type=Path)
     parser.add_argument("--scanner", type=Path)
+    parser.add_argument("--height", type=int)
+    parser.add_argument("--start-ordinal", type=int, default=0)
+    parser.add_argument("--seconds", type=int, default=120)
     args = parser.parse_args()
     if args.operation == "scan":
         if args.scanner is None:
             parser.error("scan requires --scanner")
-        scan(args.root.resolve(), args.stage.resolve(), args.scanner.resolve())
+        scan(args.root.resolve(), args.stage.resolve(), args.scanner.resolve(),
+             height_override=args.height, start=args.start_ordinal, seconds=args.seconds)
     else:
         preserve(args.root.resolve(), args.stage.resolve())
 

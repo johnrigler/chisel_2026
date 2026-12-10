@@ -70,10 +70,11 @@ def audit(root):
     pilot = coverage / "pilot.json"
     if pilot.exists():
         checkpoint = read(pilot)
-        height = checkpoint["lastCompleteHeight"]
-        require(height in receipts and checkpoint["nextHeight"] == height - 1 and
-                checkpoint["lastBlockHash"] == receipts[height]["blockHash"],
-                "Pilot checkpoint does not match its completed receipt")
+        height = checkpoint.get("lastCompleteHeight")
+        if height is not None:
+            require(height in receipts and checkpoint["lastBlockHash"] == receipts[height]["blockHash"],
+                    "Pilot checkpoint does not match its completed receipt")
+        require(type(checkpoint["nextHeight"]) is int, "Invalid scan cursor")
     require(not receipts or pilot.exists(), "Coverage exists without pilot checkpoint")
     print(f"MVC archive audit: {len(receipts)} receipts, {len(selected)} selected records")
 

@@ -42,5 +42,39 @@ class PreserveTests(unittest.TestCase):
                 preserve(root, stage)
 
 
+class SelectionTests(unittest.TestCase):
+    def test_sparse_block_no_selection(self):
+        from selective_scan import select_slice
+        r = select_slice(["a"], lambda i, t: {"txid": t}, lambda tx: [], self.fail)
+        self.assertTrue(r["complete"])
+        self.assertEqual(r["selected"], 0)
+
+    def test_budget_and_independent_revisit(self):
+        from selective_scan import select_slice
+        saved = []
+        def fetch(i, t):
+            return {"txid": t, "payload": "a" * 150}
+        ids = ["a", "b", "c"]
+        r = select_slice(ids, fetch, lambda tx: ["size"], saved.append, max_bytes=300)
+        self.assertEqual(r["nextOrdinal"], 1)
+        self.assertFalse(r["complete"])
+        self.assertEqual([x["txid"] for x in saved], ["a"])
+        r = select_slice(ids, fetch, lambda tx: ["size"], saved.append, start=1)
+        self.assertEqual(r["nextOrdinal"], 3)
+        self.assertEqual([x["txid"] for x in saved], ids)
+
+    def test_failed_transaction_does_not_block_next(self):
+        from selective_scan import select_slice
+        saved = []
+        def fetch(i, t):
+            if i == 0:
+                raise ValueError("missing")
+            return {"txid": t}
+        r = select_slice(["a", "b"], fetch, lambda tx: ["size"], saved.append)
+        self.assertFalse(r["complete"])
+        self.assertEqual(r["unavailable"][0]["ordinal"], 0)
+        self.assertEqual(r["selectedTxids"], ["b"])
+
+
 if __name__ == "__main__":
     unittest.main()

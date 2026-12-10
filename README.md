@@ -6,7 +6,7 @@ Public UTC calendar year archive. [Browse the archive](https://johnrigler.github
 
 Initial public API observation: [2026-12-08](data/observations/mvc/2026-12-08.json). This is provider metadata, not a transaction or a claim of scanned coverage.
 
-The [GitHub-native MVC ingestion pilot](.github/workflows/mvc-ingest.yml) scans up to 20 confirmed mainnet blocks per run (eight-minute scan budget, 12-minute job limit), moving backward from its initial height. It verifies transaction identifiers and block enumeration using a pinned scanner, writes selected records and block receipts, updates the portal index and manifest, then advances the checkpoint in the same commit. Each completed block is pushed independently; an interruption leaves the next unfinished block for the next run. Manual runs can request 1–20 blocks. Pages publication follows completed ingestion runs, including failed runs, so already-pushed verified blocks can still be published.
+The [GitHub-native MVC ingestion pilot](.github/workflows/mvc-ingest.yml) examines up to 20 blocks per run, with bounded transaction slices. Selected transactions are independently stored in the existing year/network/height/TXID-prefix tree. Complete block receipts are optional; partial attempts record the next ordinal, missing transactions and stop reason under data/coverage/mvc/attempts/. The backward cursor moves past partial or unavailable blocks. Manually revisit any height with the workflow height and start_ordinal inputs without moving that cursor. A scan slice is pushed as a unit, so a hard runner interruption before its push can still lose staged work.
 
 - [Current checkpoint](data/coverage/mvc/pilot.json)
 - [Per-block coverage receipts](data/coverage/mvc/)
@@ -17,9 +17,9 @@ Selected records are stored at:
 
     data/transactions/mvc/<height>/<first-byte>/<txid>.json
 
-A complete receipt means the scanner enumerated and verified the block's transactions; it does not mean every transaction was retained. Each block is bounded by transaction count and byte limits; the scan deadline may interrupt and discard an unfinished staged block. A block exceeding those limits stops the pilot without advancing its checkpoint. Coverage is not a claim of full-chain archival.
+A complete receipt means the scanner enumerated and verified all transactions in that attempt, not that every transaction was retained. The 32 MB target is a slice budget, not a block limit; an individual JSON file up to 80 MiB can be retained alone. Larger individual records are deferred pending binary/segmented support. Empty selections create no transaction directory. A partial scan does not block examination of another height.
 
-The Pages build checks that the coverage receipts, checkpoint, raw-file metadata and catalog agree. Run that same consistency check locally without dependencies:
+The Pages build reports coverage audit inconsistencies rather than making that audit a prerequisite for publication. Other existing build checks remain in force. Run that same consistency check locally without dependencies:
 
     python3 audit_mvc.py
 
