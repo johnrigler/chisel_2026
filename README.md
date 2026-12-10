@@ -33,7 +33,7 @@ directory pages expose these files without SQLite or FileProxy.
 
 A complete receipt means the scanner enumerated and verified all transactions in that attempt, not that every transaction was retained. The 32 MB target is a slice budget, not a block limit; an individual JSON file up to 80 MiB can be retained alone. Larger individual records are deferred pending binary/segmented support. Empty selections create no transaction payload files; the inventory remains useful. A partial scan does not block examination of another height.
 
-The Pages build reports coverage audit inconsistencies rather than making that audit a prerequisite for publication. Other existing build checks remain in force. Run that same consistency check locally without dependencies:
+The local archive build reports coverage audit inconsistencies rather than making that audit a prerequisite for publication. Other existing build checks remain in force. Run that same consistency check locally without dependencies:
 
     python3 audit_mvc.py
 
@@ -52,3 +52,54 @@ The first scan is dry-run; the last writes local files only. Review and index lo
 ## Shared JavaScript enrichment
 
 The ingestion job runs `node enrich_mvc.cjs . /path/to/pinned/chisel` before and after scanning. It uses Chisel's shared browser transform, writes derived public MetaID text and image metadata into the catalog, and extracts complete signature-matched raster payloads under `data/assets/mvc/`. The asset name includes its SHA-256 digest. Raw transactions remain unchanged. It is incremental and requires no npm packages or FileProxy. Actual resized thumbnails and broader MetaID variants are not yet implemented. The archive pins the same core revision for ingestion and Pages.
+
+
+## Local publication (rigler.org, Chromebook or other Linux host)
+
+The MVC ingestion workflow is independent of publication and remains scheduled.
+It continues preserving and enriching data while a local host is offline.
+The browser can read the live annual manifest from GitHub without a Pages build.
+
+Pull both existing checkouts (review any dirty local files first):
+
+    git -C ~/mnt/chisel pull --ff-only
+    git -C ~/mnt/chisel_2026 pull --ff-only
+
+Prepare and stage the publication using the pinned core revision, not the
+moving Chisel main branch:
+
+    python3 ~/mnt/chisel/tools/publish_archive.py ~/mnt/chisel_2026 --apply --skip-render
+
+This first-pass option needs Python 3.9+ and Node.js (24 recommended), but
+not Chromium. It builds the interactive portal and base static block/directory
+HTML. The native graphical renderer and its browser contract checks are
+skipped explicitly. For the full renderer, install Playwright 1.56.1 and
+Chromium locally, set CHISEL_PLAYWRIGHT to its installed package path, and
+omit --skip-render.
+
+Add --enrich if you want the incremental MVC worker to process the saved
+transactions before publication; it uses shared Chisel JavaScript. Review
+and stage its changed index and MVC asset files separately before committing.
+The publication tool never stages raw ledger records or working databases.
+
+    cd ~/mnt/chisel_2026
+    git diff --cached --stat
+    git status --short
+    git commit -m 'Publish local Chisel 2026 reader'
+    git push origin main
+
+The root is the locally generated site with relative annual data and block
+views. Serve it through a dedicated public-only static directory or IPFS
+export; do not expose a Git checkout including .git or private working files
+through an unfiltered web server. The docs/ directory is the lightweight
+Pages reader. Its manifest points to the annual repository's raw public data,
+so a new data-only push does not require Pages to deploy again. It intentionally
+does not contain the full static block tree, which remains in the repository.
+The existing custom Pages workflow now only publishes the committed docs/
+directory and does not perform ingestion or rendering.
+
+The first local publication must be committed before the new Pages workflow
+can succeed. To use traditional branch publication instead, select Deploy
+from a branch, main, /docs in Settings > Pages, then disable the custom Pages
+workflow to avoid duplicate deployments. Ingestion remains independent.
+GitHub Pages hosting limits still apply; the reader has a 200 MiB budget.
