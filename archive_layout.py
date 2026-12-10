@@ -19,7 +19,16 @@ def block_path(coin, height, stamp):
 def transaction_path(coin, height, stamp, txid):
     if not re.fullmatch(r"[0-9a-f]{64}", txid):
         raise ValueError("Invalid TXID")
-    return block_path(coin, height, stamp) / txid[:2] / (txid + ".json")
+    block = block_path(coin, height, stamp)
+    return (block if coin == "mvc" else block / txid[:2]) / (txid + ".json")
+
+
+def transaction_candidates(coin, height, stamp, txid):
+    """Accept flat MVC and both previously published prefixed layouts."""
+    current = transaction_path(coin, height, stamp, txid)
+    weekly_prefix = block_path(coin, height, stamp) / txid[:2] / (txid + ".json")
+    legacy = Path("data/transactions") / coin / str(height) / txid[:2] / (txid + ".json")
+    return tuple(dict.fromkeys((current, weekly_prefix, legacy)))
 
 
 def write_inventory(stage, coin, height, stamp, block_hash, merkle_root, ids, source):
@@ -41,8 +50,7 @@ def stage_transaction(root, stage, tx):
     """Keep existing legacy copies; use the week layout for new records."""
     coin, height, txid = tx["coin"], tx["blockHeight"], tx["txid"]
     relative = transaction_path(coin, height, tx["blockTime"], txid)
-    legacy = Path("data/transactions") / coin / str(height) / txid[:2] / (txid + ".json")
-    for candidate in (relative, legacy):
+    for candidate in transaction_candidates(coin, height, tx["blockTime"], txid):
         existing = root / candidate
         if existing.is_file():
             if any(p.is_symlink() for p in [existing, *existing.parents]):

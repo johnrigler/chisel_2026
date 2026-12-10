@@ -48,11 +48,11 @@ def audit(root):
             require(re.fullmatch(r"[0-9a-f]{64}", txid) and txid not in selected,
                     f"Invalid or repeated selected TXID: {txid}")
             selected.add(txid)
-            relative = f"transactions/mvc/{height}/{txid[:2]}/{txid}.json"
             row = index.get(("mvc", txid))
-            from archive_layout import transaction_path
-            weekly = transaction_path("mvc", height, receipt["blockTime"], txid).relative_to("data").as_posix()
-            require(row is not None and row["rawPath"] in (relative, weekly),
+            from archive_layout import transaction_candidates
+            paths = {p.relative_to("data").as_posix() for p in
+                     transaction_candidates("mvc", height, receipt["blockTime"], txid)}
+            require(row is not None and row["rawPath"] in paths,
                     f"Missing or incorrect catalog path: {txid}")
             summary = row["summary"]
             require(summary["blockHeight"] == height and

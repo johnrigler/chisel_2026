@@ -188,7 +188,8 @@ def generate(site):
         network = coin if coin != "evm" else f"evm/{chain}"
         previous = blocks[(network, h)].get(txid)
         # Prefer the height/byte location over a legacy or alternate copy.
-        canonical = parts[-3:-1] == (str(h), txid[:2])
+        canonical = (parts[-2] == str(h) if coin == "mvc" else
+                     parts[-3:-1] == (str(h), txid[:2]))
         if previous is None or canonical:
             blocks[(network, h)][txid] = record
         locations[key].append((h, path, canonical))

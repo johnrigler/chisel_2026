@@ -71,7 +71,7 @@ def prefix_pages(site):
     blocks = []
     for folder in sorted(site.iterdir()):
         if not folder.is_dir() or folder.name in (
-                "data", "blocks", "vendor", "fixtures", "data-bundled"):
+                "data", "blocks", "vendor", "fixtures", "data-bundled", "mvc"):
             continue
         networks = ([p for p in folder.iterdir()
                      if p.is_dir() and p.name.isdecimal()]
@@ -184,7 +184,7 @@ def generate(site):
 <a href="directory.html">Unframed tree</a>
 <a href="https://github.com/johnrigler/chisel_2026">GitHub source</a></nav>
 <details open><summary>Archive notes and instructions</summary>
-<p>Walk from chain to block to TXID byte directory. Every directory has
+<p>Walk from chain to block; MVC exposes its selected transactions directly.\nOther chains may use TXID byte directories. Every directory has
 an index.html. Use Parent to climb the filesystem; use Archive home to
 reset. The block view shows preserved records, not necessarily every
 transaction on the ledger. Source JSON links are original archive files.

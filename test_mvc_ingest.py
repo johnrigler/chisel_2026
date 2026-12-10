@@ -26,7 +26,10 @@ class PreserveTests(unittest.TestCase):
                            "enumerated": 1, "verified": 1, "selected": 1, "selectedTxids": [txid]}
                 raw = {"coin": "mvc", "txid": txid, "txidVerified": True, "blockHeight": height,
                        "blockHash": blockhash, "blockTime": receipt["blockTime"], "blockOrdinal": 0}
-                path = stage / f"data/transactions/mvc/{height}/{txid[:2]}/{txid}.json"
+                from archive_layout import transaction_path
+                relative = (transaction_path("mvc", height, receipt["blockTime"], txid)
+                            if height == 10 else Path(f"data/transactions/mvc/{height}/{txid[:2]}/{txid}.json"))
+                path = stage / relative
                 write(path, raw)
                 write(stage / f"data/coverage/mvc/{height}.json", receipt)
                 write(stage / "data/coverage/mvc/pilot.json", {"nextHeight": height - 1,
@@ -97,8 +100,13 @@ class LayoutTests(unittest.TestCase):
             tx = {"coin": "mvc", "blockHeight": 10, "blockTime": stamp,
                   "blockHash": "c" * 64, "txid": ids[0], "hex": "00"}
             rel = stage_transaction(root, stage, tx)
-            self.assertEqual(rel.parent.parent, inv.relative_to(stage).parent)
-            self.assertFalse((stage / rel.parent.parent / "bb" / (ids[1] + ".json")).exists())
+            self.assertEqual(rel.parent, inv.relative_to(stage).parent)
+            self.assertFalse((stage / rel.parent / (ids[1] + ".json")).exists())
+            weekly = root / rel.parent / "aa" / (ids[0] + ".json")
+            weekly.parent.mkdir(parents=True)
+            weekly.write_text(json.dumps(tx))
+            self.assertEqual(stage_transaction(root, stage, tx), weekly.relative_to(root))
+            weekly.unlink()
             legacy = root / "data/transactions/mvc/10/aa" / (ids[0] + ".json")
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps(tx))
