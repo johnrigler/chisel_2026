@@ -1,0 +1,73 @@
+{
+  "coin": "mvc",
+  "txid": "a53722bed47ea69b240077fc9b6fa2de024f88ca5d3844092387848aaf71be24",
+  "version": 10,
+  "size": 534,
+  "hex": "0a00000002e7147b4c6ad0d1116c401e29d80066198b1bb26cee82447d882cade8a82daeb4000000006a473044022010c9ce09f49a60d2f53af5e711339d5bec050f164dd29396bbf0750c84d42572022067fef2bb8b17a865552b9fcdaaeaf895fb8461bec2dcfd5e15331a6b38b99264412103a1a72f689a22f5d3248450bd52047eb577332d64b8e5c6344f94ffb17c550ef0ffffffff916bd0c05e52efa5fd5722f23714bf47c8d2bec302982ec91a571eb8a481657d030000006b48304502210092db39da58999be4af07ef9551c07a322aaa5c315362d1e9b0483b1ed4774c9302200445d25ffa5968501cb1eca45e2e880a89b85bc57f945d332b6d1b3b08ade531412103913071f5bad1037183f1096d50f31d13a76d8e0eed5e049900dc034b0a25a6d7ffffffff0401000000000000001976a91452549a235ecc593d120d463f36b191deea3005bc88ac000000000000000076006a066d657461696406637265617465092f696e666f2f62696f013003312e300a746578742f706c61696e4ae7a59ee7ae97e5ad90c2b7e8928be695acefbc9ae890bde7acace4b8bee5ad90e8b4a6e688bfe587bae8baabefbc8ce8b4a2e58aa1e5afb9e8b4a6e58886e6afabe4b88de5b7aee380826f170000000000001976a91452549a235ecc593d120d463f36b191deea3005bc88ac24198b00000000001976a914db6a7ad3528b08096cf964f2f7aab7b3e376bbb388ac00000000",
+  "vin": [
+    {
+      "txid": "b4ae2da8e8ad2c887d4482ee6cb21b8b196600d8291e406c11d1d06a4c7b14e7",
+      "vout": 0,
+      "scriptSig": {
+        "hex": "473044022010c9ce09f49a60d2f53af5e711339d5bec050f164dd29396bbf0750c84d42572022067fef2bb8b17a865552b9fcdaaeaf895fb8461bec2dcfd5e15331a6b38b99264412103a1a72f689a22f5d3248450bd52047eb577332d64b8e5c6344f94ffb17c550ef0"
+      },
+      "sequence": 4294967295
+    },
+    {
+      "txid": "7d6581a4b81e571ac92e9802c3bed2c847bf1437f22257fda5ef525ec0d06b91",
+      "vout": 3,
+      "scriptSig": {
+        "hex": "48304502210092db39da58999be4af07ef9551c07a322aaa5c315362d1e9b0483b1ed4774c9302200445d25ffa5968501cb1eca45e2e880a89b85bc57f945d332b6d1b3b08ade531412103913071f5bad1037183f1096d50f31d13a76d8e0eed5e049900dc034b0a25a6d7"
+      },
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "n": 0,
+      "valueSat": 1,
+      "value": 1e-08,
+      "scriptPubKey": {
+        "hex": "76a91452549a235ecc593d120d463f36b191deea3005bc88ac"
+      }
+    },
+    {
+      "n": 1,
+      "valueSat": 0,
+      "value": 0.0,
+      "scriptPubKey": {
+        "hex": "006a066d657461696406637265617465092f696e666f2f62696f013003312e300a746578742f706c61696e4ae7a59ee7ae97e5ad90c2b7e8928be695acefbc9ae890bde7acace4b8bee5ad90e8b4a6e688bfe587bae8baabefbc8ce8b4a2e58aa1e5afb9e8b4a6e58886e6afabe4b88de5b7aee38082",
+        "type": "nulldata",
+        "asm": "OP_RETURN 6d6574616964 637265617465 2f696e666f2f62696f 30 312e30 746578742f706c61696e e7a59ee7ae97e5ad90c2b7e8928be695acefbc9ae890bde7acace4b8bee5ad90e8b4a6e688bfe587bae8baabefbc8ce8b4a2e58aa1e5afb9e8b4a6e58886e6afabe4b88de5b7aee38082"
+      }
+    },
+    {
+      "n": 2,
+      "valueSat": 5999,
+      "value": 5.999e-05,
+      "scriptPubKey": {
+        "hex": "76a91452549a235ecc593d120d463f36b191deea3005bc88ac"
+      }
+    },
+    {
+      "n": 3,
+      "valueSat": 9115940,
+      "value": 0.0911594,
+      "scriptPubKey": {
+        "hex": "76a914db6a7ad3528b08096cf964f2f7aab7b3e376bbb388ac"
+      }
+    }
+  ],
+  "locktime": 0,
+  "txidAlgorithm": "mvc-metatxid",
+  "blockHeight": 202129,
+  "blockHash": "000000000000000167c2e226af76ad3eee4a7d74b610750bddde1c1fcaa6cf11",
+  "blockTime": 1796663284,
+  "blockOrdinal": 31,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "txidVerified": true,
+  "selectionReasons": [
+    "data-output",
+    "protocol-marker-candidate"
+  ]
+}

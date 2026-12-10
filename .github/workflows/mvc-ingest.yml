@@ -1,0 +1,143 @@
+name: MVC archive ingestion pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mvc-ingest.yml'
+      - 'mvc_ingest.py'
+      - 'test_mvc_ingest.py'
+      - 'selective_scan.py'
+      - 'archive_layout.py'
+      - 'enrich_mvc.cjs'
+      - 'archive.json'
+  workflow_dispatch:
+    inputs:
+      max_blocks:
+        description: Maximum blocks (1-20)
+        type: number
+        default: 20
+      height:
+        description: Optional specific block to revisit (0 uses cursor)
+        type: number
+        default: 0
+      start_ordinal:
+        description: Starting ordinal for a specific block
+        type: number
+        default: 0
+  schedule:
+    - cron: '41 10 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: mvc-archive-ingestion
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          path: chisel_2026
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: johnrigler/chisel
+          ref: 55746ce148e2c804d2158efabef3cc1bb6faebb8
+          path: scanner
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify scanner and archive worker
+        run: |
+          python3 scanner/tests/test_mvc_skulker.py -v
+          python3 chisel_2026/test_mvc_ingest.py -v
+          node --test scanner/tests/chisel-transform.test.mjs scanner/tests/version-release.test.mjs
+      - name: Enrich preserved MVC transactions and publish derived assets
+        # Retry after preservation; a derived-data error must not stop raw custody.
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          cd "$root"
+          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          git add -- data/index/portal.index.json
+          if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Enrich MVC records with shared Chisel transform"
+          timeout 90s git push origin HEAD:main
+      - name: Preserve selective transaction slices
+        shell: bash
+        env:
+          MAX_BLOCKS: ${{ inputs.max_blocks || 20 }}
+          HEIGHT: ${{ inputs.height || 0 }}
+          START_ORDINAL: ${{ inputs.start_ordinal || 0 }}
+        run: |
+          set -euo pipefail
+          [[ "$MAX_BLOCKS" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "Invalid block limit"; exit 1; }
+          [[ "$HEIGHT" =~ ^[0-9]+$ && "$START_ORDINAL" =~ ^[0-9]+$ ]] || exit 1
+          args=()
+          if ((HEIGHT > 0)); then
+            args=(--height "$HEIGHT" --start-ordinal "$START_ORDINAL")
+            MAX_BLOCKS=1
+          elif ((START_ORDINAL != 0)); then exit 1; fi
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          stage="$RUNNER_TEMP/mvc-stage/chisel_2026"
+          git -C "$root" config user.name "github-actions[bot]"
+          git -C "$root" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          deadline=$((SECONDS + 480))
+          completed=0
+          for ((i=0; i<MAX_BLOCKS; i++)); do
+            remaining=$((deadline - SECONDS))
+            if ((remaining < 60)); then
+              echo "Scan time budget reached."
+              break
+            fi
+            rm -rf -- "$stage"
+            mkdir -p "$stage"
+            status=0
+            budget=$((remaining - 45))
+            if ((budget > 120)); then budget=120; fi
+            timeout --kill-after=5s "${remaining}s" python3 "$root/mvc_ingest.py" scan "$root" "$stage" --scanner "$GITHUB_WORKSPACE/scanner" --seconds "$budget" "${args[@]}" || status=$?
+            if [[ "$status" == 124 || "$status" == 137 ]]; then
+              echo "Scan interrupted by time budget; staged block discarded."
+              break
+            fi
+            if ((status != 0)); then exit "$status"; fi
+            python3 "$root/mvc_ingest.py" preserve "$root" "$stage"
+            cd "$root"
+            git add -- data/coverage/mvc data/index/portal.index.json data/manifest.json
+            if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
+            if git diff --cached --quiet; then echo "Checkpoint did not advance"; exit 1; fi
+            height=$(python3 -c 'import json,sys; from pathlib import Path; print(json.loads(next(Path(sys.argv[1]).glob("data/coverage/mvc/attempts/*/*.json")).read_text())["height"])' "$stage")
+            git commit -m "Preserve MVC transaction selection at height $height"
+            # Never force or overwrite a concurrent archive writer.
+            timeout 90s git push origin HEAD:main
+            # Raw custody is durable before a failed integrity check stops the run.
+            python3 "$root/audit_mvc.py" "$root"
+            completed=$((completed + 1))
+            echo "Durably preserved $completed scan attempt(s); last height $height"
+          done
+          echo "Batch completed: $completed scan attempt(s)"
+      - name: Enrich newly preserved MVC transactions
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          cd "$root"
+          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          git add -- data/index/portal.index.json
+          if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Enrich MVC records with shared Chisel transform"
+          timeout 90s git push origin HEAD:main

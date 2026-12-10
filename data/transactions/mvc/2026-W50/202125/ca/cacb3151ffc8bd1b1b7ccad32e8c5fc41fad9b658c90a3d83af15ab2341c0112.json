@@ -1,0 +1,57 @@
+{
+  "coin": "mvc",
+  "txid": "cacb3151ffc8bd1b1b7ccad32e8c5fc41fad9b658c90a3d83af15ab2341c0112",
+  "version": 10,
+  "size": 288,
+  "hex": "0a000000012be2927c5a1fc616a44d7fbe770e9426e9333973c2c29ca464dd7f5b55b94e19020000006a473044022033d05d904b600139ce88863dd929a7ec994f25f922396b1ffb9201c2f4c6cdf9022038e0fb7d9582b76bcec9113f75441b4968da908f678887bdd364a109049ff1b7412102684260e6d3196a94fc9f393d58335dea63879ce9e2e0ae1e203ead190f73b311ffffffff0301000000000000001976a9140fd37554b717411c2fbd069b93494e08aea2a92488ac000000000000000036006a066d6574616964066372656174650a2f696e666f2f6e616d65013005312e302e300a746578742f706c61696e0742657461426f7419010000000000001976a9140fd37554b717411c2fbd069b93494e08aea2a92488ac00000000",
+  "vin": [
+    {
+      "txid": "194eb9555b7fdd64a49cc2c2733933e926940e77be7f4da416c61f5a7c92e22b",
+      "vout": 2,
+      "scriptSig": {
+        "hex": "473044022033d05d904b600139ce88863dd929a7ec994f25f922396b1ffb9201c2f4c6cdf9022038e0fb7d9582b76bcec9113f75441b4968da908f678887bdd364a109049ff1b7412102684260e6d3196a94fc9f393d58335dea63879ce9e2e0ae1e203ead190f73b311"
+      },
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "n": 0,
+      "valueSat": 1,
+      "value": 1e-08,
+      "scriptPubKey": {
+        "hex": "76a9140fd37554b717411c2fbd069b93494e08aea2a92488ac"
+      }
+    },
+    {
+      "n": 1,
+      "valueSat": 0,
+      "value": 0.0,
+      "scriptPubKey": {
+        "hex": "006a066d6574616964066372656174650a2f696e666f2f6e616d65013005312e302e300a746578742f706c61696e0742657461426f74",
+        "type": "nulldata",
+        "asm": "OP_RETURN 6d6574616964 637265617465 2f696e666f2f6e616d65 30 312e302e30 746578742f706c61696e 42657461426f74"
+      }
+    },
+    {
+      "n": 2,
+      "valueSat": 281,
+      "value": 2.81e-06,
+      "scriptPubKey": {
+        "hex": "76a9140fd37554b717411c2fbd069b93494e08aea2a92488ac"
+      }
+    }
+  ],
+  "locktime": 0,
+  "txidAlgorithm": "mvc-metatxid",
+  "blockHeight": 202125,
+  "blockHash": "000000000000003fca5d453c48368893b9359afa9b3e962ad9a3a87c09fddaab",
+  "blockTime": 1796662137,
+  "blockOrdinal": 10,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "txidVerified": true,
+  "selectionReasons": [
+    "data-output",
+    "protocol-marker-candidate"
+  ]
+}

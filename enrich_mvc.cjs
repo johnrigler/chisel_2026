@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+"use strict";
+// Host for shared Chisel browser JavaScript. No npm or duplicate protocol parser.
+const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const root = path.resolve(process.argv[2] || "."), core = path.resolve(process.argv[3] || "core");
+for (const name of ["chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
+  require(path.join(core,name));
+const api = globalThis.CHISEL_TRANSFORM;
+const catalog = path.join(root,"data/index/portal.index.json");
+const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
+const revision = "metaid-public-v2";
+const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
+let examined=0, images=0, text=0, errors=0, skipped=0;
+for (const row of doc.transactions) {
+  if (row.coin !== "mvc") continue;
+  const old=row.summary||{}, txid=String(row.txid||"");
+  if (!/^[0-9a-f]{64}$/.test(txid) || !/^transactions\/mvc\/[a-zA-Z0-9/-]+\.json$/.test(row.rawPath||"") || !row.rawPath.endsWith("/"+txid+".json")) {
+    errors++;continue;
+  }
+  if (old.transformRevision===revision && (!old.imageAssetPath ||
+    (/^assets\/mvc\/[a-f0-9/.-]+(?:png|jpg|gif|webp)$/.test(old.imageAssetPath) &&
+      fs.existsSync(path.join(root,"data",old.imageAssetPath))))) {skipped++;continue;}
+  try {
+    const rawPath=path.join(root,"data",row.rawPath);
+    if (fs.statSync(rawPath).size>64*1024*1024) throw Error("raw JSON exceeds reader budget");
+    const raw=JSON.parse(fs.readFileSync(rawPath,"utf8"));
+    if(raw.txid!==txid || raw.coin!=="mvc" || raw.txidVerified!==true) throw Error("custody identity mismatch");
+    const result=api.classifyRecord(raw,"mvc");
+    const summary={...old,coin:"mvc",ticker:"SPACE",title:result.title||old.title,
+      recordKind:result.kind,files:result.files,transformRevision:revision};
+    if (result.text) {summary.opReturnText=result.text;text++;}
+    const file=api.thumbnailFile(raw,"mvc");
+    if(file && file.complete && file.data.length===file.bytes && ext[file.mime]) {
+      const digest=crypto.createHash("sha256").update(file.data).digest("hex");
+      const relative="assets/mvc/"+txid.slice(0,2)+"/"+txid+"/"+digest+"."+ext[file.mime];
+      const dest=path.join(root,"data",relative);
+      fs.mkdirSync(path.dirname(dest),{recursive:true});
+      if (fs.existsSync(dest)) {
+        if (crypto.createHash("sha256").update(fs.readFileSync(dest)).digest("hex")!==digest) throw Error("existing derived asset mismatch");
+      } else fs.writeFileSync(dest,file.data,{flag:"wx"});
+      Object.assign(summary,{imageAssetPath:relative,imageMime:file.mime,imageBytes:file.bytes,imageAssetId:digest});
+      images++;
+    }
+    row.summary=summary;
+    examined++;
+  } catch(error) {errors++;console.warn(txid,error.message);}
+}
+console.log(JSON.stringify({examined,images,text,skipped,errors}));
+if(errors) {
+  console.error("Enrichment failed; catalog not replaced; raw custody unchanged.");
+  process.exit(1);
+}
+const tmp=catalog+".tmp";
+fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);

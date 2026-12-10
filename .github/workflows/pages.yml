@@ -1,7 +1,10 @@
-name: Deploy Chisel archive
+name: Publish committed Chisel reader
 on:
   push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'archive-publication.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,58 +14,43 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  build:
+  package:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Read pinned core
-        id: core
-        run: |
-          python3 -c 'import json; c=json.load(open("archive.json"))["core"]; print("repo="+c["repository"]); print("ref="+c["ref"])' >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: ${{ steps.core.outputs.repo }}
-          ref: ${{ steps.core.outputs.ref }}
-          path: core
-          persist-credentials: false
+          sparse-checkout: |
+            /docs/
+            /archive-publication.json
+          sparse-checkout-cone-mode: false
+      - name: Verify committed reader and publication budget
+        run: |
+          test -f docs/index.html
+          test -f docs/.nojekyll
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('docs')
+          receipt = json.loads(Path('archive-publication.json').read_text())
+          files = [p for p in root.rglob('*') if p.is_file()]
+          size = sum(p.stat().st_size for p in files)
+          assert not (root / 'data').exists(), 'Bulk data must stay outside Pages'
+          assert size <= 200 * 1024 * 1024, 'Reader exceeds publication budget'
+          assert size == receipt['pagesBytes'], 'Reader size differs from publication receipt'
+          print(f'Publishing {len(files)} files, {size:,} bytes; no build or ingestion')
+          PY
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - name: Set up Node for archive release checks
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - name: Check EVM duplicate protection and release
-        run: node --test core/tests/evm-write.test.mjs core/tests/version-release.test.mjs
-      - name: Assemble archive
-        run: python3 build_archive.py core _site "${GITHUB_REPOSITORY##*/}"
-      - name: Install build-only browser renderer
-        id: install_renderer
-        run: |
-          npm install --prefix "$RUNNER_TEMP/chisel-render" --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/chisel-render/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Require YAML and multiline presentation contract
-        env:
-          CHISEL_PLAYWRIGHT: ${{ runner.temp }}/chisel-render/node_modules/playwright
-        run: node render_blocks.cjs _site --check-only
-      - name: Render native Chisel transaction rows
-        if: steps.install_renderer.outcome == 'success'
-        continue-on-error: true
-        env:
-          CHISEL_PLAYWRIGHT: ${{ runner.temp }}/chisel-render/node_modules/playwright
-        run: node render_blocks.cjs _site
-      - name: Build cascading archive directory indexes
-        run: python3 build_directory.py _site
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           include-hidden-files: true
-          path: _site
+          path: docs
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: package
     steps:
-      - name: Deploy
+      - name: Deploy committed reader
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
