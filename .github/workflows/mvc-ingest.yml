@@ -75,7 +75,7 @@ jobs:
                             blockTime=stamp, blockOrdinal=ordinal, source=mvc.BASE,
                             txidVerified=True, selectionReasons=why)
                   size += len(json.dumps(tx).encode())
-                  if size > 8_000_000:
+                  if size > 32_000_000:
                       raise ValueError("Pilot selected data byte limit exceeded")
                   mvc.save(stage, tx)
                   selected.append(txid)
