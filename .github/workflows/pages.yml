@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: b26c11c08646d9d4b967e13305603cabf4d1f721
+          ref: df6f13a2f4c079d24a35456af58600e3bc13f4ea
           path: core
           sparse-checkout: |
             tools/archive_browse.py
@@ -44,7 +44,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 core/tools/test_archive_browse.py -v
-          python3 core/tools/archive_browse.py archive site "$ARCHIVE"
+          python3 core/tools/archive_browse.py archive site "$ARCHIVE" --remote-metadata
           test -f site/index.html
           test -f site/.nojekyll
           test ! -d site/js
