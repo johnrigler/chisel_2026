@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: 41f5bbbdddf16184ba7c28db84f22bad02c12547
+          ref: b26c11c08646d9d4b967e13305603cabf4d1f721
           path: core
           sparse-checkout: |
             tools/archive_browse.py
@@ -41,6 +41,7 @@ jobs:
       - name: Verify and render static directory pages
         env:
           ARCHIVE: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 core/tools/test_archive_browse.py -v
           python3 core/tools/archive_browse.py archive site "$ARCHIVE"
