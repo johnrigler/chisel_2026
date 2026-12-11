@@ -141,3 +141,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Enrich MVC records with shared Chisel transform"
           timeout 90s git push origin HEAD:main
+      - name: Check out pinned weekly catalog generator
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: johnrigler/chisel
+          ref: 2064bd8ce3b677a9aa5de103d55b247a366cc470
+          path: catalog-tools
+          sparse-checkout: tools/archive_weekly.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Synchronize weekly catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          cd "$root"
+          python3 "$GITHUB_WORKSPACE/catalog-tools/tools/archive_weekly.py" "$root" --apply
+          git add -- data/weekly.manifest.json data/index/weekly/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Synchronize weekly catalog after MVC ingestion"
+          timeout 90s git push origin HEAD:main
