@@ -16,7 +16,8 @@ name = sys.argv[3] if len(sys.argv) > 3 else ROOT.name
 if out.exists():
     raise SystemExit("Output must be a new directory.")
 actual = subprocess.check_output(["git", "-C", str(core), "rev-parse", "HEAD"], text=True).strip()
-if actual != cfg["core"]["ref"]:
+expected_ref = sys.argv[4] if len(sys.argv) > 4 else cfg["core"]["ref"]
+if not re.fullmatch(r"[0-9a-f]{40}", expected_ref) or actual != expected_ref:
     raise SystemExit("Core checkout does not match archive.json.")
 UTC = dt.timezone.utc
 def stamp(year):
@@ -55,10 +56,14 @@ out.mkdir()
 for item in core.iterdir():
     if item.is_file() and (item.suffix in {".html", ".js", ".css", ".svg", ".webmanifest"} or item.name in {".nojekyll", "b57.json"}):
         shutil.copy2(item, out / item.name)
-for directory in ("vendor", "fixtures/etch", "THIRD_PARTY_LICENSES"):
+for directory in ("js", "vendor", "fixtures/etch", "THIRD_PARTY_LICENSES"):
     src = core / directory
     if src.exists():
         shutil.copytree(src, out / directory)
+def reader_js(filename):
+    relocated = out / "js" / filename
+    return relocated if relocated.is_file() else out / filename
+
 shutil.copytree(ROOT / "data", out / "data")
 for file in ("archive.json", "chisel.portal.config.json"):
     shutil.copy2(ROOT / file, out / file)
@@ -68,7 +73,7 @@ html = page.read_text()
 html, count = re.subn(r"<script>\s*\(function\(\)\{\s*if\(document\.body\.dataset\.mode!==\"portal\"\)return;\s*const list=document\.getElementById\(\"portalTransactionList\"\);.*?</script>", "", html, flags=re.S)
 if count == 0:
     # Preserve shared bundle functions, disable its global feed boot preview.
-    bundle = out / "chisel.bundle.js"
+    bundle = reader_js("chisel.bundle.js")
     b = bundle.read_text()
     needle = 'if(document.body.dataset.mode!=="portal")return;'
     if b.count(needle) != 1:
@@ -78,7 +83,7 @@ elif count != 1:
     raise SystemExit("Upstream boot preview changed; review archive build.")
 page.write_text(html)
 # Namespace the recent-feed cache so archive previews do not inherit the main feed.
-store = out / "chisel.portal.store.js"
+store = reader_js("chisel.portal.store.js")
 s = store.read_text()
 key = '"chisel.portal.recentDisplay.v1"'
 if s.count(key) != 1:
@@ -95,7 +100,7 @@ print("Static archive assembled:", out)
 
 # Archive-only browser isolation. Preserve core signing/identity storage,
 # but prevent a remembered live account feed from taking over this archive.
-portal = out / "chisel.portal.js"
+portal = reader_js("chisel.portal.js")
 s = portal.read_text()
 prefix = "const ARCHIVE_LOW = " + str(int(low)) + "; const ARCHIVE_HIGH = " + str(int(high)) + "; const ARCHIVE_NAMESPACE = " + json.dumps("chisel.archive." + name) + ";\n"
 needle = '  "use strict";'
@@ -114,7 +119,7 @@ html = page.read_text()
 label = "Chisel " + (m.group(1) if m else "Legacy" if name.lower() == "chisel_legacy" else "Archive")
 html = html.replace("<h1>Chisel</h1>", "<h1>" + label + "</h1>", 1)
 html = html.replace('value="https://rigler.org/chisel_data/"', 'value=""', 1)
-html = re.sub(r'(<script src="chisel\.portal\.js\?rev=)[^"]+', r'\g<1>archive-isolation-v1', html)
+html = re.sub(r'(<script src="(?:js/)?chisel\.portal\.js\?rev=)[^"]+', r'\g<1>archive-isolation-v1', html)
 page.write_text(html)
 worker = out / "service-worker.js"
 worker.write_text(re.sub(r"(-shell-v\d+)(';)", r"\g<1>-isolation2\g<2>", worker.read_text(), count=1))
@@ -125,7 +130,7 @@ page = out / "index.html"
 html, count = re.subn(r"<title>[^<]*</title>", "<title>" + tab_title + "</title>", page.read_text())
 if count != 1:
     raise SystemExit("Upstream HTML title changed.")
-app = out / "app.js"
+app = reader_js("app.js")
 js = app.read_text()
 old_title = 'document.title = "Chisel " + APP_VERSION;'
 if js.count(old_title) != 1:
@@ -148,12 +153,12 @@ worker.write_text(sw)
 # YAML rendering is a required publication contract, not a cosmetic option.
 if "function yamlTextForRow(" not in portal.read_text():
     raise SystemExit("Pinned core predates shared YAML rendering.")
-if not (out / "chisel.bundle.js").is_file():
+if not reader_js("chisel.bundle.js").is_file():
     raise SystemExit("Missing shared payload/link renderer.")
 if ".portalYamlPre" not in (out / "chisel.portal.mobile.css").read_text():
     raise SystemExit("Missing YAML whitespace stylesheet.")
 # All modified assets must carry the same core-derived revision.
-revision = cfg["core"]["ref"][:12] + "-archive"
+revision = expected_ref[:12] + "-archive"
 for filename in ("index.html", "service-worker.js"):
     target = out / filename
     source = target.read_text()

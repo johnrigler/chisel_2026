@@ -4,7 +4,7 @@
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const root = path.resolve(process.argv[2] || "."), core = path.resolve(process.argv[3] || "core");
 for (const name of ["chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
-  require(path.join(core,name));
+  require(fs.existsSync(path.join(core,"js",name)) ? path.join(core,"js",name) : path.join(core,name));
 const api = globalThis.CHISEL_TRANSFORM;
 const catalog = path.join(root,"data/index/portal.index.json");
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));

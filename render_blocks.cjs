@@ -11,11 +11,11 @@ const origin = "https://archive.invalid";
 const shell = fs.readFileSync(path.join(site,"index.html"),"utf8");
 const scripts = [...shell.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/gi)]
   .map(m=>m[1]);
-const end = scripts.findIndex(s=>s.split("?")[0]==="chisel.portal.js");
+const end = scripts.findIndex(s=>path.basename(s.split("?")[0])==="chisel.portal.js");
 if (end < 0) throw Error("Pinned Chisel Portal script missing");
 const selected = scripts.slice(0,end+1).filter(s=>!s.startsWith("http") &&
   !s.includes("chisel.version.js"));
-const family = scripts.find(s=>s.split("?")[0]==="chisel.bitcoin-family.js");
+const family = scripts.find(s=>path.basename(s.split("?")[0])==="chisel.bitcoin-family.js");
 if (family) selected.push(family);
 const styles = [...shell.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
   .map(m=>m[1]).join("\n") + "\n" +
