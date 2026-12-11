@@ -4,6 +4,52 @@ import argparse
 from pathlib import Path
 
 
+def checkpoint_after_slice(previous, coverage):
+    """Advance only over a checked slice; combine contiguous verified slices."""
+    height = coverage["height"]
+    start = previous.get("nextOrdinal", 0)
+    cursor = dict(previous, nextHeight=height, nextOrdinal=start,
+                  lastExaminedHeight=height)
+    if not coverage["enumerationComplete"] or coverage["stop"] == "final-check-unavailable":
+        return cursor, None
+    if coverage["startOrdinal"] != start:
+        raise ValueError("Slice does not match checkpoint ordinal")
+    end = coverage["nextOrdinal"]
+    count = coverage["enumerated"]
+    if not 0 <= start <= end <= count:
+        raise ValueError("Invalid checkpoint slice bounds")
+    prior = previous.get("partial")
+    if start:
+        if not prior or prior["blockHash"] != coverage["blockHash"] or prior["enumerated"] != count:
+            raise ValueError("Partial checkpoint does not match block inventory")
+    else:
+        prior = {"verified": 0, "selectedTxids": [], "hasUnavailable": False}
+    if end == start and end != count:
+        return cursor, None
+    selected = prior["selectedTxids"] + coverage["selectedTxids"]
+    if len(selected) != len(set(selected)):
+        raise ValueError("Repeated selection across slices")
+    aggregate = {
+        "blockHash": coverage["blockHash"], "enumerated": count,
+        "verified": prior["verified"] + coverage["verified"],
+        "selectedTxids": selected,
+        "hasUnavailable": prior["hasUnavailable"] or bool(coverage["unavailable"]),
+    }
+    if end < count:
+        cursor.update(nextOrdinal=end, partial=aggregate)
+        return cursor, None
+    cursor.update(nextHeight=height - 1, nextOrdinal=0)
+    cursor.pop("partial", None)
+    # Unavailable transactions remain documented in attempts for explicit revisit;
+    # never describe such a block as completely verified.
+    if aggregate["hasUnavailable"] or aggregate["verified"] != count:
+        return cursor, None
+    receipt = {key: coverage[key] for key in ("height", "blockHash", "blockTime", "source", "scannerRef")}
+    receipt.update(enumerated=count, verified=count, selected=len(selected), selectedTxids=selected)
+    cursor.update(lastCompleteHeight=height, lastBlockHash=coverage["blockHash"])
+    return cursor, receipt
+
+
 def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     import datetime as dt
     import json
@@ -19,6 +65,10 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     height = height_override if height_override is not None else previous.get("nextHeight", 202173)
     if type(height) is not int or height < 1:
         raise ValueError("Invalid checkpoint")
+    if height_override is None:
+        start = previous.get("nextOrdinal", 0)
+    if type(start) is not int or start < 0:
+        raise ValueError("Invalid checkpoint ordinal")
     deadline = time.monotonic() + seconds
     api = mvc.API(.35)
     tip = api.get("/block/info")
@@ -35,6 +85,10 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
                         startOrdinal=start, nextOrdinal=start, stop="enumeration-error",
                         error=str(exc)[:500], selectedTxids=[])
     else:
+        if height_override is None and start:
+            partial = previous.get("partial", {})
+            if partial.get("blockHash") != block["blockHash"] or partial.get("enumerated") != len(ids):
+                raise ValueError("Partial checkpoint no longer matches verified inventory")
         stamp = int(block["timestamp"]) // 1000
         if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
             raise ValueError("Archive year boundary; no writes")
@@ -63,21 +117,21 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         else:
             if current != block["blockHash"]:
                 raise ValueError("Block changed during scan")
-        if coverage["complete"]:
-            receipt = {key: coverage[key] for key in (
-                "height", "blockHash", "blockTime", "enumerated", "verified", "selected",
-                "selectedTxids", "source", "scannerRef")}
-            existing = root / "data/coverage/mvc" / (str(height) + ".json")
-            if not existing.exists():
-                (p / existing.name).write_text(json.dumps(receipt, indent=2) + "\n")
+    receipt = None
+    if height_override is None:
+        cursor, receipt = checkpoint_after_slice(previous, coverage)
+        (p / "pilot.json").write_text(json.dumps(cursor, indent=2) + "\n")
+    elif coverage["complete"]:
+        receipt = {key: coverage[key] for key in (
+            "height", "blockHash", "blockTime", "enumerated", "verified", "selected",
+            "selectedTxids", "source", "scannerRef")}
+    if receipt is not None:
+        existing = root / "data/coverage/mvc" / (str(height) + ".json")
+        if not existing.exists():
+            (p / existing.name).write_text(json.dumps(receipt, indent=2) + "\n")
     attempt = p / "attempts" / str(height) / (uuid.uuid4().hex + ".json")
     attempt.parent.mkdir(parents=True, exist_ok=True)
     attempt.write_text(json.dumps(coverage, indent=2) + "\n")
-    if height_override is None:
-        cursor = dict(previous, nextHeight=height - 1, lastExaminedHeight=height)
-        if coverage["complete"]:
-            cursor.update(lastCompleteHeight=height, lastBlockHash=coverage["blockHash"])
-        (p / "pilot.json").write_text(json.dumps(cursor, indent=2) + "\n")
     print(json.dumps(coverage, indent=2), flush=True)
 
 

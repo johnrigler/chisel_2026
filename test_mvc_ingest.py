@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from mvc_ingest import preserve
+from mvc_ingest import preserve, checkpoint_after_slice
 from audit_mvc import audit
 
 
@@ -43,6 +43,50 @@ class PreserveTests(unittest.TestCase):
             write(path, raw)
             with self.assertRaises(ValueError):
                 preserve(root, stage)
+
+
+class CheckpointTests(unittest.TestCase):
+    def slice(self, start, end, *, stop="scan-budget", unavailable=None, verified=None):
+        return {"height": 10, "blockHash": "a" * 64, "blockTime": 1796709070,
+                "source": "test", "scannerRef": "test", "enumerationComplete": True,
+                "startOrdinal": start, "nextOrdinal": end, "enumerated": 3,
+                "verified": end - start if verified is None else verified,
+                "selectedTxids": [str(i) for i in range(start, end)],
+                "unavailable": unavailable or [], "stop": stop}
+
+    def test_resume_and_complete_across_batches(self):
+        cursor, receipt = checkpoint_after_slice({"nextHeight": 10}, self.slice(0, 1))
+        self.assertIsNone(receipt)
+        self.assertEqual((cursor["nextHeight"], cursor["nextOrdinal"]), (10, 1))
+        cursor = json.loads(json.dumps(cursor))
+        cursor, receipt = checkpoint_after_slice(cursor, self.slice(1, 3, stop="end"))
+        self.assertEqual((cursor["nextHeight"], cursor["nextOrdinal"]), (9, 0))
+        self.assertNotIn("partial", cursor)
+        self.assertEqual(receipt["selectedTxids"], ["0", "1", "2"])
+        self.assertEqual(receipt["verified"], 3)
+        self.assertEqual(cursor["lastCompleteHeight"], 10)
+
+    def test_enumeration_and_final_check_do_not_advance(self):
+        cursor, _ = checkpoint_after_slice({"nextHeight": 10}, self.slice(0, 1))
+        for attempt in (dict(self.slice(1, 1), enumerationComplete=False),
+                        self.slice(1, 3, stop="final-check-unavailable"),
+                        self.slice(1, 1)):
+            result, receipt = checkpoint_after_slice(cursor, attempt)
+            self.assertIsNone(receipt)
+            self.assertEqual(result, cursor)
+
+    def test_unavailable_transaction_prevents_complete_receipt(self):
+        cursor, _ = checkpoint_after_slice({"nextHeight": 10},
+            self.slice(0, 1, unavailable=[{"ordinal": 0}], verified=0))
+        cursor, receipt = checkpoint_after_slice(cursor, self.slice(1, 3, stop="end"))
+        self.assertIsNone(receipt)
+        self.assertEqual((cursor["nextHeight"], cursor["nextOrdinal"]), (9, 0))
+        self.assertNotIn("lastCompleteHeight", cursor)
+
+    def test_changed_block_rejected(self):
+        cursor, _ = checkpoint_after_slice({"nextHeight": 10}, self.slice(0, 1))
+        with self.assertRaises(ValueError):
+            checkpoint_after_slice(cursor, dict(self.slice(1, 3), blockHash="b" * 64))
 
 
 class SelectionTests(unittest.TestCase):

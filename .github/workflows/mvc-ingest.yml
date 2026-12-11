@@ -25,7 +25,7 @@ on:
         type: number
         default: 0
   schedule:
-    - cron: '41 10 * * *'
+    - cron: '41 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -34,7 +34,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
@@ -92,7 +92,7 @@ jobs:
           stage="$RUNNER_TEMP/mvc-stage/chisel_2026"
           git -C "$root" config user.name "github-actions[bot]"
           git -C "$root" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          deadline=$((SECONDS + 480))
+          deadline=$((SECONDS + 120))
           completed=0
           for ((i=0; i<MAX_BLOCKS; i++)); do
             remaining=$((deadline - SECONDS))
@@ -103,8 +103,9 @@ jobs:
             rm -rf -- "$stage"
             mkdir -p "$stage"
             status=0
+            cursor_before=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",202173),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/pilot.json")
             budget=$((remaining - 45))
-            if ((budget > 120)); then budget=120; fi
+            if ((budget > 60)); then budget=60; fi
             timeout --kill-after=5s "${remaining}s" python3 "$root/mvc_ingest.py" scan "$root" "$stage" --scanner "$GITHUB_WORKSPACE/scanner" --seconds "$budget" "${args[@]}" || status=$?
             if [[ "$status" == 124 || "$status" == 137 ]]; then
               echo "Scan interrupted by time budget; staged block discarded."
@@ -124,6 +125,12 @@ jobs:
             python3 "$root/audit_mvc.py" "$root"
             completed=$((completed + 1))
             echo "Durably preserved $completed scan attempt(s); last height $height"
+            cursor_after=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",202173),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/pilot.json")
+            echo "Next cursor: $cursor_after"
+            if [[ "$cursor_before" == "$cursor_after" ]]; then
+              echo "No cursor progress; ending batch for retry."
+              break
+            fi
           done
           echo "Batch completed: $completed scan attempt(s)"
       - name: Enrich newly preserved MVC transactions
