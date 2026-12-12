@@ -1,0 +1,140 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 11,
+  "enumerated": 11,
+  "verified": 11,
+  "selected": 10,
+  "selectedTxids": [
+    "a39607f35909f5dc1fe10c3d2ebf1a5988e9f897a40f4b45f3ab1f2966d254e9",
+    "813f4359c5e7f63767c5653da36352e9a2a2660c120c3ccf74003f4044a81907",
+    "effab33bdd416b3abbb36fe6d42ff67e3b4c295d3dbb6194a5eeae083ddc9422",
+    "6a4c7198d0515c65996dabc3a8468a1c48e200c10f9e6ea35989412101be6531",
+    "c47d5c6e53697c4e8f4387107ee67f3660cbf7fa60f74a74e23b7fc4d9853111",
+    "5bdc08b65367957c50a16b1fc7f0a44a81d8743855ac07ff66e6db9ee63b4d9b",
+    "cf7da87fbdeb8afd94d7e38580542270c0d6e21da1b6168daf42a4e52a5a1023",
+    "944499a9f63452dece5f6c81cab7767733b1b4c3cf19be278626677fcf22231a",
+    "e00d9a80fb67e0ce180bf96c2c40db91cb79ab44a2d24c6270f04dfd662fd744",
+    "3c992bbd2df8e0f4420141dc0aaa314260bcde73016b6b039723265bec0ade1e"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "eb176ddce3ce567952ddcbefcb6ce6fd2a06000756353dcc8b7da48895348850",
+      "size": 171,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "a39607f35909f5dc1fe10c3d2ebf1a5988e9f897a40f4b45f3ab1f2966d254e9",
+      "size": 1088,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "813f4359c5e7f63767c5653da36352e9a2a2660c120c3ccf74003f4044a81907",
+      "size": 1106,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "effab33bdd416b3abbb36fe6d42ff67e3b4c295d3dbb6194a5eeae083ddc9422",
+      "size": 2238,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "6a4c7198d0515c65996dabc3a8468a1c48e200c10f9e6ea35989412101be6531",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "c47d5c6e53697c4e8f4387107ee67f3660cbf7fa60f74a74e23b7fc4d9853111",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 6,
+      "txid": "5bdc08b65367957c50a16b1fc7f0a44a81d8743855ac07ff66e6db9ee63b4d9b",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 7,
+      "txid": "cf7da87fbdeb8afd94d7e38580542270c0d6e21da1b6168daf42a4e52a5a1023",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 8,
+      "txid": "944499a9f63452dece5f6c81cab7767733b1b4c3cf19be278626677fcf22231a",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 9,
+      "txid": "e00d9a80fb67e0ce180bf96c2c40db91cb79ab44a2d24c6270f04dfd662fd744",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 10,
+      "txid": "3c992bbd2df8e0f4420141dc0aaa314260bcde73016b6b039723265bec0ade1e",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 201834,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "000000000000003dd5578dc20ca235c011c56441730a90277594715608e0027b",
+  "blockTime": 1796499715,
+  "enumerationComplete": true
+}
