@@ -26,7 +26,7 @@ def dump(path, value):
 
 def identity(rel):
     p = PurePosixPath(rel)
-    if len(p.parts) < 4 or p.parts[:2] != ('data','transactions') or p.suffix != '.json':
+    if len(p.parts) < 4 or p.parts[:2] != ('data','transactions') or p.suffix not in ('.json','.tx'):
         return None
     m = TXID.fullmatch(p.stem)
     coin = p.parts[2]
@@ -46,7 +46,7 @@ def dated(raw, year):
 
 def order_path(rel):
     p=PurePosixPath(rel)
-    return (p.parts[2].endswith('.old'),len(p.parts),rel)
+    return (p.suffix != '.tx',p.parts[2].endswith('.old'),len(p.parts),rel)
 
 def refresh(root, rebuild_portal=False):
     year = int(root.name.removeprefix('chisel_'))
@@ -81,7 +81,7 @@ def refresh(root, rebuild_portal=False):
         for rel in paths:
             if PurePosixPath(rel).parts[2] != coin: continue
             try:
-                raw=json.loads((root/rel).read_text())
+                raw=json.loads((root/rel).read_text()) if not rel.endswith('.tx') else __import__('native_custody').read_native_metadata(root/rel)
                 if not isinstance(raw,dict): raise ValueError('not an object')
                 match=TXID.fullmatch(str(raw.get('txid') or raw.get('hash') or ''))
                 if not match or match[1].lower()!=txid: raise ValueError('identity mismatch')

@@ -2,7 +2,7 @@
 import time
 
 
-def select_slice(ids, fetch_verified, classify, retain, *, start=0,
+def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False,
                  max_transactions=500, max_bytes=32_000_000,
                  max_file_bytes=80 * 1024 * 1024, deadline=float("inf")):
     """Return honest partial coverage. retain(tx) must durably stage one record."""
@@ -29,9 +29,9 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0,
                        "preserved": False}
         if reasons:
             tx["selectionReasons"] = reasons
-            n = len((json.dumps(tx, ensure_ascii=False, indent=2) + "\n").encode())
+            n = len(bytes.fromhex(tx["hex"])) + 2048 if native else len((json.dumps(tx, ensure_ascii=False, indent=2) + "\n").encode())
             if n > max_file_bytes:
-                unavailable.append({"ordinal": ordinal, "txid": txid, "reason": "individual JSON exceeds file budget"})
+                unavailable.append({"ordinal": ordinal, "txid": txid, "reason": "individual transaction exceeds file budget"})
             elif size and size + n > max_bytes:
                 stop = "selected-byte-budget"
                 break

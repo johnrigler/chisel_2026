@@ -3,7 +3,7 @@
 // Host for shared Chisel browser JavaScript. No npm or duplicate protocol parser.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const root = path.resolve(process.argv[2] || "."), core = path.resolve(process.argv[3] || "core");
-for (const name of ["chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
+for (const name of ["chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
   require(fs.existsSync(path.join(core,"js",name)) ? path.join(core,"js",name) : path.join(core,name));
 const api = globalThis.CHISEL_TRANSFORM;
 const catalog = path.join(root,"data/index/portal.index.json");
@@ -11,10 +11,11 @@ const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
 const revision = "metaid-public-v2";
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
+async function main() {
 for (const row of doc.transactions) {
   if (row.coin !== "mvc") continue;
   const old=row.summary||{}, txid=String(row.txid||"");
-  if (!/^[0-9a-f]{64}$/.test(txid) || !/^transactions\/mvc\/[a-zA-Z0-9/-]+\.json$/.test(row.rawPath||"") || !row.rawPath.endsWith("/"+txid+".json")) {
+  if (!/^[0-9a-f]{64}$/.test(txid) || !/^transactions\/mvc\/[a-zA-Z0-9/-]+\.(?:json|tx)$/.test(row.rawPath||"") || !["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s))) {
     errors++;continue;
   }
   if (old.transformRevision===revision && (!old.imageAssetPath ||
@@ -23,8 +24,10 @@ for (const row of doc.transactions) {
   try {
     const rawPath=path.join(root,"data",row.rawPath);
     if (fs.statSync(rawPath).size>64*1024*1024) throw Error("raw JSON exceeds reader budget");
-    const raw=JSON.parse(fs.readFileSync(rawPath,"utf8"));
-    if(raw.txid!==txid || raw.coin!=="mvc" || raw.txidVerified!==true) throw Error("custody identity mismatch");
+    const raw=rawPath.endsWith(".tx")
+      ? await globalThis.CHISEL_UTXO_WIRE.decodeTransaction(Uint8Array.from(fs.readFileSync(rawPath)),"mvc")
+      : JSON.parse(fs.readFileSync(rawPath,"utf8"));
+    if(raw.txid!==txid || raw.coin!=="mvc" || (!rawPath.endsWith(".tx") && raw.txidVerified!==true)) throw Error("custody identity mismatch");
     const result=api.classifyRecord(raw,"mvc");
     const summary={...old,coin:"mvc",ticker:"SPACE",title:result.title||old.title,
       recordKind:result.kind,files:result.files,transformRevision:revision};
@@ -52,3 +55,6 @@ if(errors) {
 }
 const tmp=catalog+".tmp";
 fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
+
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

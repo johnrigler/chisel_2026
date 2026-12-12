@@ -8,6 +8,7 @@ on:
       - 'test_mvc_ingest.py'
       - 'selective_scan.py'
       - 'archive_layout.py'
+      - 'native_custody.py'
       - 'enrich_mvc.cjs'
       - 'archive.json'
   workflow_dispatch:
@@ -45,7 +46,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: 55746ce148e2c804d2158efabef3cc1bb6faebb8
+          ref: 36d9bcd338ccbeecdc49a4e09aef56cf84e82d52
           path: scanner
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6

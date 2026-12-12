@@ -70,3 +70,10 @@ def stage_transaction(root, stage, tx):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(tx, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return relative
+
+
+def stage_native_transaction(root, stage, tx):
+    from native_custody import stage_native
+    coin, height, txid = tx["coin"], tx["blockHeight"], tx["txid"]
+    relative = transaction_path(coin,height,tx["blockTime"],txid).with_suffix(".tx")
+    return stage_native(root,stage,relative,tx,bytes.fromhex(tx["hex"]))

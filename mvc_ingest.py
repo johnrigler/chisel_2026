@@ -57,7 +57,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     import time
     import uuid
     from selective_scan import select_slice
-    from archive_layout import write_inventory, stage_transaction
+    from archive_layout import write_inventory, stage_native_transaction
     sys.path.insert(0, str(scanner / "tools"))
     import mvc_skulker as mvc
     state = root / "data/coverage/mvc/pilot.json"
@@ -105,7 +105,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
                       blockOrdinal=ordinal, source=mvc.BASE, txidVerified=True)
             return tx
         coverage = select_slice(ids, fetch_verified, lambda tx: mvc.reasons(tx, 1000),
-                                lambda tx: stage_transaction(root, stage, tx), start=start, deadline=deadline)
+                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline, native=True)
         coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
                         enumerationComplete=True)
         # The ordered inventory was Merkle-verified. Do not publish if a
@@ -140,11 +140,11 @@ def preserve(root, stage):
     from pathlib import Path
     import shutil
     import sys
-    for item in sorted(stage.rglob("*.json")):
+    for item in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in (".json",".tx")):
         relative = item.relative_to(stage)
         target = root / relative
         if target.exists() and relative.as_posix() != "data/coverage/mvc/pilot.json":
-            if target.is_symlink() or json.loads(target.read_text()) != json.loads(item.read_text()):
+            if target.is_symlink() or (target.read_bytes() != item.read_bytes() if item.suffix == ".tx" else json.loads(target.read_text()) != json.loads(item.read_text())):
                 raise ValueError("Existing record differs: " + str(relative))
             continue
         if any(p.is_symlink() for p in [target, *target.parents]):
@@ -162,20 +162,23 @@ def preserve(root, stage):
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print("Catalog unavailable; raw records preserved:", exc, file=sys.stderr)
         return
-    for item in sorted((stage / "data/transactions/mvc").rglob("*.json")):
-        if item.name == "block.json":
+    from native_custody import read_native_metadata
+    for item in sorted((stage / "data/transactions/mvc").rglob("*")):
+        if not item.is_file() or item.name == "block.json" or item.name.endswith(".meta.json") or item.suffix not in (".json",".tx"):
             continue
-        tx = json.loads(item.read_text())
+        tx = read_native_metadata(item) if item.suffix == ".tx" else json.loads(item.read_text())
         txid = tx["txid"]
         raw = item.relative_to(stage / "data").as_posix()
         if ("mvc", txid) in rows and rows[("mvc", txid)].get("rawPath") == raw:
             continue
+        old = rows.get(("mvc", txid), {})
         rows[("mvc", txid)] = {
+            **old,
             "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
             "rawPath": raw, "streamLabel": "MVC archive",
-            "summary": {"txid": txid, "coin": "mvc", "ticker": "SPACE",
+            "summary": {**old.get("summary", {}), "txid": txid, "coin": "mvc", "ticker": "SPACE",
                         "blockTime": tx["blockTime"], "blockHeight": tx["blockHeight"],
-                        "transactionBytes": tx.get("size"), "title": "MVC transaction"},
+                        "transactionBytes": tx.get("size"), "title": old.get("summary", {}).get("title", "MVC transaction")},
         }
     index["transactions"] = list(rows.values())
     catalog.write_text(json.dumps(index, indent=2) + "\n")

@@ -123,6 +123,30 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(r["selectedTxids"], ["b"])
 
 
+class NativeCustodyTests(unittest.TestCase):
+    def test_preserve_native_and_metadata(self):
+        from archive_layout import stage_native_transaction
+        from native_custody import read_native_metadata
+        with tempfile.TemporaryDirectory() as tmp:
+            root, stage = Path(tmp)/"root", Path(tmp)/"stage"
+            for name, value in (("data/index/portal.index.json", {"transactions":[]}),
+                                ("data/manifest.json", {"records":0,"defaultIndex":"index/portal.index.json"})):
+                p=root/name
+                p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text(json.dumps(value))
+            tx={"coin":"mvc","txid":"a"*64,"hex":"0102","size":2,"txidVerified":True,
+                "blockHeight":202173,"blockHash":"b"*64,"blockTime":1796709070,"blockOrdinal":0}
+            rel=stage_native_transaction(root,stage,tx)
+            self.assertEqual(rel.suffix,".tx")
+            preserve(root,stage)
+            self.assertEqual((root/rel).read_bytes(),b"\x01\x02")
+            self.assertEqual(read_native_metadata(root/rel)["txid"],tx["txid"])
+            self.assertEqual(json.loads((root/"data/index/portal.index.json").read_text())["transactions"][0]["rawPath"],rel.relative_to("data").as_posix())
+            (root/rel).write_bytes(b"\x03\x04")
+            with self.assertRaises(ValueError):
+                read_native_metadata(root/rel)
+
+
 class LayoutTests(unittest.TestCase):
     def test_iso_week_boundary(self):
         from archive_layout import week_label

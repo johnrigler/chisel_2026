@@ -52,13 +52,19 @@ def audit(root):
             from archive_layout import transaction_candidates
             paths = {p.relative_to("data").as_posix() for p in
                      transaction_candidates("mvc", height, receipt["blockTime"], txid)}
+            paths |= {p.removesuffix(".json") + ".tx" for p in paths}
             require(row is not None and row["rawPath"] in paths,
                     f"Missing or incorrect catalog path: {txid}")
             summary = row["summary"]
             require(summary["blockHeight"] == height and
                     summary["blockTime"] == receipt["blockTime"],
                     f"Catalog metadata differs from receipt: {txid}")
-            raw = read(data / row["rawPath"])
+            path = data / row["rawPath"]
+            if path.suffix == ".tx":
+                from native_custody import read_native_metadata
+                raw = read_native_metadata(path)
+            else:
+                raw = read(path)
             require(raw["coin"] == "mvc" and raw["txid"] == txid and
                     raw["txidVerified"] is True and
                     raw["blockHeight"] == height and
