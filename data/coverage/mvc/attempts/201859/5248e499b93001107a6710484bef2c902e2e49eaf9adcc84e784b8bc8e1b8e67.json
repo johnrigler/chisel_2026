@@ -1,0 +1,152 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 12,
+  "enumerated": 12,
+  "verified": 12,
+  "selected": 11,
+  "selectedTxids": [
+    "48ccd26b6a386e612c8eeaab333ef77df7d68cd0518e1a310c1e17718b2ae1fc",
+    "f3781a3767b4f22697f243b13192e41a416e6dbaecee685fb44b4598b53a5ed8",
+    "085633b021851c2538ef7e653deeba980dc92a9c1511fb96a8d18de6cae28832",
+    "999410f692c30850da648e761f31db1a521c93aeafb6066ff388c5ec8bba1d5c",
+    "76cb9f081c69f9adbcf1965176ce54e0c0f174aeb3880859955a3ee1a75bc047",
+    "45174818f319f220cfa4439ed5df7fdc17f092eb49b680f37bf1902f580ceba4",
+    "9f605eb7a24e26e8aec6caad99fec636f221b1bb3f4a42180074b00ca03971ed",
+    "f1bd1aeea34cdb4e66f4fee11fcda283e0634d06c14f12d9511d96ef78c1322c",
+    "bdfd3be9fdcd453629077882b53d9ea88a1fc1c71bbe2640a0e4ce238317ef15",
+    "3578ad7d4591ba2c3e2b42671dc0959dff30a00ddfb12d340e4d3acea043daff",
+    "bc010db45a615006822a1578b0549dd9db7229b4db889ef85ad1ee524c81ed8e"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "b842ff03eee2d0d0cce04d449981723cc13c25e64bf5332dfa1a868b83ab425d",
+      "size": 171,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "48ccd26b6a386e612c8eeaab333ef77df7d68cd0518e1a310c1e17718b2ae1fc",
+      "size": 531,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "f3781a3767b4f22697f243b13192e41a416e6dbaecee685fb44b4598b53a5ed8",
+      "size": 149073,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "085633b021851c2538ef7e653deeba980dc92a9c1511fb96a8d18de6cae28832",
+      "size": 682,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "999410f692c30850da648e761f31db1a521c93aeafb6066ff388c5ec8bba1d5c",
+      "size": 617,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "76cb9f081c69f9adbcf1965176ce54e0c0f174aeb3880859955a3ee1a75bc047",
+      "size": 651,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 6,
+      "txid": "45174818f319f220cfa4439ed5df7fdc17f092eb49b680f37bf1902f580ceba4",
+      "size": 611,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 7,
+      "txid": "9f605eb7a24e26e8aec6caad99fec636f221b1bb3f4a42180074b00ca03971ed",
+      "size": 140950,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 8,
+      "txid": "f1bd1aeea34cdb4e66f4fee11fcda283e0634d06c14f12d9511d96ef78c1322c",
+      "size": 531,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 9,
+      "txid": "bdfd3be9fdcd453629077882b53d9ea88a1fc1c71bbe2640a0e4ce238317ef15",
+      "size": 166249,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 10,
+      "txid": "3578ad7d4591ba2c3e2b42671dc0959dff30a00ddfb12d340e4d3acea043daff",
+      "size": 563,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 11,
+      "txid": "bc010db45a615006822a1578b0549dd9db7229b4db889ef85ad1ee524c81ed8e",
+      "size": 73702,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 201859,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "000000000000001211a5a7baebd6358769631b64be64919cd868d11c11b2d8b9",
+  "blockTime": 1796518046,
+  "enumerationComplete": true
+}
