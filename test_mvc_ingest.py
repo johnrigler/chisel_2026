@@ -139,18 +139,22 @@ class LayoutTests(unittest.TestCase):
             stamp = 1796709070
             inv = write_inventory(stage, "mvc", 10, stamp, "c" * 64, "d" * 64, ids, "test")
             self.assertEqual(inv.relative_to(stage).as_posix(),
-                             "data/transactions/mvc/2026-W50/10/block.json")
+                             "data/transactions/mvc/10/block.json")
             self.assertEqual(json.loads(inv.read_text())["txids"], ids)
             tx = {"coin": "mvc", "blockHeight": 10, "blockTime": stamp,
                   "blockHash": "c" * 64, "txid": ids[0], "hex": "00"}
             rel = stage_transaction(root, stage, tx)
             self.assertEqual(rel.parent, inv.relative_to(stage).parent)
             self.assertFalse((stage / rel.parent / (ids[1] + ".json")).exists())
-            weekly = root / rel.parent / "aa" / (ids[0] + ".json")
+            weekly = root / "data/transactions/mvc/2026-W50/10/aa" / (ids[0] + ".json")
             weekly.parent.mkdir(parents=True)
             weekly.write_text(json.dumps(tx))
             self.assertEqual(stage_transaction(root, stage, tx), weekly.relative_to(root))
             weekly.unlink()
+            flat_weekly = weekly.parent.parent / (ids[0] + ".json")
+            flat_weekly.write_text(json.dumps(tx))
+            self.assertEqual(stage_transaction(root, stage, tx), flat_weekly.relative_to(root))
+            flat_weekly.unlink()
             legacy = root / "data/transactions/mvc/10/aa" / (ids[0] + ".json")
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps(tx))

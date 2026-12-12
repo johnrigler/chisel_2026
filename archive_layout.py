@@ -1,4 +1,4 @@
-"""Calendar-year custody, with UTC ISO-week partitions for new archives."""
+"""Calendar-year custody; MVC uses direct block heights, other chains use ISO weeks."""
 from datetime import datetime, timezone
 import json
 import re
@@ -13,7 +13,8 @@ def week_label(stamp):
 def block_path(coin, height, stamp):
     if not re.fullmatch(r"[a-z0-9_-]+", coin) or type(height) is not int or height < 0:
         raise ValueError("Invalid ledger or height")
-    return Path("data/transactions") / coin / week_label(stamp) / str(height)
+    base = Path("data/transactions") / coin
+    return (base if coin == "mvc" else base / week_label(stamp)) / str(height)
 
 
 def transaction_path(coin, height, stamp, txid):
@@ -24,11 +25,14 @@ def transaction_path(coin, height, stamp, txid):
 
 
 def transaction_candidates(coin, height, stamp, txid):
-    """Accept flat MVC and both previously published prefixed layouts."""
+    """Accept direct, weekly and legacy prefixed MVC records."""
     current = transaction_path(coin, height, stamp, txid)
-    weekly_prefix = block_path(coin, height, stamp) / txid[:2] / (txid + ".json")
-    legacy = Path("data/transactions") / coin / str(height) / txid[:2] / (txid + ".json")
-    return tuple(dict.fromkeys((current, weekly_prefix, legacy)))
+    base = Path("data/transactions") / coin
+    weekly = base / week_label(stamp) / str(height)
+    weekly_prefix = weekly / txid[:2] / (txid + ".json")
+    legacy = base / str(height) / txid[:2] / (txid + ".json")
+    candidates = (current, weekly / (txid + ".json"), weekly_prefix, legacy) if coin == "mvc" else (current, weekly_prefix, legacy)
+    return tuple(dict.fromkeys(candidates))
 
 
 def write_inventory(stage, coin, height, stamp, block_hash, merkle_root, ids, source):
@@ -47,7 +51,7 @@ def write_inventory(stage, coin, height, stamp, block_hash, merkle_root, ids, so
 
 
 def stage_transaction(root, stage, tx):
-    """Keep existing legacy copies; use the week layout for new records."""
+    """Keep existing published copies; use the current layout for new records."""
     coin, height, txid = tx["coin"], tx["blockHeight"], tx["txid"]
     relative = transaction_path(coin, height, tx["blockTime"], txid)
     for candidate in transaction_candidates(coin, height, tx["blockTime"], txid):
