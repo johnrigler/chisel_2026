@@ -55,7 +55,8 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     import json
     import sys
     import time
-    import uuid
+    import hashlib
+    import subprocess
     from selective_scan import select_slice
     from archive_layout import write_inventory, stage_native_transaction
     sys.path.insert(0, str(scanner / "tools"))
@@ -72,12 +73,16 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     deadline = time.monotonic() + seconds
     api = mvc.API(.35)
     tip = api.get("/block/info")
-    if tip.get("chain") != "main" or height > int(tip["blocks"]) - 6:
-        raise ValueError("Expected sufficiently confirmed MVC mainnet block")
+    try:
+        confirmed = tip.get("chain") == "main" and height <= int(tip["blocks"]) - 6
+    except (KeyError, TypeError, ValueError):
+        confirmed = False
+    if not confirmed:
+        raise ValueError(f"Expected sufficiently confirmed MVC mainnet block: height={height}, tip={str(tip)[:500]}")
     p = stage / "data/coverage/mvc"
     p.mkdir(parents=True, exist_ok=True)
-    info = {"height": height, "source": mvc.BASE,
-            "scannerRef": "4d06d0e985e2e76ee6d53dbbaf4ac4cc0f87e77b"}
+    scanner_ref = subprocess.check_output(["git", "-C", str(scanner), "rev-parse", "HEAD"], text=True).strip()
+    info = {"height": height, "source": mvc.BASE, "scannerRef": scanner_ref}
     try:
         block, ids = mvc.block_ids(api, height)
     except (OSError, ValueError, KeyError) as exc:
@@ -129,9 +134,12 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         existing = root / "data/coverage/mvc" / (str(height) + ".json")
         if not existing.exists():
             (p / existing.name).write_text(json.dumps(receipt, indent=2) + "\n")
-    attempt = p / "attempts" / str(height) / (uuid.uuid4().hex + ".json")
+    # Content-address attempts so identical failed retries do not create new Git objects.
+    payload = json.dumps(coverage, indent=2) + "\n"
+    attempt_id = hashlib.sha256(payload.encode()).hexdigest()
+    attempt = p / "attempts" / str(height) / (attempt_id + ".json")
     attempt.parent.mkdir(parents=True, exist_ok=True)
-    attempt.write_text(json.dumps(coverage, indent=2) + "\n")
+    attempt.write_text(payload)
     print(json.dumps(coverage, indent=2), flush=True)
 
 
