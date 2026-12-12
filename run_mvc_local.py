@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-from mvc_ingest import scan, preserve
+from mvc_ingest import scan, preserve, UpstreamUnavailable
 from audit_mvc import audit
 
 
@@ -58,7 +58,11 @@ def main():
         before=cursor(root)
         with tempfile.TemporaryDirectory(prefix="chisel-mvc-") as tmp:
             stage=Path(tmp)
-            scan(root,stage,scanner,seconds=args.seconds)
+            try:
+                scan(root,stage,scanner,seconds=args.seconds)
+            except UpstreamUnavailable as exc:
+                print(str(exc),file=sys.stderr,flush=True)
+                return 75
             # If the remote writer advanced during the scan, leave the
             # committed cursor alone and discard the temporary staging data.
             git(root,"fetch","origin","main")
