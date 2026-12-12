@@ -1,4 +1,4 @@
-"""Calendar-year custody; MVC uses direct block heights, other chains use ISO weeks."""
+"""Calendar-year custody; MVC uses thousand-height partitions, other chains use ISO weeks."""
 from datetime import datetime, timezone
 import json
 import re
@@ -14,7 +14,7 @@ def block_path(coin, height, stamp):
     if not re.fullmatch(r"[a-z0-9_-]+", coin) or type(height) is not int or height < 0:
         raise ValueError("Invalid ledger or height")
     base = Path("data/transactions") / coin
-    return (base if coin == "mvc" else base / week_label(stamp)) / str(height)
+    return (base / str(height // 1000) if coin == "mvc" else base / week_label(stamp)) / str(height)
 
 
 def transaction_path(coin, height, stamp, txid):
@@ -25,13 +25,13 @@ def transaction_path(coin, height, stamp, txid):
 
 
 def transaction_candidates(coin, height, stamp, txid):
-    """Accept direct, weekly and legacy prefixed MVC records."""
+    """Accept partitioned, direct, weekly and legacy prefixed MVC records."""
     current = transaction_path(coin, height, stamp, txid)
     base = Path("data/transactions") / coin
     weekly = base / week_label(stamp) / str(height)
     weekly_prefix = weekly / txid[:2] / (txid + ".json")
     legacy = base / str(height) / txid[:2] / (txid + ".json")
-    candidates = (current, weekly / (txid + ".json"), weekly_prefix, legacy) if coin == "mvc" else (current, weekly_prefix, legacy)
+    candidates = (current, base / str(height) / (txid + ".json"), weekly / (txid + ".json"), weekly_prefix, legacy) if coin == "mvc" else (current, weekly_prefix, legacy)
     return tuple(dict.fromkeys(candidates))
 
 

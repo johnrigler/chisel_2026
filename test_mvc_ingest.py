@@ -130,6 +130,18 @@ class LayoutTests(unittest.TestCase):
         stamp = datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp()
         self.assertEqual(week_label(stamp), "2026-W53")
 
+    def test_mvc_partition_boundaries(self):
+        from archive_layout import block_path, transaction_path
+        stamp = 1796709070
+        for height, partition in ((0, 0), (999, 0), (1000, 1),
+                                  (202999, 202), (203000, 203)):
+            expected = Path(f"data/transactions/mvc/{partition}/{height}")
+            self.assertEqual(block_path("mvc", height, stamp), expected)
+            self.assertEqual(transaction_path("mvc", height, stamp, "a" * 64),
+                             expected / ("a" * 64 + ".json"))
+        self.assertEqual(block_path("bsv", 1000, stamp),
+                         Path("data/transactions/bsv/2026-W50/1000"))
+
     def test_inventory_is_independent_of_custody(self):
         from archive_layout import write_inventory, stage_transaction
         with tempfile.TemporaryDirectory() as tmp:
@@ -139,7 +151,7 @@ class LayoutTests(unittest.TestCase):
             stamp = 1796709070
             inv = write_inventory(stage, "mvc", 10, stamp, "c" * 64, "d" * 64, ids, "test")
             self.assertEqual(inv.relative_to(stage).as_posix(),
-                             "data/transactions/mvc/10/block.json")
+                             "data/transactions/mvc/0/10/block.json")
             self.assertEqual(json.loads(inv.read_text())["txids"], ids)
             tx = {"coin": "mvc", "blockHeight": 10, "blockTime": stamp,
                   "blockHash": "c" * 64, "txid": ids[0], "hex": "00"}
@@ -155,6 +167,11 @@ class LayoutTests(unittest.TestCase):
             flat_weekly.write_text(json.dumps(tx))
             self.assertEqual(stage_transaction(root, stage, tx), flat_weekly.relative_to(root))
             flat_weekly.unlink()
+            direct = root / "data/transactions/mvc/10" / (ids[0] + ".json")
+            direct.parent.mkdir(parents=True)
+            direct.write_text(json.dumps(tx))
+            self.assertEqual(stage_transaction(root, stage, tx), direct.relative_to(root))
+            direct.unlink()
             legacy = root / "data/transactions/mvc/10/aa" / (ids[0] + ".json")
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps(tx))
