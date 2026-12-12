@@ -1,16 +1,9 @@
 name: Refresh annual archive indexes
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/archive-indexes.yml'
-      - 'data/transactions/**'
-      - 'refresh_archive_indexes.py'
-      - 'native_custody.py'
-      - 'data/index/portal.index.json'
+  # Maintenance is scheduled, not triggered by ingestion commits.
   workflow_dispatch:
   schedule:
-    - cron: '31 7 * * 1'
+    - cron: '11 8 * * *'
 permissions:
   contents: write
 concurrency:
