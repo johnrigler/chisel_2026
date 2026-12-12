@@ -1,0 +1,73 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 5,
+  "enumerated": 5,
+  "verified": 5,
+  "selected": 4,
+  "selectedTxids": [
+    "e062abd2b5bfd669c28401bc3eb6729bdbd822089e62e755d15a7e38e146dd89",
+    "00dc8a4b189c24f747cd4318f7a9c8c126e7c937c3547d045036d9d720fcb969",
+    "4fd9ca63be0303920fec97ac8aedaea6864f6b2815afab9e99dc97e54046dfec",
+    "4314f4495556c5515341cb4436b1fd1e9a42c408f66d27adac6f57aa0d4251d1"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "a4dd2d3976389631618f6929eec37efe7741e63de6e8bb1c09f490006948af0e",
+      "size": 153,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "e062abd2b5bfd669c28401bc3eb6729bdbd822089e62e755d15a7e38e146dd89",
+      "size": 487,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "00dc8a4b189c24f747cd4318f7a9c8c126e7c937c3547d045036d9d720fcb969",
+      "size": 4064,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "4fd9ca63be0303920fec97ac8aedaea6864f6b2815afab9e99dc97e54046dfec",
+      "size": 2748,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "4314f4495556c5515341cb4436b1fd1e9a42c408f66d27adac6f57aa0d4251d1",
+      "size": 6199,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 201960,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "00000000000000128e9ab088567ff9375b921d927ccc8f97051fb48e1e5d700a",
+  "blockTime": 1796601833,
+  "enumerationComplete": true
+}
