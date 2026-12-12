@@ -1,0 +1,9 @@
+# Local Python runtime cache
+__pycache__/
+*.pyc
+
+# Local transaction database and SQLite runtime sidecars
+/transactions.sqlite3
+/transactions.sqlite3-wal
+/transactions.sqlite3-shm
+/transactions.sqlite3-journal
