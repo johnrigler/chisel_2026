@@ -1,0 +1,969 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 82,
+  "enumerated": 381,
+  "verified": 82,
+  "selected": 81,
+  "selectedTxids": [
+    "3d97adeab9fbc6d0cc6ad5a9376e6e1874f19a846ca65fed1205c6e1c0361096",
+    "061b826bb01e678ebbf9110fcf2a48ed3c7bb10db2e6e443cc866a8db3812714",
+    "79ce7f60ff424429360520dd928843f9938726097362d06d430314fadefea299",
+    "91befcc08eb2e86be91409b3172c6b1c9582792b163e7ed3eef8c20ebe3774da",
+    "adb95dfa06eee56cfeb3b6a8e47da3865e8010207869eb01010006c2554f2765",
+    "f26203c2820fd8f18c1d9b9191185f69db1ccf791b784be18913651ac2deed67",
+    "dd9e8a9250f9c41b3ed7f53597990fe1d599607407eb3bc4b8b63a29b29b34e9",
+    "059c9f5d7f9ef5f3fefe6b2bc49315fcb1c37897169037b5286066b2dc47afd9",
+    "a8b77fbb61001069da1c1542b878c421cd6ff471d2da48ddf63a6b52755a256a",
+    "00fb3b3d9d996d9dae936474da22faebc2f0ff04efb95c66cad7556b23e2584c",
+    "3f5c1cb7c037e18528179379f0fd720107d71500fe19d23ad6251a74d9b4d31e",
+    "4c93e2360bbbd9b6131a43aa25e0f7cde88cd081844af2a43dc177828de9d7b9",
+    "5dddf70fba0a6e77ad896e73fbc73f6d8fc9f7f0c99d1083db157369e2d24373",
+    "9bf3791b605362fe8d9d14700985fc012a9c0fe52a406d92f3b726a29e8ff8bc",
+    "6f878e1c1acf3fe6ac943fe26b1ba6e146f1075e642101e183877e0f29715c8e",
+    "5107d987f45c049012acbe5b2e6ee2179f7405191dfbe8c8e1f96d6e6aa7164c",
+    "007f388fdc093a4c21706307608a49a0bb9562e84127a0573bb9812577d96739",
+    "048dbed3ec4bbf2b5be080c37ea8dc66e5c4012f5ad33b2df6ee9208e0f0a6b2",
+    "7afd8a3f074c79320b256aff7d02b1f2562cd852f6df28539b1ad24543eb7765",
+    "f409e12938ed5239824e84d1d9a498120c90b1b0b93a47f65bbf6cdca3c436e4",
+    "6253fd6082a1767f76d9af74ce7ab6743041d522b4ad5b5b84974608db1430df",
+    "bcd429bf7311d354a761716329d6c059fff0afab85368c3a631a372a67e431cd",
+    "1875264fa41e1411980c2416fe4ea98a8fe6113c06040cd7190e7065e98813c8",
+    "20206caabd41aed5e11019607067647db46db67da9b3667dbb4c65d7ff3cabc3",
+    "c4404aedbd058c186e5ad2e04caccf207e005ac149b8c6338929a0ac3df94593",
+    "7765d98c2e9bcec762b579af3277466363eec9d48274241bb963b93fbd616ec6",
+    "3664d0108021f919cc2b794cef9024e4a5a4b0b4a095ab04742cfd6d89fa4530",
+    "37f63eee25c78812e5083bffeffaf78998c059572d96243190f8295451315023",
+    "0f0c4bb2d482ee6655fe7e3936a5a12e9269ead130c99d2f0a45d666b89ae856",
+    "9412731122baa0470414758dcbc23f7697793f556432d54a17352106c232db3d",
+    "39ffa572bff9d41cc55084ef76b80008ebcad794090882684acb887bd248040c",
+    "4da5cd6f33b88078bd2e6c8452743dcc9d88b56013014b0b02e0d068398e8d24",
+    "b26b8d5b13626111b6298f0a39411d218b2aeafabd83482a518c112f789a6c23",
+    "7fc974f8d88241dfb88e8de9895acd9a80b38f436131af1d83e1d6d4ca777d53",
+    "9e713e453ccd60ef81110c3d6a568fce47c58999e6b1da36de904663fb854552",
+    "02524672088490c931037cd1b8e5604ddfc4a9b79131a645aa848c358e961885",
+    "084e99cd28cca346a1b1b3e27f87ac754da3b4c98090b5d86f6e41fb2b762fa4",
+    "7cae37d2f3b7d5ae05ae4664459e6e255a9c010996316b414030b406538b4714",
+    "3d5fc472844e9a5ccb79bf1c174544f70df69073246f729b31332753383c28a3",
+    "86c399484f4bf1185cb0aca0dd1e15ec8e391ce9e75d50a63854f449be033037",
+    "70255fcbadf8e46c6b2fe48133df0e2e933ce6c47a5f4b8a4211c8eb3e74558f",
+    "f82faf626cc0b5fb4b64a356c4869c77a400761c0a1d895846a2310b94950a6c",
+    "0ef9e8df3222e5513c3b71819aadcf632c8403e97f8a89e6340124b7646c6dbe",
+    "8260ad1c4835658eef116edb25808ac382b2fa6f5e9002781b9b63870b7031fe",
+    "2696a20af4e2a7d56c6bca401fede9209c02d595a546134073bed44437d2d90f",
+    "b24d8f94ca7d71f0792fc815775f456638f5e029dc9fb4ee631241fb7fd4c21a",
+    "f2704cfeb951fd8517b09a1174fa5e157e287cb155089b5d1a8f7a7062ef8659",
+    "977d7395c489de360e3024990c954b47a465e4e576ffdfe2c5e0bb1297eb22df",
+    "2068a7cc874100f0de2bf158bce7fc6fa76c35cf31a865437f57867aae2d6525",
+    "7f239c6824c2fbbcb19cbd86e7becfb7e77866c47ad2c9412f8424bb676b66a5",
+    "d8ce270b0ba16163dcd724377d0238e9530faf424e13a65134a25880cc0dfdbc",
+    "fc0d018eb8e8c19ec67f4d6f282daa0aacaec3666348a98f924dcf9428e99d80",
+    "27e0a0fb9a72b4899b4f2164d23fd166db7d62e4cbfa8e9c6d237d99585fbe4c",
+    "a86aabca4c0e143375e82a94e569bb1f85cd4e71ed017af0e3e67b46264010dc",
+    "06dade0f1e6c04f1659db3a2d0486506df9d339e0278f0160f23df64aaadc871",
+    "54c0fbf67a08872e2316a26f8b17e4f7aaaee32c3c1e2e6fd680e4f39e305fc7",
+    "c5239f21a1568bbe3777c7cdf86c7ceeed5e8ea542fa4a8dc484020c2d4fd798",
+    "4622871be56dfefdb999768800f487be62def02ca64eb66f352268a09836dc4e",
+    "9df77fb9752abda57e307365966644d824ae58aaa1b21d5fe445edbaa18a69ee",
+    "d5a2143bbca6c579823d1a796d2620463c1a01b9d268082b1c040ae31e706652",
+    "0df2a62bb8d25d4bb9df42e52d77448ffc0574ffcadb1c5b1660df59cd2e6530",
+    "38a110268f9269b71267e2d338343c6d66427c22d0b19ffd41ace1881a955072",
+    "7c00e432ec474b0f5c884ef29bf5f236b530332ce147eae9c92c252f3fe784ad",
+    "508c2e9512815340c83506220900e55ab31a580668876ec2c379e423f1d3afcb",
+    "be25958eb924200204e64188ce16ca35daf843e86d09e0523e4862bf223bccbd",
+    "8361daaa4beb681c6aea6e3ed9e16456f7dc3f8cad1592cc0d0d18f36280cc05",
+    "c4349a681137444e304c8d9a0f407d0c838a10c1ffbfecee594c1daf298bada7",
+    "cfdeb3b298c8bb0fb0431e38d04befa6a7868bcb924e5c073d645255a7a89244",
+    "b77e8063c35f77b09f66686f556784b0f32b5d36e3eff706e5e005b6ef5e2083",
+    "8611e2277e9bb12cc691ead19ebba376a9c24237161aa1fc365147d3aea990eb",
+    "9fbb786ca1b28dfa3c42b5f6e6c3bdf0531efab3f17a62250e09a32fa66b0457",
+    "bbda4f9a9b41098ce57d80a27623339c517d039bca68dbb9de723fb0a2f3e18f",
+    "3b0ed7572ab2b3a77a1f0f9b0f995b520aeaff8a1b0542d4d05a9d54313552de",
+    "229c30c6dd3e2b7e2a1ca55e50f9e2899d65d381575f5d65825675b81d42c5a2",
+    "c7edaa7492d375e1b22340525a2728904b210a54c2e70beb4a643a5c4df9435a",
+    "ffec9f7e2e7c319445a4d670421a60c4145b47a78cfb1e67aa7245bb52f1e858",
+    "9e0ffa8e6596bc50ded182193fce5ff0646e29759e17f9f2f04a3c4396fdbfce",
+    "802393ec14816302a814d86d0577beaffb88637099428aa52d40827690bf0b1a",
+    "919b522f38f442c5d39da83b4b05d6ea969b8fa34aeef903e7bf77c37ca7f493",
+    "7baf1d54114f740fc3e4fac1d4be3228e8b668c17cdad7fcbcc3b77e305b18b3",
+    "45451fe45fb77a0046932c31e4800fb172de116b87d681871037a1bd01f01539"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "8f0a9f69d73193a13fa1cfcd7115e58216d786c16ad9f54efa6e9fca62f99b1c",
+      "size": 170,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "3d97adeab9fbc6d0cc6ad5a9376e6e1874f19a846ca65fed1205c6e1c0361096",
+      "size": 74168,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "061b826bb01e678ebbf9110fcf2a48ed3c7bb10db2e6e443cc866a8db3812714",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "79ce7f60ff424429360520dd928843f9938726097362d06d430314fadefea299",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "91befcc08eb2e86be91409b3172c6b1c9582792b163e7ed3eef8c20ebe3774da",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "adb95dfa06eee56cfeb3b6a8e47da3865e8010207869eb01010006c2554f2765",
+      "size": 73270,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 6,
+      "txid": "f26203c2820fd8f18c1d9b9191185f69db1ccf791b784be18913651ac2deed67",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 7,
+      "txid": "dd9e8a9250f9c41b3ed7f53597990fe1d599607407eb3bc4b8b63a29b29b34e9",
+      "size": 16354,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 8,
+      "txid": "059c9f5d7f9ef5f3fefe6b2bc49315fcb1c37897169037b5286066b2dc47afd9",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 9,
+      "txid": "a8b77fbb61001069da1c1542b878c421cd6ff471d2da48ddf63a6b52755a256a",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 10,
+      "txid": "00fb3b3d9d996d9dae936474da22faebc2f0ff04efb95c66cad7556b23e2584c",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 11,
+      "txid": "3f5c1cb7c037e18528179379f0fd720107d71500fe19d23ad6251a74d9b4d31e",
+      "size": 80986,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 12,
+      "txid": "4c93e2360bbbd9b6131a43aa25e0f7cde88cd081844af2a43dc177828de9d7b9",
+      "size": 69847,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 13,
+      "txid": "5dddf70fba0a6e77ad896e73fbc73f6d8fc9f7f0c99d1083db157369e2d24373",
+      "size": 64267,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 14,
+      "txid": "9bf3791b605362fe8d9d14700985fc012a9c0fe52a406d92f3b726a29e8ff8bc",
+      "size": 72843,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 15,
+      "txid": "6f878e1c1acf3fe6ac943fe26b1ba6e146f1075e642101e183877e0f29715c8e",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 16,
+      "txid": "5107d987f45c049012acbe5b2e6ee2179f7405191dfbe8c8e1f96d6e6aa7164c",
+      "size": 104271,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 17,
+      "txid": "007f388fdc093a4c21706307608a49a0bb9562e84127a0573bb9812577d96739",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 18,
+      "txid": "048dbed3ec4bbf2b5be080c37ea8dc66e5c4012f5ad33b2df6ee9208e0f0a6b2",
+      "size": 99192,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 19,
+      "txid": "7afd8a3f074c79320b256aff7d02b1f2562cd852f6df28539b1ad24543eb7765",
+      "size": 6902,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 20,
+      "txid": "f409e12938ed5239824e84d1d9a498120c90b1b0b93a47f65bbf6cdca3c436e4",
+      "size": 97824,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 21,
+      "txid": "6253fd6082a1767f76d9af74ce7ab6743041d522b4ad5b5b84974608db1430df",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 22,
+      "txid": "bcd429bf7311d354a761716329d6c059fff0afab85368c3a631a372a67e431cd",
+      "size": 70925,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 23,
+      "txid": "1875264fa41e1411980c2416fe4ea98a8fe6113c06040cd7190e7065e98813c8",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 24,
+      "txid": "20206caabd41aed5e11019607067647db46db67da9b3667dbb4c65d7ff3cabc3",
+      "size": 1944,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 25,
+      "txid": "c4404aedbd058c186e5ad2e04caccf207e005ac149b8c6338929a0ac3df94593",
+      "size": 102653,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 26,
+      "txid": "7765d98c2e9bcec762b579af3277466363eec9d48274241bb963b93fbd616ec6",
+      "size": 2214,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 27,
+      "txid": "3664d0108021f919cc2b794cef9024e4a5a4b0b4a095ab04742cfd6d89fa4530",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 28,
+      "txid": "37f63eee25c78812e5083bffeffaf78998c059572d96243190f8295451315023",
+      "size": 88810,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 29,
+      "txid": "0f0c4bb2d482ee6655fe7e3936a5a12e9269ead130c99d2f0a45d666b89ae856",
+      "size": 1825,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 30,
+      "txid": "9412731122baa0470414758dcbc23f7697793f556432d54a17352106c232db3d",
+      "size": 104472,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 31,
+      "txid": "39ffa572bff9d41cc55084ef76b80008ebcad794090882684acb887bd248040c",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 32,
+      "txid": "4da5cd6f33b88078bd2e6c8452743dcc9d88b56013014b0b02e0d068398e8d24",
+      "size": 92764,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 33,
+      "txid": "b26b8d5b13626111b6298f0a39411d218b2aeafabd83482a518c112f789a6c23",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 34,
+      "txid": "7fc974f8d88241dfb88e8de9895acd9a80b38f436131af1d83e1d6d4ca777d53",
+      "size": 93651,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 35,
+      "txid": "9e713e453ccd60ef81110c3d6a568fce47c58999e6b1da36de904663fb854552",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 36,
+      "txid": "02524672088490c931037cd1b8e5604ddfc4a9b79131a645aa848c358e961885",
+      "size": 94214,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 37,
+      "txid": "084e99cd28cca346a1b1b3e27f87ac754da3b4c98090b5d86f6e41fb2b762fa4",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 38,
+      "txid": "7cae37d2f3b7d5ae05ae4664459e6e255a9c010996316b414030b406538b4714",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 39,
+      "txid": "3d5fc472844e9a5ccb79bf1c174544f70df69073246f729b31332753383c28a3",
+      "size": 96010,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 40,
+      "txid": "86c399484f4bf1185cb0aca0dd1e15ec8e391ce9e75d50a63854f449be033037",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 41,
+      "txid": "70255fcbadf8e46c6b2fe48133df0e2e933ce6c47a5f4b8a4211c8eb3e74558f",
+      "size": 2135,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 42,
+      "txid": "f82faf626cc0b5fb4b64a356c4869c77a400761c0a1d895846a2310b94950a6c",
+      "size": 1598,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 43,
+      "txid": "0ef9e8df3222e5513c3b71819aadcf632c8403e97f8a89e6340124b7646c6dbe",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 44,
+      "txid": "8260ad1c4835658eef116edb25808ac382b2fa6f5e9002781b9b63870b7031fe",
+      "size": 83182,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 45,
+      "txid": "2696a20af4e2a7d56c6bca401fede9209c02d595a546134073bed44437d2d90f",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 46,
+      "txid": "b24d8f94ca7d71f0792fc815775f456638f5e029dc9fb4ee631241fb7fd4c21a",
+      "size": 1659,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 47,
+      "txid": "f2704cfeb951fd8517b09a1174fa5e157e287cb155089b5d1a8f7a7062ef8659",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 48,
+      "txid": "977d7395c489de360e3024990c954b47a465e4e576ffdfe2c5e0bb1297eb22df",
+      "size": 109119,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 49,
+      "txid": "2068a7cc874100f0de2bf158bce7fc6fa76c35cf31a865437f57867aae2d6525",
+      "size": 93543,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 50,
+      "txid": "7f239c6824c2fbbcb19cbd86e7becfb7e77866c47ad2c9412f8424bb676b66a5",
+      "size": 1479,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 51,
+      "txid": "d8ce270b0ba16163dcd724377d0238e9530faf424e13a65134a25880cc0dfdbc",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 52,
+      "txid": "fc0d018eb8e8c19ec67f4d6f282daa0aacaec3666348a98f924dcf9428e99d80",
+      "size": 93599,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 53,
+      "txid": "27e0a0fb9a72b4899b4f2164d23fd166db7d62e4cbfa8e9c6d237d99585fbe4c",
+      "size": 386,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 54,
+      "txid": "a86aabca4c0e143375e82a94e569bb1f85cd4e71ed017af0e3e67b46264010dc",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 55,
+      "txid": "06dade0f1e6c04f1659db3a2d0486506df9d339e0278f0160f23df64aaadc871",
+      "size": 85610,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 56,
+      "txid": "54c0fbf67a08872e2316a26f8b17e4f7aaaee32c3c1e2e6fd680e4f39e305fc7",
+      "size": 83380,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 57,
+      "txid": "c5239f21a1568bbe3777c7cdf86c7ceeed5e8ea542fa4a8dc484020c2d4fd798",
+      "size": 95361,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 58,
+      "txid": "4622871be56dfefdb999768800f487be62def02ca64eb66f352268a09836dc4e",
+      "size": 1488,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 59,
+      "txid": "9df77fb9752abda57e307365966644d824ae58aaa1b21d5fe445edbaa18a69ee",
+      "size": 84332,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 60,
+      "txid": "d5a2143bbca6c579823d1a796d2620463c1a01b9d268082b1c040ae31e706652",
+      "size": 92413,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 61,
+      "txid": "0df2a62bb8d25d4bb9df42e52d77448ffc0574ffcadb1c5b1660df59cd2e6530",
+      "size": 100483,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 62,
+      "txid": "38a110268f9269b71267e2d338343c6d66427c22d0b19ffd41ace1881a955072",
+      "size": 91619,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 63,
+      "txid": "7c00e432ec474b0f5c884ef29bf5f236b530332ce147eae9c92c252f3fe784ad",
+      "size": 114770,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 64,
+      "txid": "508c2e9512815340c83506220900e55ab31a580668876ec2c379e423f1d3afcb",
+      "size": 87885,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 65,
+      "txid": "be25958eb924200204e64188ce16ca35daf843e86d09e0523e4862bf223bccbd",
+      "size": 92681,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 66,
+      "txid": "8361daaa4beb681c6aea6e3ed9e16456f7dc3f8cad1592cc0d0d18f36280cc05",
+      "size": 71326,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 67,
+      "txid": "c4349a681137444e304c8d9a0f407d0c838a10c1ffbfecee594c1daf298bada7",
+      "size": 92383,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 68,
+      "txid": "cfdeb3b298c8bb0fb0431e38d04befa6a7868bcb924e5c073d645255a7a89244",
+      "size": 90785,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 69,
+      "txid": "b77e8063c35f77b09f66686f556784b0f32b5d36e3eff706e5e005b6ef5e2083",
+      "size": 386,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 70,
+      "txid": "8611e2277e9bb12cc691ead19ebba376a9c24237161aa1fc365147d3aea990eb",
+      "size": 95452,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 71,
+      "txid": "9fbb786ca1b28dfa3c42b5f6e6c3bdf0531efab3f17a62250e09a32fa66b0457",
+      "size": 99685,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 72,
+      "txid": "bbda4f9a9b41098ce57d80a27623339c517d039bca68dbb9de723fb0a2f3e18f",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 73,
+      "txid": "3b0ed7572ab2b3a77a1f0f9b0f995b520aeaff8a1b0542d4d05a9d54313552de",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 74,
+      "txid": "229c30c6dd3e2b7e2a1ca55e50f9e2899d65d381575f5d65825675b81d42c5a2",
+      "size": 83042,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 75,
+      "txid": "c7edaa7492d375e1b22340525a2728904b210a54c2e70beb4a643a5c4df9435a",
+      "size": 101988,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 76,
+      "txid": "ffec9f7e2e7c319445a4d670421a60c4145b47a78cfb1e67aa7245bb52f1e858",
+      "size": 386,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 77,
+      "txid": "9e0ffa8e6596bc50ded182193fce5ff0646e29759e17f9f2f04a3c4396fdbfce",
+      "size": 99587,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 78,
+      "txid": "802393ec14816302a814d86d0577beaffb88637099428aa52d40827690bf0b1a",
+      "size": 386,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 79,
+      "txid": "919b522f38f442c5d39da83b4b05d6ea969b8fa34aeef903e7bf77c37ca7f493",
+      "size": 92809,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 80,
+      "txid": "7baf1d54114f740fc3e4fac1d4be3228e8b668c17cdad7fcbcc3b77e305b18b3",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 81,
+      "txid": "45451fe45fb77a0046932c31e4800fb172de116b87d681871037a1bd01f01539",
+      "size": 93971,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "height": 201359,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "ecf9e5e41b305a13e46a8e7edb94c546a7672ad6",
+  "blockHash": "00000000000000837edc772db50be0e9a5df8c36d95dfa8f62755b257bad8878",
+  "blockTime": 1796322027,
+  "enumerationComplete": true
+}
