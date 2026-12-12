@@ -62,7 +62,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: b917a4bbc9031f17eb2947c466b5680f0727255d
+          ref: 2761c002be6be2d140e037bae5b90962d82848a1
           path: core
           sparse-checkout: |
             tools/archive_browse.py
