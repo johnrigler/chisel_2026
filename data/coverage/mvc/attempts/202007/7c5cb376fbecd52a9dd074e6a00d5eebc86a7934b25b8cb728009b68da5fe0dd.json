@@ -1,0 +1,72 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 5,
+  "enumerated": 5,
+  "verified": 5,
+  "selected": 4,
+  "selectedTxids": [
+    "8d96c871479b78325ae3afafb3b778f94abc92b344bc9ce70006fe3607230fa7",
+    "50449881aa613329389b3a5d2207c968778b59eae0d43dd8ec50b0a85a21a124",
+    "065a6b2f37f46a908c775d8b42b45f84edcd084b79e9595ff6d83e67b4db6e15",
+    "c1ff2bc30a1628a077b93d8299d219353660dba14bd102a8d27efecbfe53c2f3"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "6f3dcbe667f9f10479c6372fd9be163ea3643785bedee1786a1691758e8ae8ad",
+      "size": 171,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "8d96c871479b78325ae3afafb3b778f94abc92b344bc9ce70006fe3607230fa7",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "50449881aa613329389b3a5d2207c968778b59eae0d43dd8ec50b0a85a21a124",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "065a6b2f37f46a908c775d8b42b45f84edcd084b79e9595ff6d83e67b4db6e15",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "c1ff2bc30a1628a077b93d8299d219353660dba14bd102a8d27efecbfe53c2f3",
+      "size": 1205,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 202007,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "000000000000000ff4d74983d3e6eb471e374c8db707989a4cfa4d76eb23e282",
+  "blockTime": 1796618741,
+  "enumerationComplete": true
+}
