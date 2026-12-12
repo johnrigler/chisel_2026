@@ -1,0 +1,74 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 5,
+  "enumerated": 5,
+  "verified": 5,
+  "selected": 4,
+  "selectedTxids": [
+    "6114958691550e340ea8eb2d8b9d18ed7b5ffbbde34aba3c16d166febf0fcef8",
+    "946dbaabab6aeace2c9be2859a4f360d9b1f9c4058a7fda0825c9bc05963f8b6",
+    "848549c6821f92d739a691641f5c78a16e889e86ccf8da76354f85685fbd0b73",
+    "041a13ee6bc1e4944b5ad0726485ee1c1835043f55ff0fd845646b45f25f841e"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "cfa828b86fb863a1a1ffff05e74b77c37c17fceffbc5b857e64687e0616fe29e",
+      "size": 171,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "6114958691550e340ea8eb2d8b9d18ed7b5ffbbde34aba3c16d166febf0fcef8",
+      "size": 2989,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "946dbaabab6aeace2c9be2859a4f360d9b1f9c4058a7fda0825c9bc05963f8b6",
+      "size": 5316,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "848549c6821f92d739a691641f5c78a16e889e86ccf8da76354f85685fbd0b73",
+      "size": 2714,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "041a13ee6bc1e4944b5ad0726485ee1c1835043f55ff0fd845646b45f25f841e",
+      "size": 685,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 201908,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "0000000000000028680773f2323b68fccd977c392fde8283680a388452a3e861",
+  "blockTime": 1796564082,
+  "enumerationComplete": true
+}
