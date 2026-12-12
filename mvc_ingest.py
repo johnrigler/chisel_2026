@@ -4,6 +4,10 @@ import argparse
 from pathlib import Path
 
 
+class UpstreamUnavailable(RuntimeError):
+    """Retryable upstream metadata failure; no archive writes are safe."""
+
+
 def checkpoint_after_slice(previous, coverage):
     """Advance only over a checked slice; combine contiguous verified slices."""
     height = coverage["height"]
@@ -72,13 +76,13 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         raise ValueError("Invalid checkpoint ordinal")
     deadline = time.monotonic() + seconds
     api = mvc.API(.35)
-    tip = api.get("/block/info")
     try:
+        tip = api.get("/block/info")
         confirmed = tip.get("chain") == "main" and height <= int(tip["blocks"]) - 6
-    except (KeyError, TypeError, ValueError):
-        confirmed = False
+    except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise UpstreamUnavailable(f"MVC tip unavailable at height {height}: {exc}") from exc
     if not confirmed:
-        raise ValueError(f"Expected sufficiently confirmed MVC mainnet block: height={height}, tip={str(tip)[:500]}")
+        raise UpstreamUnavailable(f"Expected sufficiently confirmed MVC mainnet block: height={height}, tip={str(tip)[:500]}")
     p = stage / "data/coverage/mvc"
     p.mkdir(parents=True, exist_ok=True)
     scanner_ref = subprocess.check_output(["git", "-C", str(scanner), "rev-parse", "HEAD"], text=True).strip()
@@ -102,7 +106,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         def fetch_verified(ordinal, txid):
             raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
             if len(raw) > 80 * 1024 * 1024:
-                raise ValueError("Individual raw transaction requires segmented storage")
+                raise ValueError(f"Individual raw transaction requires segmented storage: {len(raw)} bytes")
             tx = mvc.decode(raw)
             if tx["txid"] != txid:
                 raise ValueError("TXID mismatch")
