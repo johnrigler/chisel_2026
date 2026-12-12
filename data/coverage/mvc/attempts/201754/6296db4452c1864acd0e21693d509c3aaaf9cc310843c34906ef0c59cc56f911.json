@@ -1,0 +1,75 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 5,
+  "enumerated": 5,
+  "verified": 5,
+  "selected": 4,
+  "selectedTxids": [
+    "108eb098fbb013e085f581f24a50be90c2d91635c3b90a168a292667735668bd",
+    "544c292a828085438bbf63f660a20ee513c90e1eec4db22ee23db84491eb35d9",
+    "559e0ae1b54ce03b7d4bc18f2f0654774eb88a4557c918b26ed021d2826d6ba8",
+    "afda11af70f7e6a67953e4a093fa13ff249d5e74d5fb4efa090e64237fb455b6"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "778b3a7a6953a84044d801f1e8ac83e98b1bc636ce5b6c4d4cc47075ab0280f9",
+      "size": 172,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "108eb098fbb013e085f581f24a50be90c2d91635c3b90a168a292667735668bd",
+      "size": 1334,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "544c292a828085438bbf63f660a20ee513c90e1eec4db22ee23db84491eb35d9",
+      "size": 1406,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "559e0ae1b54ce03b7d4bc18f2f0654774eb88a4557c918b26ed021d2826d6ba8",
+      "size": 107500,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "afda11af70f7e6a67953e4a093fa13ff249d5e74d5fb4efa090e64237fb455b6",
+      "size": 2247,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 201754,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "b1eea86c5df453f895f9a07b72aac93f295bccce",
+  "blockHash": "000000000000004c6843857bfd89977a73ff4f2d85c6d564ceb89caf929ad15c",
+  "blockTime": 1796474627,
+  "enumerationComplete": true
+}
