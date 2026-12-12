@@ -1,11 +1,15 @@
 name: Publish static archive directory
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pages.yml'
-      - 'data/**'
   workflow_dispatch:
+    inputs:
+      package:
+        description: Prebuilt release asset (leave blank to build on GitHub)
+        required: false
+        type: string
+      sha256:
+        description: SHA-256 of the prebuilt package
+        required: false
+        type: string
   workflow_run:
     workflows: ['MVC archive ingestion pilot', 'Refresh annual archive indexes']
     types: [completed]
@@ -20,14 +24,41 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
+      - name: Download and verify prebuilt website
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE: ${{ inputs.package }}
+          CHECKSUM: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$PACKAGE" =~ ^site-([0-9a-f]{40})-[0-9a-f]{32}\.tar\.gz$ ]]
+          REVISION="${BASH_REMATCH[1]}"
+          [[ "$REVISION" == "$GITHUB_SHA" ]]
+          [[ "$CHECKSUM" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" == "$REVISION" ]]
+          gh release download chisel-pages-builds --repo "$GH_REPO" --pattern "$PACKAGE" --output "$RUNNER_TEMP/site.tar.gz"
+          printf '%s  %s\n' "$CHECKSUM" "$RUNNER_TEMP/site.tar.gz" | sha256sum -c -
+          python3 - <<'PY'
+          import os, tarfile
+          from pathlib import Path
+          with tarfile.open(Path(os.environ["RUNNER_TEMP"]) / "site.tar.gz", "r:gz") as archive:
+              members = archive.getmembers()
+              if any(not (m.isfile() or m.isdir()) for m in members):
+                  raise SystemExit("Unexpected non-regular archive member")
+              archive.extractall("site", members=members, filter="data")
+          PY
       - name: Fetch archive Git tree without checking out transaction blobs
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.package == '' }}
         env:
           ARCHIVE: ${{ github.repository }}
         run: |
           git clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/$ARCHIVE.git" archive
       - name: Check out shared directory generator
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.package == '' }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
@@ -39,12 +70,15 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Verify and render static directory pages
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.package == '' }}
         env:
           ARCHIVE: ${{ github.repository }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 core/tools/test_archive_browse.py -v
           python3 core/tools/archive_browse.py archive site "$ARCHIVE" --remote-metadata
+      - name: Verify website layout
+        run: |
           test -f site/index.html
           test -f site/.nojekyll
           test ! -d site/js
