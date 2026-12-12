@@ -64,19 +64,26 @@ def main():
             git(root,"fetch","origin","main")
             if git(root,"rev-parse","HEAD",capture=True).strip()!=git(root,"rev-parse","origin/main",capture=True).strip():
                 print("Remote archive advanced; staged slice discarded. Rerun to resume.",file=sys.stderr)
-                return
+                return 75
             preserve(root,stage)
             audit(root)
             git(root,"add","--","data/coverage/mvc","data/transactions/mvc","data/index/portal.index.json","data/manifest.json")
-            git(root,"commit","-m",f"Preserve native MVC selection at {before[0]}:{before[1]}")
-            git(root,"push","origin","HEAD:main")
+            pending = subprocess.run(["git","-C",str(root),"diff","--cached","--quiet"]).returncode
+            if pending == 1:
+                git(root,"commit","-m",f"Preserve native MVC selection at {before[0]}:{before[1]}")
+                git(root,"push","--quiet","origin","HEAD:main")
+            elif pending != 0:
+                raise RuntimeError("Unable to inspect staged changes")
+            else:
+                print("No new archive evidence; no commit or push.",flush=True)
         after=cursor(root)
         print("Published checkpoint:",after,flush=True)
         if before==after:
             print("No checkpoint progress; ending batch.")
-            break
+            return 75
         sync(root)
+    return 0
 
 
 if __name__=="__main__":
-    main()
+    sys.exit(main())
