@@ -65,6 +65,8 @@ def publish(checkpoint):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    # Accept the legacy debug launcher argument; the scanner now lives here.
+    p.add_argument("--scanner", type=Path, help=argparse.SUPPRESS)
     p.add_argument("--mode", choices=["head", "backfill"], default="head")
     p.add_argument("--before", help="Explicit starting TXID; bypass saved backfill cursor")
     p.add_argument("--pages", type=int, default=1)
