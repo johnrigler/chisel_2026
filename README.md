@@ -108,63 +108,30 @@ GitHub Pages hosting limits still apply; the reader has a 200 MiB budget.
 
 ## Main Thunderword address ingestion (Bitcoin)
 
-This is an address-directed discovery source, independent of the MVC block
-Skulker. It queries the canonical zero-HASH160 P2PKH address
-`1111111111111111111114oLvT2` through mempool.space. It retains every verified
-transaction paying that locking script, including ordinary payments, OP_RETURN
-messages and witness bytes. It does not claim complete block coverage.
+The standalone scanner queries confirmed history for the zero-HASH160
+P2PKH address `1111111111111111111114oLvT2` using mempool.space.
+It archives provider JSON (not independently verified raw transaction bytes)
+for the UTC calendar year of this repository. It does not establish block
+coverage.
 
-The same Python worker runs from Actions or a local checkout. Confirmed
-transactions are routed by UTC calendar year; the 2026 job only writes 2026.
-Separate head and backfill cursors allow new records to arrive while old
-history is being explored. The head cursor is not advanced past a failed
-page. An address-history cursor is provider evidence, not a proof of exhaustive
-ledger history. TXIDs are independently computed from stripped wire bytes;
-witness bytes are retained but not authenticated by the TXID alone.
+Preview or save one page without Git:
 
-Dry run (no writes):
+    python3 thunderword_scan.py
+    python3 thunderword_scan.py --write
 
-    python3 thunderword_ingest.py --mode backfill
+The same publishing wrapper runs locally and in the
+[scheduled workflow](.github/workflows/thunderword-ingest.yml):
 
-Apply one bounded page, review and commit locally:
+    python3 run_thunderword_local.py --mode head --push
+    python3 run_thunderword_local.py --mode backfill --pages 10 --push
 
-    python3 thunderword_ingest.py --mode backfill --apply
-    python3 thunderword_ingest.py --mode head --apply
-
-Or run the shared clean-checkout publishing wrapper (same as the MVC local
-worker, no force push):
-
-    python3 run_thunderword_local.py --scanner ~/mnt/chisel --mode backfill
-
-Use the Actions workflow to run the same wrapper without local hardware.
-Coordinate local and hosted writers; a concurrent push is rejected normally.
-The archive catalog and weekly shards are updated in the same commit.
-No FileProxy, full node or private keys are required.
-
-- Checkpoint: `data/coverage/bitcoin/thunderword.json`
-- Historical records: `data/transactions/bitcoin/<ISO-week>/<height>/<prefix>/<txid>.json`
-- BSV and MVC use the same marker but require separate provider adapters.
-  MVC's published address history is limited to recent history, so its block
-  Skulker remains necessary for historical completeness until a full-history
-  endpoint is verified.
-
-## Bitcoin Main Thunderword
-
-Address-driven ingestion uses the shared Chisel Python scanner rather than
-walking unrelated blocks. The [scheduled workflow](.github/workflows/thunderword-ingest.yml)
-maintains separate historical and new-arrival cursors in
-`data/coverage/bitcoin/thunderword.json`. It preserves complete raw Bitcoin
-transactions containing the zero-HASH160 output, including SegWit transactions,
-and adds them to the same annual portal and weekly indexes.
-
-Local (no automatic push):
-```bash
-git -C ~/mnt/chisel pull --ff-only
-git -C ~/mnt/chisel_2026 pull --ff-only
-python3 ~/mnt/chisel/tools/thunderword_skulker.py ~/mnt/chisel_2026 --mode backfill
-python3 ~/mnt/chisel/tools/thunderword_skulker.py ~/mnt/chisel_2026 --mode head
-python3 ~/mnt/chisel/tools/archive_weekly.py ~/mnt/chisel_2026 --apply
-```
-Use a clean checkout and review changes before committing. A concurrent
-remote writer may cause the push to fail; never force-push. This source does
-not establish full-block coverage. BSV and MVC adapters are future work.
+Each page is committed and pushed if anything changed. Backfill resumes from
+`data/coverage/bitcoin/thunderword-scan.json`, separate from the legacy raw
+scanner cursor, and stops at the year boundary or end of history. Head mode
+starts at the newest page. The hosted job polls one head page every 30 minutes;
+a burst of more than 25 new records between polls requires additional paging.
+Use `--before TXID` for explicit paging without changing the backfill cursor.
+Without `--push` the wrapper writes locally but does not commit or push.
+Use a clean main checkout for publishing. Concurrent remote updates can
+reject a normal push; review and reconcile the retained local commit, never
+force-push. Archive index maintenance is separate. No FileProxy is required.

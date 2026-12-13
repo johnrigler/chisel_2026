@@ -66,9 +66,12 @@ def main():
         raise ValueError("Duplicate transactions in page")
     written = 0
     outside = 0
+    older = 0
     for tx in records:
-        if datetime.fromtimestamp(tx["blockTime"], timezone.utc).year != year:
+        record_year = datetime.fromtimestamp(tx["blockTime"], timezone.utc).year
+        if record_year != year:
             outside += 1
+            older += int(record_year < year)
             continue
         txid, height, stamp = tx["txid"], tx["blockHeight"], tx["blockTime"]
         path = root / transaction_path("bitcoin", height, stamp, txid)
@@ -87,7 +90,7 @@ def main():
                                        if v.get("scriptpubkey_type") == "op_return"],
                           "path": str(path.relative_to(root))}), flush=True)
     print(json.dumps({"received": len(records), "written": written,
-                      "outsideArchiveYear": outside,
+                      "outsideArchiveYear": outside, "olderThanArchiveYear": older,
                       "nextBefore": records[-1]["txid"] if records else None,
                       "mode": "write" if args.write else "preview"}), flush=True)
 
