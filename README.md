@@ -135,3 +135,12 @@ Without `--push` the wrapper writes locally but does not commit or push.
 Use a clean main checkout for publishing. Concurrent remote updates can
 reject a normal push; review and reconcile the retained local commit, never
 force-push. Archive index maintenance is separate. No FileProxy is required.
+
+## Shared BSV / MVC Skulker
+
+Both ledgers use the same staged block scan, native custody and directional checkpoint worker. BSV uses the Chisel WhatsOnChain adapter, with its own TXID algorithm and Merkle verification. Start forward at the six-block-lagged tip, then optionally backfill from the adjacent earlier height. The cursor does not claim older imported BSV history is complete.
+
+    python3 run_bsv_local.py --scanner ../chisel --direction forward --blocks 1 --seconds 60
+    python3 run_bsv_local.py --scanner ../chisel --direction backward --blocks 1 --seconds 60
+
+The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. Existing Mogwai SQLite custody is not deleted or migrated.

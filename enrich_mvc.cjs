@@ -8,34 +8,38 @@ for (const name of ["chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.p
 const api = globalThis.CHISEL_TRANSFORM;
 const catalog = path.join(root,"data/index/portal.index.json");
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
-const revision = "metaid-public-v2";
+const coin = process.argv[4] || "mvc";
+if (!["mvc","bsv"].includes(coin)) throw Error("Unsupported ledger");
+const ticker = coin === "mvc" ? "SPACE" : "BSV";
+const revision = "shared-protocol-v3";
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
 async function main() {
 for (const row of doc.transactions) {
-  if (row.coin !== "mvc") continue;
+  if (row.coin !== coin) continue;
+  if (coin === "bsv" && !String(row.rawPath || "").endsWith(".tx")) continue;
   const old=row.summary||{}, txid=String(row.txid||"");
-  if (!/^[0-9a-f]{64}$/.test(txid) || !/^transactions\/mvc\/[a-zA-Z0-9/-]+\.(?:json|tx)$/.test(row.rawPath||"") || !["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s))) {
+  if (!/^[0-9a-f]{64}$/.test(txid) || !new RegExp("^transactions/"+coin+"/[a-zA-Z0-9/-]+\\.(?:json|tx)$").test(row.rawPath||"") || !["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s))) {
     errors++;continue;
   }
   if (old.transformRevision===revision && (!old.imageAssetPath ||
-    (/^assets\/mvc\/[a-f0-9/.-]+(?:png|jpg|gif|webp)$/.test(old.imageAssetPath) &&
+    (new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
       fs.existsSync(path.join(root,"data",old.imageAssetPath))))) {skipped++;continue;}
   try {
     const rawPath=path.join(root,"data",row.rawPath);
     if (fs.statSync(rawPath).size>64*1024*1024) throw Error("raw JSON exceeds reader budget");
     const raw=rawPath.endsWith(".tx")
-      ? await globalThis.CHISEL_UTXO_WIRE.decodeTransaction(Uint8Array.from(fs.readFileSync(rawPath)),"mvc")
+      ? await globalThis.CHISEL_UTXO_WIRE.decodeTransaction(Uint8Array.from(fs.readFileSync(rawPath)),coin)
       : JSON.parse(fs.readFileSync(rawPath,"utf8"));
-    if(raw.txid!==txid || raw.coin!=="mvc" || (!rawPath.endsWith(".tx") && raw.txidVerified!==true)) throw Error("custody identity mismatch");
-    const result=api.classifyRecord(raw,"mvc");
-    const summary={...old,coin:"mvc",ticker:"SPACE",title:result.title||old.title,
-      recordKind:result.kind,files:result.files,transformRevision:revision};
+    if(raw.txid!==txid || raw.coin!==coin || (!rawPath.endsWith(".tx") && raw.txidVerified!==true)) throw Error("custody identity mismatch");
+    const result=api.classifyRecord(raw,coin);
+    const summary={...old,coin,ticker,title:result.title||old.title,
+      recordKind:result.kind,files:result.files,recordType:result.recordType,transformRevision:revision};
     if (result.text) {summary.opReturnText=result.text;text++;}
-    const file=api.thumbnailFile(raw,"mvc");
+    const file=api.thumbnailFile(raw,coin);
     if(file && file.complete && file.data.length===file.bytes && ext[file.mime]) {
       const digest=crypto.createHash("sha256").update(file.data).digest("hex");
-      const relative="assets/mvc/"+txid.slice(0,2)+"/"+txid+"/"+digest+"."+ext[file.mime];
+      const relative="assets/"+coin+"/"+txid.slice(0,2)+"/"+txid+"/"+digest+"."+ext[file.mime];
       const dest=path.join(root,"data",relative);
       fs.mkdirSync(path.dirname(dest),{recursive:true});
       if (fs.existsSync(dest)) {

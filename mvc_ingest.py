@@ -58,7 +58,7 @@ def checkpoint_after_slice(previous, coverage, direction="backward"):
     return cursor, receipt
 
 
-def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, direction="backward"):
+def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, direction="backward", coin="mvc"):
     import datetime as dt
     import json
     import sys
@@ -68,34 +68,45 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     from selective_scan import select_slice
     from archive_layout import write_inventory, stage_native_transaction
     sys.path.insert(0, str(scanner / "tools"))
-    import mvc_skulker as mvc
+    if coin not in ("mvc", "bsv"):
+        raise ValueError("Unsupported scanner ledger")
+    import importlib
+    adapter = importlib.import_module(coin + "_skulker")
     cursor_name = "forward.json" if direction == "forward" else "pilot.json"
-    state = root / "data/coverage/mvc" / cursor_name
+    state = root / "data/coverage" / coin / cursor_name
     previous = json.loads(state.read_text()) if state.exists() else {}
-    height = height_override if height_override is not None else previous.get("nextHeight", 202174 if direction == "forward" else 202173)
+    deadline = time.monotonic() + seconds
+    api = adapter.API(.35, deadline=deadline) if coin == "bsv" else adapter.API(.35)
+    try:
+        tip = api.get("/block/info")
+        if tip.get("chain") != "main":
+            raise ValueError("Expected mainnet")
+        safe = int(tip["blocks"]) - 6
+    except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise UpstreamUnavailable(f"{coin} tip unavailable: {exc}") from exc
+    if coin == "bsv":
+        sibling = state.with_name("pilot.json" if direction == "forward" else "forward.json")
+        sibling_state = json.loads(sibling.read_text()) if sibling.exists() else {}
+        anchor = previous.get("anchorHeight", sibling_state.get("anchorHeight", safe))
+        previous.setdefault("anchorHeight", anchor)
+        default_height = anchor if direction == "forward" else anchor - 1
+    else:
+        default_height = 202174 if direction == "forward" else 202173
+    height = height_override if height_override is not None else previous.get("nextHeight", default_height)
     if type(height) is not int or height < 1:
         raise ValueError("Invalid checkpoint")
     if height_override is None:
         start = previous.get("nextOrdinal", 0)
     if type(start) is not int or start < 0:
         raise ValueError("Invalid checkpoint ordinal")
-    deadline = time.monotonic() + seconds
-    api = mvc.API(.35)
-    try:
-        tip = api.get("/block/info")
-        confirmed = tip.get("chain") == "main" and height <= int(tip["blocks"]) - 6
-    except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
-        raise UpstreamUnavailable(f"MVC tip unavailable at height {height}: {exc}") from exc
-    if tip.get("chain") == "main" and height > int(tip["blocks"]) - 6:
-        raise CaughtUp(f"MVC confirmed tip {int(tip['blocks']) - 6}; next height {height}")
-    if not confirmed:
-        raise UpstreamUnavailable(f"Expected sufficiently confirmed MVC mainnet block: height={height}, tip={str(tip)[:500]}")
-    p = stage / "data/coverage/mvc"
+    if height > safe:
+        raise CaughtUp(f"{coin} confirmed tip {safe}; next height {height}")
+    p = stage / "data/coverage" / coin
     p.mkdir(parents=True, exist_ok=True)
     scanner_ref = subprocess.check_output(["git", "-C", str(scanner), "rev-parse", "HEAD"], text=True).strip()
-    info = {"height": height, "source": mvc.BASE, "scannerRef": scanner_ref}
+    info = {"height": height, "source": adapter.BASE, "scannerRef": scanner_ref}
     try:
-        block, ids = mvc.block_ids(api, height)
+        block, ids = adapter.block_ids(api, height)
     except (OSError, ValueError, KeyError) as exc:
         coverage = dict(info, complete=False, enumerationComplete=False,
                         startOrdinal=start, nextOrdinal=start, stop="enumeration-error",
@@ -108,20 +119,20 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
         stamp = int(block["timestamp"]) // 1000
         if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
             raise ValueError("Archive year boundary; no writes")
-        write_inventory(stage, "mvc", height, stamp, block["blockHash"],
-                        block["merkleRoot"], ids, mvc.BASE)
+        write_inventory(stage, coin, height, stamp, block["blockHash"],
+                        block["merkleRoot"], ids, adapter.BASE)
         def fetch_verified(ordinal, txid):
             raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
             if len(raw) > 80 * 1024 * 1024:
                 raise ValueError(f"Individual raw transaction requires segmented storage: {len(raw)} bytes")
-            tx = mvc.decode(raw)
+            tx = adapter.decode(raw)
             if tx["txid"] != txid:
                 raise ValueError("TXID mismatch")
             tx.update(blockHeight=height, blockHash=block["blockHash"], blockTime=stamp,
-                      blockOrdinal=ordinal, source=mvc.BASE, txidVerified=True)
+                      blockOrdinal=ordinal, source=adapter.BASE, txidVerified=True)
             return tx
-        coverage = select_slice(ids, fetch_verified, lambda tx: mvc.reasons(tx, 1000),
-                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline, native=True)
+        coverage = select_slice(ids, fetch_verified, lambda tx: adapter.reasons(tx, 1000),
+                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline - (5 if coin == "bsv" else 0), native=True)
         coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
                         enumerationComplete=True)
         # The ordered inventory was Merkle-verified. Do not publish if a
@@ -142,7 +153,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
             "height", "blockHash", "blockTime", "enumerated", "verified", "selected",
             "selectedTxids", "source", "scannerRef")}
     if receipt is not None:
-        existing = root / "data/coverage/mvc" / (str(height) + ".json")
+        existing = root / "data/coverage" / coin / (str(height) + ".json")
         if not existing.exists():
             (p / existing.name).write_text(json.dumps(receipt, indent=2) + "\n")
     # Content-address attempts so identical failed retries do not create new Git objects.
@@ -154,7 +165,10 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     print(json.dumps(coverage, indent=2), flush=True)
 
 
-def preserve(root, stage):
+def preserve(root, stage, coin="mvc"):
+    if coin not in ("mvc", "bsv"):
+        raise ValueError("Unsupported archive ledger")
+    ticker = "SPACE" if coin == "mvc" else "BSV"
     import json
     from pathlib import Path
     import shutil
@@ -162,7 +176,7 @@ def preserve(root, stage):
     for item in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in (".json",".tx")):
         relative = item.relative_to(stage)
         target = root / relative
-        if target.exists() and relative.as_posix() not in ("data/coverage/mvc/pilot.json", "data/coverage/mvc/forward.json"):
+        if target.exists() and relative.as_posix() not in (f"data/coverage/{coin}/pilot.json", f"data/coverage/{coin}/forward.json"):
             if target.is_symlink() or (target.read_bytes() != item.read_bytes() if item.suffix == ".tx" else json.loads(target.read_text()) != json.loads(item.read_text())):
                 raise ValueError("Existing record differs: " + str(relative))
             continue
@@ -182,22 +196,22 @@ def preserve(root, stage):
         print("Catalog unavailable; raw records preserved:", exc, file=sys.stderr)
         return
     from native_custody import read_native_metadata
-    for item in sorted((stage / "data/transactions/mvc").rglob("*")):
+    for item in sorted((stage / "data/transactions" / coin).rglob("*")):
         if not item.is_file() or item.name == "block.json" or item.name.endswith(".meta.json") or item.suffix not in (".json",".tx"):
             continue
         tx = read_native_metadata(item) if item.suffix == ".tx" else json.loads(item.read_text())
         txid = tx["txid"]
         raw = item.relative_to(stage / "data").as_posix()
-        if ("mvc", txid) in rows and rows[("mvc", txid)].get("rawPath") == raw:
+        if (coin, txid) in rows and rows[(coin, txid)].get("rawPath") == raw:
             continue
-        old = rows.get(("mvc", txid), {})
-        rows[("mvc", txid)] = {
+        old = rows.get((coin, txid), {})
+        rows[(coin, txid)] = {
             **old,
-            "txid": txid, "coin": "mvc", "ticker": "SPACE", "sourceId": "mvc",
-            "rawPath": raw, "streamLabel": "MVC archive",
-            "summary": {**old.get("summary", {}), "txid": txid, "coin": "mvc", "ticker": "SPACE",
+            "txid": txid, "coin": coin, "ticker": ticker, "sourceId": coin,
+            "rawPath": raw, "streamLabel": ticker + " archive",
+            "summary": {**old.get("summary", {}), "txid": txid, "coin": coin, "ticker": ticker,
                         "blockTime": tx["blockTime"], "blockHeight": tx["blockHeight"],
-                        "transactionBytes": tx.get("size"), "title": old.get("summary", {}).get("title", "MVC transaction")},
+                        "transactionBytes": tx.get("size"), "title": old.get("summary", {}).get("title", ticker + " transaction")},
         }
     index["transactions"] = list(rows.values())
     catalog.write_text(json.dumps(index, indent=2) + "\n")
@@ -214,6 +228,7 @@ def main():
     parser.add_argument("--height", type=int)
     parser.add_argument("--start-ordinal", type=int, default=0)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--coin", choices=["mvc", "bsv"], default="mvc")
     parser.add_argument("--direction", choices=["forward", "backward"], default="backward")
     args = parser.parse_args()
     if args.operation == "scan":
@@ -221,12 +236,12 @@ def main():
             parser.error("scan requires --scanner")
         try:
             scan(args.root.resolve(), args.stage.resolve(), args.scanner.resolve(),
-                 height_override=args.height, start=args.start_ordinal, seconds=args.seconds, direction=args.direction)
+                 height_override=args.height, start=args.start_ordinal, seconds=args.seconds, direction=args.direction, coin=args.coin)
         except CaughtUp as exc:
             print(exc, flush=True)
             raise SystemExit(76)
     else:
-        preserve(args.root.resolve(), args.stage.resolve())
+        preserve(args.root.resolve(), args.stage.resolve(), coin=args.coin)
 
 
 if __name__ == "__main__":

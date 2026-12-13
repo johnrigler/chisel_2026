@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-from mvc_ingest import scan, preserve, UpstreamUnavailable
+from mvc_ingest import scan, preserve, UpstreamUnavailable, CaughtUp
 from audit_mvc import audit
 
 
@@ -21,10 +21,10 @@ def git(root, *args, capture=False):
                               ["git","-C",str(root),*args],check=True)
 
 
-def cursor(root, direction):
-    p=root/"data/coverage/mvc"/("forward.json" if direction=="forward" else "pilot.json")
+def cursor(root, direction, coin="mvc"):
+    p=root/"data/coverage"/coin/("forward.json" if direction=="forward" else "pilot.json")
     doc=json.loads(p.read_text()) if p.exists() else {}
-    return doc.get("nextHeight",202174 if direction=="forward" else 202173),doc.get("nextOrdinal",0)
+    return doc.get("nextHeight", (202174 if direction=="forward" else 202173) if coin=="mvc" else None),doc.get("nextOrdinal",0)
 
 
 def sync(root):
@@ -44,6 +44,7 @@ def sync(root):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--scanner",type=Path,required=True)
+    p.add_argument("--coin",choices=["mvc","bsv"],default="mvc")
     p.add_argument("--direction", choices=["forward","backward"], default="forward")
     p.add_argument("--blocks",type=int,default=1,help="Maximum scan slices (1-20)")
     p.add_argument("--seconds",type=int,default=60,help="Time budget per slice (15-180)")
@@ -52,15 +53,18 @@ def main():
         p.error("Invalid batch limits")
     root=Path(__file__).resolve().parent
     scanner=args.scanner.resolve()
-    if not (scanner/"tools/mvc_skulker.py").is_file():
+    if not (scanner/"tools"/(args.coin+"_skulker.py")).is_file():
         p.error("Scanner checkout missing")
     sync(root)
     for _ in range(args.blocks):
-        before=cursor(root,args.direction)
+        before=cursor(root,args.direction,args.coin)
         with tempfile.TemporaryDirectory(prefix="chisel-mvc-") as tmp:
             stage=Path(tmp)
             try:
-                scan(root,stage,scanner,seconds=args.seconds,direction=args.direction)
+                scan(root,stage,scanner,seconds=args.seconds,direction=args.direction,coin=args.coin)
+            except CaughtUp as exc:
+                print(str(exc),flush=True)
+                return 0
             except UpstreamUnavailable as exc:
                 print(str(exc),file=sys.stderr,flush=True)
                 return 75
@@ -70,18 +74,22 @@ def main():
             if git(root,"rev-parse","HEAD",capture=True).strip()!=git(root,"rev-parse","origin/main",capture=True).strip():
                 print("Remote archive advanced; staged slice discarded. Rerun to resume.",file=sys.stderr)
                 return 75
-            preserve(root,stage)
-            audit(root)
-            git(root,"add","--","data/coverage/mvc","data/transactions/mvc","data/index/portal.index.json","data/manifest.json")
+            preserve(root,stage,coin=args.coin)
+            if args.coin == "mvc":
+                audit(root)
+            paths = [f"data/coverage/{args.coin}", "data/index/portal.index.json", "data/manifest.json"]
+            if (root/"data/transactions"/args.coin).is_dir():
+                paths.append(f"data/transactions/{args.coin}")
+            git(root,"add","--",*paths)
             pending = subprocess.run(["git","-C",str(root),"diff","--cached","--quiet"]).returncode
             if pending == 1:
-                git(root,"commit","-m",f"Preserve native MVC selection at {before[0]}:{before[1]}")
+                git(root,"commit","-m",f"Preserve native {args.coin.upper()} selection at {before[0]}:{before[1]}")
                 git(root,"push","--quiet","origin","HEAD:main")
             elif pending != 0:
                 raise RuntimeError("Unable to inspect staged changes")
             else:
                 print("No new archive evidence; no commit or push.",flush=True)
-        after=cursor(root,args.direction)
+        after=cursor(root,args.direction,args.coin)
         print("Published checkpoint:",after,flush=True)
         if before==after:
             print("No checkpoint progress; ending batch.")

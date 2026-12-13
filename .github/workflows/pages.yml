@@ -11,7 +11,7 @@ on:
         required: false
         type: string
   workflow_run:
-    workflows: ['MVC archive ingestion pilot', 'Refresh annual archive indexes']
+    workflows: ['MVC archive ingestion pilot', 'BSV archive ingestion', 'Refresh annual archive indexes']
     types: [completed]
     branches: [main]
 permissions:
