@@ -104,3 +104,46 @@ can succeed. To use traditional branch publication instead, select Deploy
 from a branch, main, /docs in Settings > Pages, then disable the custom Pages
 workflow to avoid duplicate deployments. Ingestion remains independent.
 GitHub Pages hosting limits still apply; the reader has a 200 MiB budget.
+
+
+## Main Thunderword address ingestion (Bitcoin)
+
+This is an address-directed discovery source, independent of the MVC block
+Skulker. It queries the canonical zero-HASH160 P2PKH address
+`1111111111111111111114oLvT2` through mempool.space. It retains every verified
+transaction paying that locking script, including ordinary payments, OP_RETURN
+messages and witness bytes. It does not claim complete block coverage.
+
+The same Python worker runs from Actions or a local checkout. Confirmed
+transactions are routed by UTC calendar year; the 2026 job only writes 2026.
+Separate head and backfill cursors allow new records to arrive while old
+history is being explored. The head cursor is not advanced past a failed
+page. An address-history cursor is provider evidence, not a proof of exhaustive
+ledger history. TXIDs are independently computed from stripped wire bytes;
+witness bytes are retained but not authenticated by the TXID alone.
+
+Dry run (no writes):
+
+    python3 thunderword_ingest.py --mode backfill
+
+Apply one bounded page, review and commit locally:
+
+    python3 thunderword_ingest.py --mode backfill --apply
+    python3 thunderword_ingest.py --mode head --apply
+
+Or run the shared clean-checkout publishing wrapper (same as the MVC local
+worker, no force push):
+
+    python3 run_thunderword_local.py --scanner ~/mnt/chisel --mode backfill
+
+Use the Actions workflow to run the same wrapper without local hardware.
+Coordinate local and hosted writers; a concurrent push is rejected normally.
+The archive catalog and weekly shards are updated in the same commit.
+No FileProxy, full node or private keys are required.
+
+- Checkpoint: `data/coverage/bitcoin/thunderword.json`
+- Historical records: `data/transactions/bitcoin/<ISO-week>/<height>/<prefix>/<txid>.json`
+- BSV and MVC use the same marker but require separate provider adapters.
+  MVC's published address history is limited to recent history, so its block
+  Skulker remains necessary for historical completeness until a full-history
+  endpoint is verified.
