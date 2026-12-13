@@ -138,9 +138,9 @@ force-push. Archive index maintenance is separate. No FileProxy is required.
 
 ## Shared BSV / MVC Skulker
 
-Both ledgers use the same staged block scan, native custody and directional checkpoint worker. BSV uses the Chisel WhatsOnChain adapter, with its own TXID algorithm and Merkle verification. Start forward at the six-block-lagged tip, then optionally backfill from the adjacent earlier height. The cursor does not claim older imported BSV history is complete.
+Both ledgers use the same staged block scan, native custody and directional checkpoint worker. BSV uses the Chisel WhatsOnChain adapter, with its own TXID algorithm and Merkle verification. Start forward at the former BSV head anchor 976666 (or the six-block-lagged tip if lower), then optionally backfill from the adjacent earlier height. The verified cursors use separate filenames, preserving any old provider-only forward checkpoint. The cursor does not claim older imported BSV history is complete.
 
     python3 run_bsv_local.py --scanner ../chisel --direction forward --blocks 1 --seconds 60
     python3 run_bsv_local.py --scanner ../chisel --direction backward --blocks 1 --seconds 60
 
-The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. Existing Mogwai SQLite custody is not deleted or migrated.
+The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. Existing Mogwai SQLite custody is not deleted or migrated. The earlier annual provider-position-only BSV workflow is retired; its source remains in Git history.

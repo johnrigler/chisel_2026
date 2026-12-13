@@ -12,11 +12,13 @@ const coin = process.argv[4] || "mvc";
 if (!["mvc","bsv"].includes(coin)) throw Error("Unsupported ledger");
 const ticker = coin === "mvc" ? "SPACE" : "BSV";
 const revision = "shared-protocol-v3";
+const limit = 32;
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
 async function main() {
 for (const row of doc.transactions) {
   if (row.coin !== coin) continue;
+  if (examined + errors >= limit) break;
   if (coin === "bsv" && !String(row.rawPath || "").endsWith(".tx")) continue;
   const old=row.summary||{}, txid=String(row.txid||"");
   if (!/^[0-9a-f]{64}$/.test(txid) || !new RegExp("^transactions/"+coin+"/[a-zA-Z0-9/-]+\\.(?:json|tx)$").test(row.rawPath||"") || !["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s))) {

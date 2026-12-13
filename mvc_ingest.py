@@ -72,7 +72,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
         raise ValueError("Unsupported scanner ledger")
     import importlib
     adapter = importlib.import_module(coin + "_skulker")
-    cursor_name = "forward.json" if direction == "forward" else "pilot.json"
+    cursor_name = ("verified-forward.json" if direction == "forward" else "verified-backward.json") if coin == "bsv" else ("forward.json" if direction == "forward" else "pilot.json")
     state = root / "data/coverage" / coin / cursor_name
     previous = json.loads(state.read_text()) if state.exists() else {}
     deadline = time.monotonic() + seconds
@@ -85,9 +85,9 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
         raise UpstreamUnavailable(f"{coin} tip unavailable: {exc}") from exc
     if coin == "bsv":
-        sibling = state.with_name("pilot.json" if direction == "forward" else "forward.json")
+        sibling = state.with_name("verified-backward.json" if direction == "forward" else "verified-forward.json")
         sibling_state = json.loads(sibling.read_text()) if sibling.exists() else {}
-        anchor = previous.get("anchorHeight", sibling_state.get("anchorHeight", safe))
+        anchor = previous.get("anchorHeight", sibling_state.get("anchorHeight", min(safe, 976666)))
         previous.setdefault("anchorHeight", anchor)
         default_height = anchor if direction == "forward" else anchor - 1
     else:
@@ -176,7 +176,7 @@ def preserve(root, stage, coin="mvc"):
     for item in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in (".json",".tx")):
         relative = item.relative_to(stage)
         target = root / relative
-        if target.exists() and relative.as_posix() not in (f"data/coverage/{coin}/pilot.json", f"data/coverage/{coin}/forward.json"):
+        if target.exists() and relative.as_posix() not in (f"data/coverage/{coin}/pilot.json", f"data/coverage/{coin}/forward.json", f"data/coverage/{coin}/verified-forward.json", f"data/coverage/{coin}/verified-backward.json"):
             if target.is_symlink() or (target.read_bytes() != item.read_bytes() if item.suffix == ".tx" else json.loads(target.read_text()) != json.loads(item.read_text())):
                 raise ValueError("Existing record differs: " + str(relative))
             continue

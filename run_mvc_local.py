@@ -22,7 +22,7 @@ def git(root, *args, capture=False):
 
 
 def cursor(root, direction, coin="mvc"):
-    p=root/"data/coverage"/coin/("forward.json" if direction=="forward" else "pilot.json")
+    p=root/"data/coverage"/coin/(("verified-forward.json" if direction=="forward" else "verified-backward.json") if coin=="bsv" else ("forward.json" if direction=="forward" else "pilot.json"))
     doc=json.loads(p.read_text()) if p.exists() else {}
     return doc.get("nextHeight", (202174 if direction=="forward" else 202173) if coin=="mvc" else None),doc.get("nextOrdinal",0)
 
