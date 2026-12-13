@@ -1,0 +1,66 @@
+{
+  "txid": "4fc24e5d477a908d4031b224995c014ebcf7a883eccbe0f6961b249753fc9a6c",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "c260f5a0d6b7afb1318967071fb922f15cb0b26bea2899883bf337329be340fb",
+      "vout": 2,
+      "prevout": {
+        "scriptpubkey": "001437e79a837b4071a1fc6c1b49208e7d2141a25905",
+        "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 37e79a837b4071a1fc6c1b49208e7d2141a25905",
+        "scriptpubkey_type": "v0_p2wpkh",
+        "scriptpubkey_address": "bc1qxlne4qmmgpc6rlrvrdyjprnay9q6ykg98gz2j3",
+        "value": 45617816
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "304402204f50f37a9977688eaa21918a417abbb03a24b0e15d4c1bc94a480ba165fb10de0220010655a4b71a89f0b7ff8ad076f97c21681fe7b3d9509ed1466d7b95c7bf65b101",
+        "035e291c2a379e7e47809859466378c0f036db49ce1382bcd72b97794aeb9e5324"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967293
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "6a4c5058325b28dfeeb2bec69eb648aaee6041d2c99cdb59908e2770b99144af76f5c96381bdcdd25925fc2d99c4519fb92dda2f227bd16bc60dc753f6850164dc784e696f0e000eae2202fb000d4edc000c8a",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHDATA1 58325b28dfeeb2bec69eb648aaee6041d2c99cdb59908e2770b99144af76f5c96381bdcdd25925fc2d99c4519fb92dda2f227bd16bc60dc753f6850164dc784e696f0e000eae2202fb000d4edc000c8a",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "76a914000000000000000000000000000000000000000088ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0000000000000000000000000000000000000000 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1111111111111111111114oLvT2",
+      "value": 20000
+    },
+    {
+      "scriptpubkey": "001437e79a837b4071a1fc6c1b49208e7d2141a25905",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 37e79a837b4071a1fc6c1b49208e7d2141a25905",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qxlne4qmmgpc6rlrvrdyjprnay9q6ykg98gz2j3",
+      "value": 45597232
+    }
+  ],
+  "size": 317,
+  "weight": 941,
+  "sigops": 5,
+  "fee": 584,
+  "status": {
+    "confirmed": true,
+    "block_height": 962083,
+    "block_hash": "00000000000000000001a5afcdd77f4693dfe7ace2d914e22fa9c73a022e6d5e",
+    "block_time": 1786506528
+  },
+  "coin": "bitcoin",
+  "blockHeight": 962083,
+  "blockHash": "00000000000000000001a5afcdd77f4693dfe7ace2d914e22fa9c73a022e6d5e",
+  "blockTime": 1786506528,
+  "source": "https://mempool.space/api",
+  "thunderword": "1111111111111111111114oLvT2",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
