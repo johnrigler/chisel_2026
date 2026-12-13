@@ -8,7 +8,11 @@ class UpstreamUnavailable(RuntimeError):
     """Retryable upstream metadata failure; no archive writes are safe."""
 
 
-def checkpoint_after_slice(previous, coverage):
+class CaughtUp(UpstreamUnavailable):
+    """No sufficiently confirmed block yet."""
+
+
+def checkpoint_after_slice(previous, coverage, direction="backward"):
     """Advance only over a checked slice; combine contiguous verified slices."""
     height = coverage["height"]
     start = previous.get("nextOrdinal", 0)
@@ -42,7 +46,7 @@ def checkpoint_after_slice(previous, coverage):
     if end < count:
         cursor.update(nextOrdinal=end, partial=aggregate)
         return cursor, None
-    cursor.update(nextHeight=height - 1, nextOrdinal=0)
+    cursor.update(nextHeight=height + (1 if direction == "forward" else -1), nextOrdinal=0)
     cursor.pop("partial", None)
     # Unavailable transactions remain documented in attempts for explicit revisit;
     # never describe such a block as completely verified.
@@ -54,7 +58,7 @@ def checkpoint_after_slice(previous, coverage):
     return cursor, receipt
 
 
-def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
+def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, direction="backward"):
     import datetime as dt
     import json
     import sys
@@ -65,9 +69,10 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
     from archive_layout import write_inventory, stage_native_transaction
     sys.path.insert(0, str(scanner / "tools"))
     import mvc_skulker as mvc
-    state = root / "data/coverage/mvc/pilot.json"
+    cursor_name = "forward.json" if direction == "forward" else "pilot.json"
+    state = root / "data/coverage/mvc" / cursor_name
     previous = json.loads(state.read_text()) if state.exists() else {}
-    height = height_override if height_override is not None else previous.get("nextHeight", 202173)
+    height = height_override if height_override is not None else previous.get("nextHeight", 202174 if direction == "forward" else 202173)
     if type(height) is not int or height < 1:
         raise ValueError("Invalid checkpoint")
     if height_override is None:
@@ -81,6 +86,8 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
         confirmed = tip.get("chain") == "main" and height <= int(tip["blocks"]) - 6
     except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
         raise UpstreamUnavailable(f"MVC tip unavailable at height {height}: {exc}") from exc
+    if tip.get("chain") == "main" and height > int(tip["blocks"]) - 6:
+        raise CaughtUp(f"MVC confirmed tip {int(tip['blocks']) - 6}; next height {height}")
     if not confirmed:
         raise UpstreamUnavailable(f"Expected sufficiently confirmed MVC mainnet block: height={height}, tip={str(tip)[:500]}")
     p = stage / "data/coverage/mvc"
@@ -128,8 +135,8 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120):
                 raise ValueError("Block changed during scan")
     receipt = None
     if height_override is None:
-        cursor, receipt = checkpoint_after_slice(previous, coverage)
-        (p / "pilot.json").write_text(json.dumps(cursor, indent=2) + "\n")
+        cursor, receipt = checkpoint_after_slice(previous, coverage, direction)
+        (p / cursor_name).write_text(json.dumps(cursor, indent=2) + "\n")
     elif coverage["complete"]:
         receipt = {key: coverage[key] for key in (
             "height", "blockHash", "blockTime", "enumerated", "verified", "selected",
@@ -155,7 +162,7 @@ def preserve(root, stage):
     for item in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in (".json",".tx")):
         relative = item.relative_to(stage)
         target = root / relative
-        if target.exists() and relative.as_posix() != "data/coverage/mvc/pilot.json":
+        if target.exists() and relative.as_posix() not in ("data/coverage/mvc/pilot.json", "data/coverage/mvc/forward.json"):
             if target.is_symlink() or (target.read_bytes() != item.read_bytes() if item.suffix == ".tx" else json.loads(target.read_text()) != json.loads(item.read_text())):
                 raise ValueError("Existing record differs: " + str(relative))
             continue
@@ -207,12 +214,17 @@ def main():
     parser.add_argument("--height", type=int)
     parser.add_argument("--start-ordinal", type=int, default=0)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--direction", choices=["forward", "backward"], default="backward")
     args = parser.parse_args()
     if args.operation == "scan":
         if args.scanner is None:
             parser.error("scan requires --scanner")
-        scan(args.root.resolve(), args.stage.resolve(), args.scanner.resolve(),
-             height_override=args.height, start=args.start_ordinal, seconds=args.seconds)
+        try:
+            scan(args.root.resolve(), args.stage.resolve(), args.scanner.resolve(),
+                 height_override=args.height, start=args.start_ordinal, seconds=args.seconds, direction=args.direction)
+        except CaughtUp as exc:
+            print(exc, flush=True)
+            raise SystemExit(76)
     else:
         preserve(args.root.resolve(), args.stage.resolve())
 

@@ -66,6 +66,11 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual(receipt["verified"], 3)
         self.assertEqual(cursor["lastCompleteHeight"], 10)
 
+    def test_forward_checkpoint(self):
+        cursor, receipt = checkpoint_after_slice({"nextHeight": 10}, self.slice(0, 3, stop="end"), "forward")
+        self.assertEqual(cursor["nextHeight"], 11)
+        self.assertEqual(receipt["height"], 10)
+
     def test_enumeration_and_final_check_do_not_advance(self):
         cursor, _ = checkpoint_after_slice({"nextHeight": 10}, self.slice(0, 1))
         for attempt in (dict(self.slice(1, 1), enumerationComplete=False),

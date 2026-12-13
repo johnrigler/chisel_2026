@@ -21,10 +21,10 @@ def git(root, *args, capture=False):
                               ["git","-C",str(root),*args],check=True)
 
 
-def cursor(root):
-    p=root/"data/coverage/mvc/pilot.json"
+def cursor(root, direction):
+    p=root/"data/coverage/mvc"/("forward.json" if direction=="forward" else "pilot.json")
     doc=json.loads(p.read_text()) if p.exists() else {}
-    return doc.get("nextHeight",202173),doc.get("nextOrdinal",0)
+    return doc.get("nextHeight",202174 if direction=="forward" else 202173),doc.get("nextOrdinal",0)
 
 
 def sync(root):
@@ -44,6 +44,7 @@ def sync(root):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--scanner",type=Path,required=True)
+    p.add_argument("--direction", choices=["forward","backward"], default="forward")
     p.add_argument("--blocks",type=int,default=1,help="Maximum scan slices (1-20)")
     p.add_argument("--seconds",type=int,default=60,help="Time budget per slice (15-180)")
     args=p.parse_args()
@@ -55,11 +56,11 @@ def main():
         p.error("Scanner checkout missing")
     sync(root)
     for _ in range(args.blocks):
-        before=cursor(root)
+        before=cursor(root,args.direction)
         with tempfile.TemporaryDirectory(prefix="chisel-mvc-") as tmp:
             stage=Path(tmp)
             try:
-                scan(root,stage,scanner,seconds=args.seconds)
+                scan(root,stage,scanner,seconds=args.seconds,direction=args.direction)
             except UpstreamUnavailable as exc:
                 print(str(exc),file=sys.stderr,flush=True)
                 return 75
@@ -80,7 +81,7 @@ def main():
                 raise RuntimeError("Unable to inspect staged changes")
             else:
                 print("No new archive evidence; no commit or push.",flush=True)
-        after=cursor(root)
+        after=cursor(root,args.direction)
         print("Published checkpoint:",after,flush=True)
         if before==after:
             print("No checkpoint progress; ending batch.")

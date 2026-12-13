@@ -13,6 +13,11 @@ on:
       - 'archive.json'
   workflow_dispatch:
     inputs:
+      direction:
+        description: Scan direction
+        type: choice
+        options: [forward, backward]
+        default: forward
       max_blocks:
         description: Maximum blocks (1-20)
         type: number
@@ -26,7 +31,7 @@ on:
         type: number
         default: 0
   schedule:
-    - cron: '41 * * * *'
+    - cron: '11,26,41,56 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -77,6 +82,7 @@ jobs:
       - name: Preserve selective transaction slices
         shell: bash
         env:
+          DIRECTION: ${{ inputs.direction || 'forward' }}
           MAX_BLOCKS: ${{ inputs.max_blocks || 20 }}
           HEIGHT: ${{ inputs.height || 0 }}
           START_ORDINAL: ${{ inputs.start_ordinal || 0 }}
@@ -84,9 +90,13 @@ jobs:
           set -euo pipefail
           [[ "$MAX_BLOCKS" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo "Invalid block limit"; exit 1; }
           [[ "$HEIGHT" =~ ^[0-9]+$ && "$START_ORDINAL" =~ ^[0-9]+$ ]] || exit 1
-          args=()
+          [[ "$DIRECTION" == forward || "$DIRECTION" == backward ]] || exit 1
+          cursor=pilot.json
+          anchor=202173
+          if [[ "$DIRECTION" == forward ]]; then cursor=forward.json; anchor=202174; fi
+          args=(--direction "$DIRECTION")
           if ((HEIGHT > 0)); then
-            args=(--height "$HEIGHT" --start-ordinal "$START_ORDINAL")
+            args+=(--height "$HEIGHT" --start-ordinal "$START_ORDINAL")
             MAX_BLOCKS=1
           elif ((START_ORDINAL != 0)); then exit 1; fi
           root="$GITHUB_WORKSPACE/chisel_2026"
@@ -104,10 +114,11 @@ jobs:
             rm -rf -- "$stage"
             mkdir -p "$stage"
             status=0
-            cursor_before=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",202173),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/pilot.json")
+            cursor_before=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",int(sys.argv[2])),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/$cursor" "$anchor")
             budget=$((remaining - 45))
             if ((budget > 60)); then budget=60; fi
             timeout --kill-after=5s "${remaining}s" python3 "$root/mvc_ingest.py" scan "$root" "$stage" --scanner "$GITHUB_WORKSPACE/scanner" --seconds "$budget" "${args[@]}" || status=$?
+            if [[ "$status" == 76 ]]; then echo "Confirmed tip reached."; break; fi
             if [[ "$status" == 124 || "$status" == 137 ]]; then
               echo "Scan interrupted by time budget; staged block discarded."
               break
@@ -126,7 +137,7 @@ jobs:
             python3 "$root/audit_mvc.py" "$root"
             completed=$((completed + 1))
             echo "Durably preserved $completed scan attempt(s); last height $height"
-            cursor_after=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",202173),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/pilot.json")
+            cursor_after=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",int(sys.argv[2])),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/$cursor" "$anchor")
             echo "Next cursor: $cursor_after"
             if [[ "$cursor_before" == "$cursor_after" ]]; then
               echo "No cursor progress; ending batch for retry."
