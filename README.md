@@ -147,3 +147,24 @@ No FileProxy, full node or private keys are required.
   MVC's published address history is limited to recent history, so its block
   Skulker remains necessary for historical completeness until a full-history
   endpoint is verified.
+
+## Bitcoin Main Thunderword
+
+Address-driven ingestion uses the shared Chisel Python scanner rather than
+walking unrelated blocks. The [scheduled workflow](.github/workflows/thunderword-ingest.yml)
+maintains separate historical and new-arrival cursors in
+`data/coverage/bitcoin/thunderword.json`. It preserves complete raw Bitcoin
+transactions containing the zero-HASH160 output, including SegWit transactions,
+and adds them to the same annual portal and weekly indexes.
+
+Local (no automatic push):
+```bash
+git -C ~/mnt/chisel pull --ff-only
+git -C ~/mnt/chisel_2026 pull --ff-only
+python3 ~/mnt/chisel/tools/thunderword_skulker.py ~/mnt/chisel_2026 --mode backfill
+python3 ~/mnt/chisel/tools/thunderword_skulker.py ~/mnt/chisel_2026 --mode head
+python3 ~/mnt/chisel/tools/archive_weekly.py ~/mnt/chisel_2026 --apply
+```
+Use a clean checkout and review changes before committing. A concurrent
+remote writer may cause the push to fail; never force-push. This source does
+not establish full-block coverage. BSV and MVC adapters are future work.

@@ -1,18 +1,18 @@
-name: Bitcoin Main Thunderword ingestion
+name: Main Thunderword address ingestion
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Address history direction
+        description: Address scan mode
         type: choice
-        options: [head, backfill, both]
-        default: both
+        options: [head, backfill]
+        default: backfill
   schedule:
     - cron: '17 * * * *'
 permissions:
   contents: read
 concurrency:
-  group: bitcoin-thunderword-archive
+  group: thunderword-archive-ingestion
   cancel-in-progress: false
 jobs:
   scan:
@@ -28,21 +28,31 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: johnrigler/chisel
-          ref: dac98472e7e79207eafb0b519a45bd4e3e879bff
+          ref: ec3bdcc55ccfc3c45632aa5aade1fae27a0f2206
           path: scanner
-          sparse-checkout: tools/archive_weekly.py
-          sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Verify offline fixtures
-        working-directory: chisel_2026
-        run: python3 -B -m unittest test_thunderword_ingest -v
-      - name: Preserve and index bounded address slices
-        working-directory: chisel_2026
+      - name: Verify address scanner
+        run: python3 scanner/tests/test_thunderword_skulker.py -v
+      - name: Ingest bounded confirmed address history
         env:
           MODE: ${{ inputs.mode || 'both' }}
-          PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
+          root="$GITHUB_WORKSPACE/chisel_2026"
+          scanner="$GITHUB_WORKSPACE/scanner/tools/thunderword_skulker.py"
+          if [[ "$MODE" == both ]]; then
+            python3 "$scanner" "$root" --mode backfill --pages 1 --seconds 65
+            python3 "$scanner" "$root" --mode head --pages 1 --seconds 65
+          else
+            python3 "$scanner" "$root" --mode "$MODE" --pages 1 --seconds 65
+          fi
+          python3 "$GITHUB_WORKSPACE/scanner/tools/archive_weekly.py" "$root" --apply
+          cd "$root"
+          git add -- data/coverage/bitcoin data/index/portal.index.json data/manifest.json data/weekly.manifest.json data/index/weekly
+          if [ -d data/transactions/bitcoin ]; then git add -- data/transactions/bitcoin; fi
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 -u run_thunderword_local.py --scanner "$GITHUB_WORKSPACE/scanner" --mode "$MODE" --seconds 70
+          git commit -m "Preserve BTC Main Thunderword address scan"
+          # Do not force, merge or overwrite a concurrent MVC archive writer.
+          timeout 60s git push origin HEAD:main
