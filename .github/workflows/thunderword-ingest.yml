@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: thunderword-archive-ingestion
+  group: mvc-archive-ingestion
   cancel-in-progress: false
 jobs:
   scan:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: johnrigler/chisel
-          ref: ec3bdcc55ccfc3c45632aa5aade1fae27a0f2206
+          ref: e1b0f81569417dae16767dfe24925e7265eeedb7
           path: scanner
           persist-credentials: false
       - name: Verify address scanner
