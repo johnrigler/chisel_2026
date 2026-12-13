@@ -2,6 +2,10 @@ name: Main Thunderword address ingestion
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        type: choice
+        options: [head, backfill]
+        default: head
       before:
         description: Optional last TXID from previous history page
         required: false
@@ -22,19 +26,15 @@ jobs:
         with:
           ref: main
           path: chisel_2026
-      - name: Scan and commit new transactions
+      - name: Scan and publish
         working-directory: chisel_2026
         env:
+          MODE: ${{ inputs.mode || 'head' }}
           BEFORE: ${{ inputs.before || '' }}
         run: |
           set -euo pipefail
-          args=(--write)
-          if [[ -n "$BEFORE" ]]; then args+=(--before "$BEFORE"); fi
-          python3 thunderword_scan.py "${args[@]}"
-          if [[ ! -d data/transactions/bitcoin ]]; then exit 0; fi
-          git add -- data/transactions/bitcoin
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Archive new Bitcoin Thunderword transactions"
-          timeout 60s git push origin HEAD:main
+          args=(--mode "$MODE" --pages 1 --push)
+          if [[ -n "$BEFORE" ]]; then args+=(--before "$BEFORE"); fi
+          python3 -u run_thunderword_local.py "${args[@]}"
