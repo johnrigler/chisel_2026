@@ -1,0 +1,53 @@
+{
+  "txid": "35f7a994d29316c9be80562932a4eb569a42fa00fa20e87da938a39c9cf3f011",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "4fdbbf12270afd6c47273968418adfbf6ebde124d48cbba05ac9a226803caee0",
+      "vout": 1,
+      "prevout": {
+        "scriptpubkey": "00147a031fa382bdcd0fa025de3f31dd78a3fba5fa16",
+        "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 7a031fa382bdcd0fa025de3f31dd78a3fba5fa16",
+        "scriptpubkey_type": "v0_p2wpkh",
+        "scriptpubkey_address": "bc1q0gp3lguzhhxslgp9mclnrhtc50a6t7skayukqy",
+        "value": 2574
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "3044022009c5dc54540bd7ebb88aa0acb7cd01fc7b4c92dabf8d124061d1e9a6b42734b00220243210338a05c802f5ae4bcbc3ca5c87b651cd53e3ce26c4c96f5087429bb3e701",
+        "02d41ff67670479f0ef9b64b5de5471fdbf7b4944b53c50dc6cb68f5d68179a82c"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967293
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914000000000000000000000000000000000000000088ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0000000000000000000000000000000000000000 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1111111111111111111114oLvT2",
+      "value": 2349
+    }
+  ],
+  "size": 194,
+  "weight": 449,
+  "sigops": 5,
+  "fee": 225,
+  "status": {
+    "confirmed": true,
+    "block_height": 970235,
+    "block_hash": "0000000000000000000132a12807ed06fed9add0e4e5beba344701f0ff0fedaa",
+    "block_time": 1791321440
+  },
+  "coin": "bitcoin",
+  "blockHeight": 970235,
+  "blockHash": "0000000000000000000132a12807ed06fed9add0e4e5beba344701f0ff0fedaa",
+  "blockTime": 1791321440,
+  "source": "https://mempool.space/api",
+  "thunderword": "1111111111111111111114oLvT2",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}

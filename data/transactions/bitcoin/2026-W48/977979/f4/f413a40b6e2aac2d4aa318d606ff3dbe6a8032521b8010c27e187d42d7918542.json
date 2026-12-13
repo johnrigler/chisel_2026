@@ -1,0 +1,54 @@
+{
+  "txid": "f413a40b6e2aac2d4aa318d606ff3dbe6a8032521b8010c27e187d42d7918542",
+  "version": 2,
+  "locktime": 977977,
+  "vin": [
+    {
+      "txid": "5fcef9d414e4303b0e53492c035792541617b17ee3541535a16a9be235e58722",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "a914261a18ed545921c695f611935ef37a311836c56187",
+        "scriptpubkey_asm": "OP_HASH160 OP_PUSHBYTES_20 261a18ed545921c695f611935ef37a311836c561 OP_EQUAL",
+        "scriptpubkey_type": "p2sh",
+        "scriptpubkey_address": "35AUs7MqsxgGH486Qdz16mz5Z9EqAUgMSN",
+        "value": 59800
+      },
+      "scriptsig": "160014593ab38dfd3219f6dae1901b97c9c07b02171bc7",
+      "scriptsig_asm": "OP_PUSHBYTES_22 0014593ab38dfd3219f6dae1901b97c9c07b02171bc7",
+      "witness": [
+        "3045022100cd1e19001fcf78888c37de677ad7f3bad3a20065baf02d502f6304f309659d59022033ba02f4a1a0c0e58298e313019e814d9141943f6e9f1ec15aca283799c0202401",
+        "03cf096b91cede33430743c569ca01925f95b70dd007fbc1b9388447e48d3e3f72"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967293,
+      "inner_redeemscript_asm": "OP_0 OP_PUSHBYTES_20 593ab38dfd3219f6dae1901b97c9c07b02171bc7"
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914000000000000000000000000000000000000000088ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0000000000000000000000000000000000000000 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1111111111111111111114oLvT2",
+      "value": 59528
+    }
+  ],
+  "size": 218,
+  "weight": 542,
+  "sigops": 5,
+  "fee": 272,
+  "status": {
+    "confirmed": true,
+    "block_height": 977979,
+    "block_hash": "00000000000000000000ffc0639add75edd16b2d1e4e13575cf7cf8f6e748bf3",
+    "block_time": 1795896425
+  },
+  "coin": "bitcoin",
+  "blockHeight": 977979,
+  "blockHash": "00000000000000000000ffc0639add75edd16b2d1e4e13575cf7cf8f6e748bf3",
+  "blockTime": 1795896425,
+  "source": "https://mempool.space/api",
+  "thunderword": "1111111111111111111114oLvT2",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
