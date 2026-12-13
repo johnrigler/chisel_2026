@@ -1,0 +1,60 @@
+{
+  "txid": "27b6d8387112c0d6c35586d60464cc98f67b78015b48270d82fc0db5d7051558",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "afe38742b61c63fd2d1d56bbd34efd28918216d4ddc2ae6bafc2a9ad938b1ca3",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "0014dd1c65602026d9720eae967445d5d02ac33bd5f6",
+        "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 dd1c65602026d9720eae967445d5d02ac33bd5f6",
+        "scriptpubkey_type": "v0_p2wpkh",
+        "scriptpubkey_address": "bc1qm5wx2cpqymvhyr4wje6yt4ws9tpnh40kptvujy",
+        "value": 2293224
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "304402205717ac4cd22622958e73e092277b3b95197e72711ea3a206df517c31a36df97302204404e4e898f89fe95e3f843d08553ccbd4b5fe0ff77b2ad453a8e57f4800e1b401",
+        "0203af527afe5e73bcb9a3deb9ea9c964e7d217a94d50d353305ed7f9014d6ce54"
+      ],
+      "is_coinbase": false,
+      "sequence": 0
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914000000000000000000000000000000000000000088ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0000000000000000000000000000000000000000 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1111111111111111111114oLvT2",
+      "value": 1000
+    },
+    {
+      "scriptpubkey": "001442fc96d1c5fcb978e6dc5594d948ca3d8d206520",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 42fc96d1c5fcb978e6dc5594d948ca3d8d206520",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qgt7fd5w9ljuh3eku2k2djjx28kxjqefqx2j3ag",
+      "value": 2291792
+    }
+  ],
+  "size": 225,
+  "weight": 573,
+  "sigops": 5,
+  "fee": 432,
+  "status": {
+    "confirmed": true,
+    "block_height": 978923,
+    "block_hash": "00000000000000000000fa76bbc065c209da2196a9c650c521f2df8dbadc3c82",
+    "block_time": 1796499409
+  },
+  "coin": "bitcoin",
+  "blockHeight": 978923,
+  "blockHash": "00000000000000000000fa76bbc065c209da2196a9c650c521f2df8dbadc3c82",
+  "blockTime": 1796499409,
+  "source": "https://mempool.space/api",
+  "thunderword": "1111111111111111111114oLvT2",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
