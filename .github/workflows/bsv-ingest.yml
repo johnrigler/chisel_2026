@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: johnrigler/chisel
-          ref: 4566f6a8f65952aca43046972461b6acd7e077eb
+          ref: 590fa127b1fa6d38c4a02f58c5dccc3e62aedc16
           path: scanner
           persist-credentials: false
       - name: Verify common worker and BSV adapter
