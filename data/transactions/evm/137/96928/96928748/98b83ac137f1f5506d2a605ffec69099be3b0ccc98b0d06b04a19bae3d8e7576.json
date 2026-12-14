@@ -1,0 +1,54 @@
+{
+  "coin": "evm",
+  "chainId": 137,
+  "txid": "98b83ac137f1f5506d2a605ffec69099be3b0ccc98b0d06b04a19bae3d8e7576",
+  "hash": "0x98b83ac137f1f5506d2a605ffec69099be3b0ccc98b0d06b04a19bae3d8e7576",
+  "contract": {
+    "name": "polygon-main-thunderword",
+    "address": "0x1111111111111111111111111111111111111111",
+    "queriedAddress": "0x1111111111111111111111111111111111111111"
+  },
+  "source": {
+    "kind": "etherscan-v2-account-txlist"
+  },
+  "tx": {
+    "blockNumber": "96928748",
+    "blockHash": "0x59656512b840d1bc18e03f7f9f8f015e7ff669381888e07c88eba25d7f57c7eb",
+    "timeStamp": "1794098578",
+    "hash": "0x98b83ac137f1f5506d2a605ffec69099be3b0ccc98b0d06b04a19bae3d8e7576",
+    "nonce": "1362",
+    "transactionIndex": "52",
+    "from": "0x5b8e4db72c31f028fac3d902226bca91268c0219",
+    "to": "0x1111111111111111111111111111111111111111",
+    "value": "0",
+    "gas": "21736",
+    "gasPrice": "272665074295",
+    "input": "0x42966c6800000000000000000000000000000000000000000000000000000000000189bf",
+    "methodId": "0x42966c68",
+    "functionName": "burn(uint256 amount)",
+    "contractAddress": "",
+    "cumulativeGasUsed": "25448221",
+    "txreceipt_status": "1",
+    "gasUsed": "21570",
+    "confirmations": "2114307",
+    "isError": "0"
+  },
+  "summary": {
+    "txid": "98b83ac137f1f5506d2a605ffec69099be3b0ccc98b0d06b04a19bae3d8e7576",
+    "hash": "0x98b83ac137f1f5506d2a605ffec69099be3b0ccc98b0d06b04a19bae3d8e7576",
+    "coin": "evm",
+    "ticker": "POL",
+    "chainId": 137,
+    "contractName": "polygon-main-thunderword",
+    "contractAddress": "0x1111111111111111111111111111111111111111",
+    "blockTime": 1794098578,
+    "blockHeight": 96928748,
+    "blockNumber": 96928748,
+    "title": "polygon-main-thunderword transaction",
+    "methodId": "0x42966c68",
+    "from": "0x5b8e4db72c31f028fac3d902226bca91268c0219",
+    "to": "0x1111111111111111111111111111111111111111",
+    "inputBytes": 36,
+    "kind": "evm"
+  }
+}

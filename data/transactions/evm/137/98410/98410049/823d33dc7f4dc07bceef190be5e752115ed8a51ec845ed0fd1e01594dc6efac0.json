@@ -1,0 +1,54 @@
+{
+  "coin": "evm",
+  "chainId": 137,
+  "txid": "823d33dc7f4dc07bceef190be5e752115ed8a51ec845ed0fd1e01594dc6efac0",
+  "hash": "0x823d33dc7f4dc07bceef190be5e752115ed8a51ec845ed0fd1e01594dc6efac0",
+  "contract": {
+    "name": "mogwai",
+    "address": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3",
+    "queriedAddress": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3"
+  },
+  "source": {
+    "kind": "etherscan-v2-account-txlist"
+  },
+  "tx": {
+    "blockNumber": "98410049",
+    "blockHash": "0x060323ec61bd9dd8ce5624a5106f42e5407019810ca39fe2ded8cb04272f1c5e",
+    "timeStamp": "1796320562",
+    "hash": "0x823d33dc7f4dc07bceef190be5e752115ed8a51ec845ed0fd1e01594dc6efac0",
+    "nonce": "213",
+    "transactionIndex": "48",
+    "from": "0x36efec6c52efb2807b2ba6a10a2a03939cb29a4c",
+    "to": "0x683cfa103fe5dbd0a47402d78fbf818d4160b1d3",
+    "value": "0",
+    "gas": "30396",
+    "gasPrice": "273620564574",
+    "input": "0x5d9c3e4300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000001c68747470733a2f2f796f7574752e62652f36415858634b646a386b6f00000000",
+    "methodId": "0x5d9c3e43",
+    "functionName": "",
+    "contractAddress": "",
+    "cumulativeGasUsed": "13610303",
+    "txreceipt_status": "1",
+    "gasUsed": "24990",
+    "confirmations": "633006",
+    "isError": "0"
+  },
+  "summary": {
+    "txid": "823d33dc7f4dc07bceef190be5e752115ed8a51ec845ed0fd1e01594dc6efac0",
+    "hash": "0x823d33dc7f4dc07bceef190be5e752115ed8a51ec845ed0fd1e01594dc6efac0",
+    "coin": "evm",
+    "ticker": "POL",
+    "chainId": 137,
+    "contractName": "mogwai",
+    "contractAddress": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3",
+    "blockTime": 1796320562,
+    "blockHeight": 98410049,
+    "blockNumber": 98410049,
+    "title": "mogwai transaction",
+    "methodId": "0x5d9c3e43",
+    "from": "0x36efec6c52efb2807b2ba6a10a2a03939cb29a4c",
+    "to": "0x683cfa103fe5dbd0a47402d78fbf818d4160b1d3",
+    "inputBytes": 132,
+    "kind": "evm"
+  }
+}

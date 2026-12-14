@@ -1,0 +1,54 @@
+{
+  "coin": "evm",
+  "chainId": 137,
+  "txid": "9ba031b1a7d684e24e961254ccb6a3fa71c8b0728d765ddae7b2d95beb6cb602",
+  "hash": "0x9ba031b1a7d684e24e961254ccb6a3fa71c8b0728d765ddae7b2d95beb6cb602",
+  "contract": {
+    "name": "mogwai",
+    "address": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3",
+    "queriedAddress": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3"
+  },
+  "source": {
+    "kind": "etherscan-v2-account-txlist"
+  },
+  "tx": {
+    "blockNumber": "98175019",
+    "blockHash": "0x798566e62091989c0d06ab692c1db819932b7957de929dafe46ce987fcda9b46",
+    "timeStamp": "1795968010",
+    "hash": "0x9ba031b1a7d684e24e961254ccb6a3fa71c8b0728d765ddae7b2d95beb6cb602",
+    "nonce": "211",
+    "transactionIndex": "74",
+    "from": "0x36efec6c52efb2807b2ba6a10a2a03939cb29a4c",
+    "to": "0x683cfa103fe5dbd0a47402d78fbf818d4160b1d3",
+    "value": "0",
+    "gas": "32973",
+    "gasPrice": "273599243351",
+    "input": "0x5d9c3e4300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006d2d2d2d207265676973746572206861736874616720782e636f6d0a20202d2068747470733a2f2f782e636f6d2f686173687461672f444278596f555455424576436f4d7a7a7a0a20202d20444278596f555455424576436f4d7a7a7a7a7a7a7a7a7a7a7a7a7a7a5a3331784d5500000000000000000000000000000000000000",
+    "methodId": "0x5d9c3e43",
+    "functionName": "",
+    "contractAddress": "",
+    "cumulativeGasUsed": "30544458",
+    "txreceipt_status": "1",
+    "gasUsed": "27132",
+    "confirmations": "868036",
+    "isError": "0"
+  },
+  "summary": {
+    "txid": "9ba031b1a7d684e24e961254ccb6a3fa71c8b0728d765ddae7b2d95beb6cb602",
+    "hash": "0x9ba031b1a7d684e24e961254ccb6a3fa71c8b0728d765ddae7b2d95beb6cb602",
+    "coin": "evm",
+    "ticker": "POL",
+    "chainId": 137,
+    "contractName": "mogwai",
+    "contractAddress": "0x683cfA103FE5DbD0a47402d78Fbf818D4160B1d3",
+    "blockTime": 1795968010,
+    "blockHeight": 98175019,
+    "blockNumber": 98175019,
+    "title": "mogwai transaction",
+    "methodId": "0x5d9c3e43",
+    "from": "0x36efec6c52efb2807b2ba6a10a2a03939cb29a4c",
+    "to": "0x683cfa103fe5dbd0a47402d78fbf818d4160b1d3",
+    "inputBytes": 228,
+    "kind": "evm"
+  }
+}
