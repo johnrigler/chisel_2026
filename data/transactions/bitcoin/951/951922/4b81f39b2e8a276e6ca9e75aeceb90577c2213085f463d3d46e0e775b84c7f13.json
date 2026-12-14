@@ -1,0 +1,78 @@
+{
+  "txid": "4b81f39b2e8a276e6ca9e75aeceb90577c2213085f463d3d46e0e775b84c7f13",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "71f1673b3efc4b04766784a303f6fc541e44f6c18fae74979e2954d52d631049",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a91499b91dd27a616a71c0a1e9db6a86ceb8cff284c588ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 99b91dd27a616a71c0a1e9db6a86ceb8cff284c5 OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "1F1p9UEHuH5KTFR7Zsx93Khdrqhj6t5nFv",
+        "value": 967135
+      },
+      "scriptsig": "47304402207a232ce67c4389a67e2d2c1e2d027af3f98ef85e610fa8d06072ecb7dfe4f1a702204534eefd1c40e0d2162897b5c7002dcdf0d869e34df3374bd864169e522ae1680121024677f826d99a68ba4a6202f3bf80d926d4f7196044d569a0bbcee15766c23593",
+      "scriptsig_asm": "OP_PUSHBYTES_71 304402207a232ce67c4389a67e2d2c1e2d027af3f98ef85e610fa8d06072ecb7dfe4f1a702204534eefd1c40e0d2162897b5c7002dcdf0d869e34df3374bd864169e522ae16801 OP_PUSHBYTES_33 024677f826d99a68ba4a6202f3bf80d926d4f7196044d569a0bbcee15766c23593",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "51207e68082998e6b147af4671b96f1133005cbdbe23c7d9e7090615a3e3d4a659d3",
+      "scriptpubkey_asm": "OP_PUSHNUM_1 OP_PUSHBYTES_32 7e68082998e6b147af4671b96f1133005cbdbe23c7d9e7090615a3e3d4a659d3",
+      "scriptpubkey_type": "v1_p2tr",
+      "scriptpubkey_address": "bc1p0e5qs2vcu6c50t6xwxuk7yfnqpwtm03rclv7wzgxzk37849xt8fssl6zvd",
+      "value": 2500
+    },
+    {
+      "scriptpubkey": "6a0b70776d313a733a646d6c6b",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_11 70776d313a733a646d6c6b",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "6a1f70776d313a6d3a53656e64696e67207061796d656e74206f6620243830302e",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_31 70776d313a6d3a53656e64696e67207061796d656e74206f6620243830302e",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "76a91499b91dd27a616a71c0a1e9db6a86ceb8cff284c588ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 99b91dd27a616a71c0a1e9db6a86ceb8cff284c5 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1F1p9UEHuH5KTFR7Zsx93Khdrqhj6t5nFv",
+      "value": 964324
+    }
+  ],
+  "size": 298,
+  "weight": 1192,
+  "sigops": 4,
+  "fee": 311,
+  "status": {
+    "confirmed": true,
+    "block_height": 951922,
+    "block_hash": "000000000000000000006fc26310414984c62b2ec36708d241ddb797898b6a24",
+    "block_time": 1780276552
+  },
+  "coin": "bitcoin",
+  "blockTime": 1780276552,
+  "blockHeight": 951922,
+  "blockHash": "000000000000000000006fc26310414984c62b2ec36708d241ddb797898b6a24",
+  "source": "mempool.space",
+  "discoveryProvider": "curated-public-index",
+  "discoverySource": "https://bitcoingraffiti.net/artifact/pwm1-onchain-conversation/",
+  "protocolCandidates": [
+    "pwm1"
+  ],
+  "summary": {
+    "title": "ProofOfWork.Me pwm1",
+    "protocolCandidates": [
+      "pwm1"
+    ]
+  },
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}

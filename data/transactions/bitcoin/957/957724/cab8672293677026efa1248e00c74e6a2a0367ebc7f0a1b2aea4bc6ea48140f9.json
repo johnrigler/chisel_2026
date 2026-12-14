@@ -1,0 +1,69 @@
+{
+  "txid": "cab8672293677026efa1248e00c74e6a2a0367ebc7f0a1b2aea4bc6ea48140f9",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "89d8c63b90d0f9b2c782c5d6f1b25feb3ab2ac4de3be49943bd6d7ce156b9910",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "00142795a990523ae200fac20bcb14990d371dab7dd0",
+        "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 2795a990523ae200fac20bcb14990d371dab7dd0",
+        "scriptpubkey_type": "v0_p2wpkh",
+        "scriptpubkey_address": "bc1qy726nyzj8t3qp7kzp093fxgdxuw6klwsm373vs",
+        "value": 1000
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "304402201c4b8f1437fdb598e0ac9bc87128a2f233ea5a37bb6ff865bc7640612ecf01d402201ad93fc56d0c5be0c930a6882eb1d9806a6a69a81b5ba066060cfd7cee61bbc501",
+        "02fd1401fb1cd5d8d0ae3816bcae467cd1d7b1e055af6fe2821cd99081053f6c93"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "00142795a990523ae200fac20bcb14990d371dab7dd0",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 2795a990523ae200fac20bcb14990d371dab7dd0",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qy726nyzj8t3qp7kzp093fxgdxuw6klwsm373vs",
+      "value": 546
+    },
+    {
+      "scriptpubkey": "6a0e70776d313a6d3a626974636f696e",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_14 70776d313a6d3a626974636f696e",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 216,
+  "weight": 537,
+  "sigops": 1,
+  "fee": 454,
+  "status": {
+    "confirmed": true,
+    "block_height": 957724,
+    "block_hash": "00000000000000000001c204bd79637e20f867bc575be5a222851c93885a005a",
+    "block_time": 1783871489
+  },
+  "coin": "bitcoin",
+  "blockTime": 1783871489,
+  "blockHeight": 957724,
+  "blockHash": "00000000000000000001c204bd79637e20f867bc575be5a222851c93885a005a",
+  "source": "mempool.space",
+  "discoveryProvider": "curated-public-index",
+  "discoverySource": "https://bitcoingraffiti.net/artifact/pwm1-onchain-conversation/",
+  "protocolCandidates": [
+    "pwm1"
+  ],
+  "summary": {
+    "title": "ProofOfWork.Me pwm1",
+    "protocolCandidates": [
+      "pwm1"
+    ]
+  },
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}

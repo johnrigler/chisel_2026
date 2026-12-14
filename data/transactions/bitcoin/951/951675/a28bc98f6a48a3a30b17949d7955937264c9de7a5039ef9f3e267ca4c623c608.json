@@ -1,0 +1,81 @@
+{
+  "txid": "a28bc98f6a48a3a30b17949d7955937264c9de7a5039ef9f3e267ca4c623c608",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "d0d52d9190ab211b161b40972a92dd01466eea0f0d131b1325dd6ff469b5751f",
+      "vout": 1,
+      "prevout": {
+        "scriptpubkey": "51207f0c17f4c158ce3415b36a17f71a6f7cab701f673d9077ac0d7af4fad03c5bae",
+        "scriptpubkey_asm": "OP_PUSHNUM_1 OP_PUSHBYTES_32 7f0c17f4c158ce3415b36a17f71a6f7cab701f673d9077ac0d7af4fad03c5bae",
+        "scriptpubkey_type": "v1_p2tr",
+        "scriptpubkey_address": "bc1p0uxp0axptr8rg9dndgtlwxn00j4hq8m88kg80tqd0t6045putwhq5ca7ed",
+        "value": 42924
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "8feb8ad777a6e2d15cd84ddc91f7f8e68099344a750a53a02b5bfe0f52287fbdb2be04dad2e73dd7c9d580e1129b5974f489f44d8f19a0114a683be78ae6a537"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914217f0542c1155adc48b1f8a74e8195f31a343c3f88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 217f0542c1155adc48b1f8a74e8195f31a343c3f OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1447TsdXtFSnVrWawSamyyQKPDNW4ALtBT",
+      "value": 546
+    },
+    {
+      "scriptpubkey": "6a3570776d313a733a56476870637942706379424459584a69623235364945427159574e726157566c6332687049475a79623230675741",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_53 70776d313a733a56476870637942706379424459584a69623235364945427159574e726157566c6332687049475a79623230675741",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "6a4d0a0170776d313a6d3a486920426974636f696e20436f6d70757465720a486f706520796f7572206172652077656c6c2e20536177206e696365206e756d626572206d6f64656c20706f73746564207768656e20796f752077657265206174204e59432e0a576869636820504f5769642061726520796f75207573696e6720666f72206d6573736167657320686572652e20546869732069732074686520746f7020686f6c64657220726567697374727920494420692073656c656374656420666f72206d79206669727374206d6573736167652e2057696c6c206d7920504f576964206265636f6d652076697369626c65206f72206a7573742062746320616464726573733f0a426573740a",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHDATA2 70776d313a6d3a486920426974636f696e20436f6d70757465720a486f706520796f7572206172652077656c6c2e20536177206e696365206e756d626572206d6f64656c20706f73746564207768656e20796f752077657265206174204e59432e0a576869636820504f5769642061726520796f75207573696e6720666f72206d6573736167657320686572652e20546869732069732074686520746f7020686f6c64657220726567697374727920494420692073656c656374656420666f72206d79206669727374206d6573736167652e2057696c6c206d7920504f576964206265636f6d652076697369626c65206f72206a7573742062746320616464726573733f0a426573740a",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "51207f0c17f4c158ce3415b36a17f71a6f7cab701f673d9077ac0d7af4fad03c5bae",
+      "scriptpubkey_asm": "OP_PUSHNUM_1 OP_PUSHBYTES_32 7f0c17f4c158ce3415b36a17f71a6f7cab701f673d9077ac0d7af4fad03c5bae",
+      "scriptpubkey_type": "v1_p2tr",
+      "scriptpubkey_address": "bc1p0uxp0axptr8rg9dndgtlwxn00j4hq8m88kg80tqd0t6045putwhq5ca7ed",
+      "value": 41786
+    }
+  ],
+  "size": 541,
+  "weight": 1960,
+  "sigops": 4,
+  "fee": 592,
+  "status": {
+    "confirmed": true,
+    "block_height": 951675,
+    "block_hash": "00000000000000000001b86170466dc5f04e8502b5c50c7e9b3a04ae8af13c04",
+    "block_time": 1780124311
+  },
+  "coin": "bitcoin",
+  "blockTime": 1780124311,
+  "blockHeight": 951675,
+  "blockHash": "00000000000000000001b86170466dc5f04e8502b5c50c7e9b3a04ae8af13c04",
+  "source": "mempool.space",
+  "discoveryProvider": "curated-public-index",
+  "discoverySource": "https://bitcoingraffiti.net/artifact/pwm1-onchain-conversation/",
+  "protocolCandidates": [
+    "pwm1"
+  ],
+  "summary": {
+    "title": "ProofOfWork.Me pwm1",
+    "protocolCandidates": [
+      "pwm1"
+    ]
+  },
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
