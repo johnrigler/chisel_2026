@@ -1,0 +1,64 @@
+{
+  "txid": "61e022bcff610b0e00dbeb6439269158e682abd27741b354db90f28b9df04f6e",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "e3b968f552ba60584586162944a7d650a06aec2a6c495a726ecc2331e95d6c0e",
+      "vout": 2,
+      "prevout": {
+        "scriptpubkey": "76a9148f8444ad662ed201f8ee0235cb64e540f0fbc97788ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 8f8444ad662ed201f8ee0235cb64e540f0fbc977 OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "1E5r5bMaUcZezi9GL5NnjZ4F1K34BvLZQD",
+        "value": 25285
+      },
+      "scriptsig": "4830450221008b853acef484f25eb855ddd0e928320655bfa51651e36ddf77a5d545f820218b0220243c3f29324752d5c7990f49823c26c4e1ff0eeb370293b7514d3171d46d5be501210280dc149839b9acb2b26b83076e3e8a7e68afa5bfcc8e1ba6156dab104cfa13a8",
+      "scriptsig_asm": "OP_PUSHBYTES_72 30450221008b853acef484f25eb855ddd0e928320655bfa51651e36ddf77a5d545f820218b0220243c3f29324752d5c7990f49823c26c4e1ff0eeb370293b7514d3171d46d5be501 OP_PUSHBYTES_33 0280dc149839b9acb2b26b83076e3e8a7e68afa5bfcc8e1ba6156dab104cfa13a8",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "00144b88bf888389371ccc4acf16e5ca092dac9d7016",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 4b88bf888389371ccc4acf16e5ca092dac9d7016",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qfwytlzyr3ym3enz2eutwtjsf9kkf6uqkjydk3e",
+      "value": 1000
+    },
+    {
+      "scriptpubkey": "6a4c5670776964313a72323a616d567a64584d3a3145357235624d6155635a657a6939474c354e6e6a5a3446314b333442764c5a51443a3145357235624d6155635a657a6939474c354e6e6a5a3446314b333442764c5a5144",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHDATA1 70776964313a72323a616d567a64584d3a3145357235624d6155635a657a6939474c354e6e6a5a3446314b333442764c5a51443a3145357235624d6155635a657a6939474c354e6e6a5a3446314b333442764c5a5144",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "76a9148f8444ad662ed201f8ee0235cb64e540f0fbc97788ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 8f8444ad662ed201f8ee0235cb64e540f0fbc977 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "1E5r5bMaUcZezi9GL5NnjZ4F1K34BvLZQD",
+      "value": 24218
+    }
+  ],
+  "size": 321,
+  "weight": 1284,
+  "sigops": 4,
+  "fee": 67,
+  "status": {
+    "confirmed": true,
+    "block_height": 979545,
+    "block_hash": "00000000000000000001a9a30ec9db698ada647f1b0cbc2c2172efa2b79d0970",
+    "block_time": 1796905428
+  },
+  "coin": "bitcoin",
+  "blockTime": 1796905428,
+  "blockHeight": 979545,
+  "blockHash": "00000000000000000001a9a30ec9db698ada647f1b0cbc2c2172efa2b79d0970",
+  "source": "mempool.space",
+  "discoveryProvider": "blockchair",
+  "discoveryAddress": "bc1qfwytlzyr3ym3enz2eutwtjsf9kkf6uqkjydk3e",
+  "discoveryTarget": "proof-of-work-id-registry",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
