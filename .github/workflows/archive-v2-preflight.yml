@@ -1,0 +1,116 @@
+name: Archive v2 migration preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/archive-v2-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: archive-v2-preflight
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027]
+    env:
+      YEAR: ${{ matrix.year }}
+    steps:
+      - name: Inspect archive Git tree without downloading transaction blobs
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/johnrigler/chisel_${YEAR}.git" archive
+          python3 - <<'PY'
+          import collections, json, re, subprocess
+          from pathlib import PurePosixPath
+          raw = subprocess.check_output(["git", "-C", "archive", "ls-tree", "-r", "-z", "HEAD"])
+          entries = {}
+          for item in raw.split(b"\0"):
+              if not item:
+                  continue
+              metadata, path = item.split(b"\t", 1)
+              mode, kind, sha = metadata.decode().split()
+              entries[path.decode()] = (mode, kind, sha)
+          legacy = "data/transactions/"
+          coins = {"bitcoin", "bsv", "bsvTestnet", "mvc", "litecoin", "litecoinTestnet", "digibyte", "ravencoin", "dogecoin", "ecash", "evm"}
+          coins.update(p[len(legacy):].split("/")[0] for p in entries if p.startswith(legacy) and "/" in p[len(legacy):])
+          groups = collections.defaultdict(list)
+          unresolved, generated, nonregular, unknown = [], [], [], []
+          record = re.compile(r"(?:0x)?([0-9a-fA-F]{64})(\.meta\.json|\.json|\.tx)$")
+          for p, (mode, kind, sha) in entries.items():
+              rel = p.removeprefix(legacy)
+              parts = PurePosixPath(rel).parts
+              if not parts or parts[0] not in coins:
+                  if p.startswith(legacy):
+                      if p.endswith(".html"):
+                          generated.append(p)
+                      else:
+                          unknown.append(p)
+                  continue
+              if mode not in ("100644", "100755") or kind != "blob":
+                  nonregular.append(p)
+                  continue
+              if p.endswith((".html", ".htm")):
+                  generated.append(p)
+                  continue
+              coin, *tail = parts
+              prefix = [coin]
+              if coin == "evm":
+                  if not tail or not re.fullmatch(r"[1-9][0-9]*", tail[0]):
+                      unresolved.append(p)
+                      continue
+                  prefix.append(tail.pop(0))
+              if len(tail) < 2:
+                  unresolved.append(p)
+                  continue
+              name, dirs = tail[-1], tail[:-1]
+              m = record.fullmatch(name)
+              if not m and name not in ("block.json", "archive.json"):
+                  unknown.append(p)
+                  continue
+              if m and len(dirs) > 1 and dirs[-1].lower() == m[1][:2].lower():
+                  dirs.pop()
+              if not dirs or not dirs[-1].isdecimal():
+                  unresolved.append(p)
+                  continue
+              height = int(dirs[-1])
+              # A year-only directory is not proof of block height.
+              if len(dirs) == 1 and 2009 <= height <= 2099:
+                  unresolved.append(p)
+                  continue
+              # Accept only known direct, weekly or correct partition coordinates.
+              if len(dirs) > 2 or (len(dirs) == 2 and not
+                  (dirs[0] == str(height // 1000) or re.fullmatch(r"[0-9]{4}-W[0-9]{2}", dirs[0]))):
+                  unresolved.append(p)
+                  continue
+              dest = "/".join(prefix + [str(height // 1000), str(height), m[1].lower() + m[2] if m else name])
+              groups[dest].append((p, mode, sha))
+          conflicts, duplicates, moves = [], [], []
+          for dest, sources in sorted(groups.items()):
+              if dest in entries and not any(s[0] == dest for s in sources):
+                  conflicts.append({"destination": dest, "sources": sources, "existing": entries[dest]})
+              elif len({(s[1], s[2]) for s in sources}) > 1:
+                  conflicts.append({"destination": dest, "sources": sources})
+              else:
+                  if not any(s[0] == dest for s in sources):
+                      moves.append(dest)
+                  if len(sources) > 1:
+                      duplicates.append(dest)
+          report = {
+              "revision": subprocess.check_output(["git", "-C", "archive", "rev-parse", "HEAD"], text=True).strip(),
+              "trackedFiles": len(entries), "canonicalDestinations": len(groups),
+              "moves": len(moves), "identicalDuplicateGroups": len(duplicates),
+              "generatedHTML": len(generated), "conflicts": len(conflicts),
+              "unresolved": len(unresolved), "unknown": len(unknown), "nonregular": len(nonregular),
+              "conflictExamples": conflicts[:20], "unresolvedExamples": unresolved[:20],
+              "unknownExamples": unknown[:20], "nonregularExamples": nonregular[:20]
+          }
+          print(json.dumps(report, indent=2))
+          if conflicts or unresolved or unknown or nonregular:
+              raise SystemExit("Preflight blocked: review ambiguous custody before migration.")
+          PY
