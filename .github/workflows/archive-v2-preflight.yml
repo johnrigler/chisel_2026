@@ -38,7 +38,6 @@ jobs:
               entries[path.decode()] = (mode, kind, sha)
           legacy = "data/transactions/"
           coins = {"bitcoin", "bsv", "bsvTestnet", "mvc", "litecoin", "litecoinTestnet", "digibyte", "ravencoin", "dogecoin", "ecash", "evm"}
-          coins.update(p[len(legacy):].split("/")[0] for p in entries if p.startswith(legacy) and "/" in p[len(legacy):])
           groups = collections.defaultdict(list)
           unresolved, generated, nonregular, unknown = [], [], [], []
           record = re.compile(r"(?:0x)?([0-9a-fA-F]{64})(\.meta\.json|\.json|\.tx)$")
@@ -73,7 +72,11 @@ jobs:
               if not m and name not in ("block.json", "archive.json"):
                   unknown.append(p)
                   continue
-              if m and len(dirs) > 1 and dirs[-1].lower() == m[1][:2].lower():
+              if m and dirs and dirs[-1].lower() == m[1][:2].lower():
+                  # A lone two-digit directory may be a TXID byte, not a height.
+                  if len(dirs) == 1:
+                      unresolved.append(p)
+                      continue
                   dirs.pop()
               if not dirs or not dirs[-1].isdecimal():
                   unresolved.append(p)
