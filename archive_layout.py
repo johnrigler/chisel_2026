@@ -10,10 +10,16 @@ def week_label(stamp):
     return f"{iso.year:04d}-W{iso.week:02d}"
 
 
-def block_path(coin, height, stamp):
+def block_path(coin, height, stamp=None, chain_id=None):
     if not re.fullmatch(r"[a-z0-9_-]+", coin) or type(height) is not int or height < 0:
         raise ValueError("Invalid ledger or height")
     base = Path("data/transactions") / coin
+    if coin == "evm":
+        if not re.fullmatch(r"[1-9][0-9]*", str(chain_id)):
+            raise ValueError("Explicit EVM chain ID required")
+        base /= str(chain_id)
+    elif chain_id is not None:
+        raise ValueError("Chain ID is only used for EVM")
     return base / str(height // 1000) / str(height)
 
 

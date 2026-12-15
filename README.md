@@ -142,3 +142,7 @@ Both ledgers use the same staged block scan, native custody and directional chec
     python3 run_bsv_local.py --scanner ../chisel --direction backward --blocks 1 --seconds 60
 
 The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. Existing Mogwai SQLite custody is not deleted or migrated. The earlier annual provider-position-only BSV workflow is retired; its source remains in Git history.
+
+## Physical archive maintenance
+
+The operator accepts old physical links breaking. Use the canonical [path contract](AGENTS.md). The serialized archive-indexes workflow normalizes tracked paths and rebuilds its internal catalogs. Preview locally with `python3 normalize_archive_paths.py .`. A clean, synchronized checkout is required for `--apply`.
