@@ -1,4 +1,4 @@
-"""Calendar-year custody; MVC uses thousand-height partitions, other chains use ISO weeks."""
+"""Canonical annual custody paths; see AGENTS.md."""
 from datetime import datetime, timezone
 import json
 import re
@@ -14,24 +14,23 @@ def block_path(coin, height, stamp):
     if not re.fullmatch(r"[a-z0-9_-]+", coin) or type(height) is not int or height < 0:
         raise ValueError("Invalid ledger or height")
     base = Path("data/transactions") / coin
-    return (base / str(height // 1000) if coin == "mvc" else base / week_label(stamp)) / str(height)
+    return base / str(height // 1000) / str(height)
 
 
 def transaction_path(coin, height, stamp, txid):
     if not re.fullmatch(r"[0-9a-f]{64}", txid):
         raise ValueError("Invalid TXID")
     block = block_path(coin, height, stamp)
-    return (block if coin == "mvc" else block / txid[:2]) / (txid + ".json")
+    return block / (txid + ".json")
 
 
 def transaction_candidates(coin, height, stamp, txid):
-    """Accept partitioned, direct, weekly and legacy prefixed MVC records."""
+    """Canonical first, then legacy partition, direct-height and weekly copies."""
     current = transaction_path(coin, height, stamp, txid)
     base = Path("data/transactions") / coin
-    weekly = base / week_label(stamp) / str(height)
-    weekly_prefix = weekly / txid[:2] / (txid + ".json")
-    legacy = base / str(height) / txid[:2] / (txid + ".json")
-    candidates = (current, base / str(height) / (txid + ".json"), weekly / (txid + ".json"), weekly_prefix, legacy) if coin == "mvc" else (current, weekly_prefix, legacy)
+    directories = (current.parent, base / str(height), base / week_label(stamp) / str(height))
+    candidates = tuple(p for d in directories
+                       for p in (d / current.name, d / txid[:2] / current.name))
     return tuple(dict.fromkeys(candidates))
 
 
@@ -75,5 +74,6 @@ def stage_transaction(root, stage, tx):
 def stage_native_transaction(root, stage, tx):
     from native_custody import stage_native
     coin, height, txid = tx["coin"], tx["blockHeight"], tx["txid"]
-    relative = transaction_path(coin,height,tx["blockTime"],txid).with_suffix(".tx")
+    candidates = tuple(p.with_suffix(".tx") for p in transaction_candidates(coin, height, tx["blockTime"], txid))
+    relative = next((p for p in candidates if (root / p).exists()), candidates[0])
     return stage_native(root,stage,relative,tx,bytes.fromhex(tx["hex"]))

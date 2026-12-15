@@ -169,7 +169,17 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(transaction_path("mvc", height, stamp, "a" * 64),
                              expected / ("a" * 64 + ".json"))
         self.assertEqual(block_path("bsv", 1000, stamp),
-                         Path("data/transactions/bsv/2026-W50/1000"))
+                         Path("data/transactions/bsv/1/1000"))
+
+    def test_bitcoin_partition_and_legacy_candidates(self):
+        from archive_layout import transaction_candidates
+        txid = "a" * 64
+        base = Path("data/transactions/bitcoin")
+        paths = transaction_candidates("bitcoin", 962050, 1796709070, txid)
+        self.assertEqual(paths[0], base / "962/962050" / (txid + ".json"))
+        for directory in ("962/962050", "962050", "2026-W50/962050"):
+            self.assertIn(base / directory / (txid + ".json"), paths)
+            self.assertIn(base / directory / "aa" / (txid + ".json"), paths)
 
     def test_inventory_is_independent_of_custody(self):
         from archive_layout import write_inventory, stage_transaction

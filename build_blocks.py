@@ -187,9 +187,8 @@ def generate(site):
         record = (path, t, size, blockhash, count, text, title[:300])
         network = coin if coin != "evm" else f"evm/{chain}"
         previous = blocks[(network, h)].get(txid)
-        # Prefer the height/byte location over a legacy or alternate copy.
-        canonical = (parts[-2] == str(h) if coin == "mvc" else
-                     parts[-3:-1] == (str(h), txid[:2]))
+        # Prefer the canonical partition/block/file over legacy copies.
+        canonical = parts == tuple(network.split("/")) + (str(h // 1000), str(h), path.name)
         if previous is None or canonical:
             blocks[(network, h)][txid] = record
         locations[key].append((h, path, canonical))
@@ -263,7 +262,7 @@ def generate(site):
                     inventory = site / block_path("mvc", h, times[0]) / "block.json"
                     if inventory.is_file():
                         body += "<p>" + link(relative(dest, inventory), "Complete ordered TXID inventory (JSON)") + "</p>"
-                        body += "<p>" + link(relative(dest, inventory.parent / "index.html"), "Physical week/block directory") + "</p>"
+                        body += "<p>" + link(relative(dest, inventory.parent / "index.html"), "Physical partition/block directory") + "</p>"
                 if hashes:
                     body += "<p>Recorded block hash(es): <code>" + e(", ".join(hashes)) + "</code></p>"
                 for txid in ids[n*PAGE_SIZE:(n+1)*PAGE_SIZE]:
@@ -281,7 +280,7 @@ def generate(site):
                 page(dest, f"{network} {h}", body)
         if network == "mvc":
             chain_links.insert(0, "<li>" + link(relative(chain_page, rawroot / "mvc/index.html"),
-                                                  "Browse physical ISO-week directories") + "</li>")
+                                                  "Browse physical block partitions") + "</li>")
         page(chain_page, network, "<nav>" + link(relative(chain_page, root),
              "All chains") + "</nav><h1>" + e(network) + "</h1><ul>" +
              "".join(chain_links) + "</ul>")

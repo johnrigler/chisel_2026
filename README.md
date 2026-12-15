@@ -6,24 +6,22 @@ Public UTC calendar year archive. [Browse the archive](https://johnrigler.github
 
 Initial public API observation: [2026-12-08](data/observations/mvc/2026-12-08.json). This is provider metadata, not a transaction or a claim of scanned coverage.
 
-The [GitHub-native MVC ingestion pilot](.github/workflows/mvc-ingest.yml) examines up to 20 blocks per run, with bounded transaction slices. Selected transactions are independently stored in the year/network/ISO-week/height/TXID-prefix tree for new records. Complete block receipts are optional; partial attempts record the next ordinal, missing transactions and stop reason under data/coverage/mvc/attempts/. The backward cursor moves past partial or unavailable blocks. Manually revisit any height with the workflow height and start_ordinal inputs without moving that cursor. A scan slice is pushed as a unit, so a hard runner interruption before its push can still lose staged work.
+The [GitHub-native MVC ingestion pilot](.github/workflows/mvc-ingest.yml) examines up to 20 blocks per run, with bounded transaction slices. Selected transactions are independently stored in the canonical thousand-block partition tree for new records. Complete block receipts are optional; partial attempts record the next ordinal, missing transactions and stop reason under data/coverage/mvc/attempts/. The backward cursor moves past partial or unavailable blocks. Manually revisit any height with the workflow height and start_ordinal inputs without moving that cursor. A scan slice is pushed as a unit, so a hard runner interruption before its push can still lose staged work.
 
 - [Current checkpoint](data/coverage/mvc/pilot.json)
 - [Per-block coverage receipts](data/coverage/mvc/)
 - [Portal index](data/index/portal.index.json)
 - [Actions](https://github.com/johnrigler/chisel_2026/actions)
 
-Selected records are stored at:
+Selected records follow [the archive path contract](AGENTS.md):
 
-    data/transactions/mvc/<ISO-week-year>-W<week>/<height>/block.json
-    data/transactions/mvc/<ISO-week-year>-W<week>/<height>/<txid>.json
+    data/transactions/mvc/<height // 1000>/<height>/block.json
+    data/transactions/mvc/<height // 1000>/<height>/<txid>.json
 
-The annual repository is assigned by UTC calendar year; ISO week labels include
-the ISO week-year to handle New Year correctly. For example, 2027-01-01 UTC
-belongs in chisel_2027 under 2026-W53. Existing MVC files remain at their original weekly or legacy height/prefix
-paths; revisits do not duplicate them. New MVC records go directly in the
-week/block directory, and generated MVC block pages omit byte subdirectories.
-Other currencies are unchanged.
+UTC calendar year determines the repository. ISO week is metadata only.
+All new UTXO records use the partition/block/file layout, with no TXID-byte
+directory. Existing legacy files remain readable without duplication.
+Use [archive_layout.py](archive_layout.py) for executable path resolution.
 
 Each block.json records every enumerated TXID in verified consensus order,
 with height, hash, UTC timestamp, Merkle root and provenance, independently

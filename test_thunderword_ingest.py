@@ -39,7 +39,10 @@ class Tests(unittest.TestCase):
             self.assertTrue(state["backfillComplete"])
             self.assertEqual(state["headAnchor"],txid)
             self.assertEqual(plan_page(root,Fake(),"head")[2],0)
-            self.assertEqual(len(json.loads((root/CATALOG).read_text())["transactions"]),1)
+            rows=json.loads((root/CATALOG).read_text())["transactions"]
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0]["rawPath"],f"transactions/bitcoin/979/979000/{txid}.json")
+            self.assertTrue((root/"data"/rows[0]["rawPath"]).is_file())
     def test_wrong_txid(self):
         raw,_=tx_bytes()
         class Fake:
