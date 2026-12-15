@@ -7,6 +7,8 @@ on:
       - 'data/index/**'
       - 'data/manifest.json'
       - '.github/workflows/pages.yml'
+  schedule:
+    - cron: '42 10 * * *'
   workflow_dispatch:
     inputs:
       package:
@@ -64,16 +66,30 @@ jobs:
           ARCHIVE: ${{ github.repository }}
         run: |
           git clone --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/$ARCHIVE.git" archive
+      - name: Resolve tested shared archive generator
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.package == '' }}
+        id: generator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REV="$(gh api --method GET repos/johnrigler/chisel/actions/workflows/archive-directory.yml/runs -f branch=main -f status=success -f per_page=1 --jq '.workflow_runs[0].head_sha')"
+          [[ "$REV" =~ ^[0-9a-f]{40}$ ]]
+          echo "ref=$REV" >> "$GITHUB_OUTPUT"
+          echo "Shared archive generator: $REV"
       - name: Check out shared directory generator
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.package == '' }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: johnrigler/chisel
-          ref: a4cdeed44b50ee59c50931721df8076a8cfa6b67
+          ref: ${{ steps.generator.outputs.ref }}
           path: core
           sparse-checkout: |
             tools/archive_browse.py
             js/chisel.utxo.wire.js
+            js/chisel.bsv.media.js
+            js/chisel.portal.payload.js
+            js/chisel.transform.js
             tools/test_archive_browse.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
