@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from mvc_ingest import preserve, checkpoint_after_slice
+from utxo_ingest import preserve, checkpoint_after_slice
 from audit_mvc import audit
 
 

@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/bsv-ingest.yml'
       - 'test_bsv_ingest.py'
+      - 'utxo_ingest.py'
+      - 'run_utxo_local.py'
+      - 'enrich_utxo.cjs'
   workflow_dispatch:
     inputs:
       direction:
@@ -46,12 +49,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 -u run_mvc_local.py --coin bsv --scanner ../scanner --direction "$DIRECTION" --blocks 1 --seconds 60
+          python3 -u run_utxo_local.py --coin bsv --scanner ../scanner --direction "$DIRECTION" --blocks 1 --seconds 60
       - name: Enrich and publish BSV catalog
         working-directory: chisel_2026
         run: |
           set -euo pipefail
-          node enrich_mvc.cjs . ../scanner bsv
+          node enrich_utxo.cjs . ../scanner bsv
           python3 ../scanner/tools/archive_weekly.py . --apply
           git add -- data/index/portal.index.json data/weekly.manifest.json data/index/weekly
           if [ -d data/assets/bsv ]; then git add -- data/assets/bsv; fi

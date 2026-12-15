@@ -4,12 +4,12 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/mvc-ingest.yml'
-      - 'mvc_ingest.py'
+      - 'utxo_ingest.py'
       - 'test_mvc_ingest.py'
       - 'selective_scan.py'
       - 'archive_layout.py'
       - 'native_custody.py'
-      - 'enrich_mvc.cjs'
+      - 'enrich_utxo.cjs'
       - 'archive.json'
   workflow_dispatch:
     inputs:
@@ -71,7 +71,7 @@ jobs:
           set -euo pipefail
           root="$GITHUB_WORKSPACE/chisel_2026"
           cd "$root"
-          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          node enrich_utxo.cjs "$root" "$GITHUB_WORKSPACE/scanner"
           git add -- data/index/portal.index.json
           if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
           if git diff --cached --quiet; then exit 0; fi
@@ -117,14 +117,14 @@ jobs:
             cursor_before=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads(p.read_text()) if p.exists() else {}; print(d.get("nextHeight",int(sys.argv[2])),d.get("nextOrdinal",0))' "$root/data/coverage/mvc/$cursor" "$anchor")
             budget=$((remaining - 45))
             if ((budget > 60)); then budget=60; fi
-            timeout --kill-after=5s "${remaining}s" python3 "$root/mvc_ingest.py" scan "$root" "$stage" --scanner "$GITHUB_WORKSPACE/scanner" --seconds "$budget" "${args[@]}" || status=$?
+            timeout --kill-after=5s "${remaining}s" python3 "$root/utxo_ingest.py" scan "$root" "$stage" --scanner "$GITHUB_WORKSPACE/scanner" --seconds "$budget" "${args[@]}" || status=$?
             if [[ "$status" == 76 ]]; then echo "Confirmed tip reached."; break; fi
             if [[ "$status" == 124 || "$status" == 137 ]]; then
               echo "Scan interrupted by time budget; staged block discarded."
               break
             fi
             if ((status != 0)); then exit "$status"; fi
-            python3 "$root/mvc_ingest.py" preserve "$root" "$stage"
+            python3 "$root/utxo_ingest.py" preserve "$root" "$stage"
             cd "$root"
             git add -- data/coverage/mvc data/index/portal.index.json data/manifest.json
             if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
@@ -152,7 +152,7 @@ jobs:
           set -euo pipefail
           root="$GITHUB_WORKSPACE/chisel_2026"
           cd "$root"
-          node enrich_mvc.cjs "$root" "$GITHUB_WORKSPACE/scanner"
+          node enrich_utxo.cjs "$root" "$GITHUB_WORKSPACE/scanner"
           git add -- data/index/portal.index.json
           if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
           if git diff --cached --quiet; then exit 0; fi

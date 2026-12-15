@@ -13,7 +13,6 @@ import sys
 import tempfile
 
 from utxo_ingest import scan, preserve, UpstreamUnavailable, CaughtUp
-from audit_mvc import audit
 
 
 def git(root, *args, capture=False):
@@ -91,6 +90,7 @@ def run(root,scanner,args):
                 return 75
             preserve(root,stage,coin=args.coin)
             if args.coin == "mvc":
+                from audit_mvc import audit
                 audit(root)
             paths = [f"data/coverage/{args.coin}", "data/index/portal.index.json", "data/manifest.json"]
             if (root/"data/transactions"/args.coin).is_dir():
