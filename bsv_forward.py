@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Legacy entry point; delegates to the common BSV/MVC worker."""
+"""Compatibility entry point for the shared UTXO archive runner."""
 import sys
-from run_mvc_local import main
+from run_utxo_local import main
 
 if __name__ == "__main__":
-    sys.argv.extend(["--coin", "bsv"])
-    sys.exit(main())
+    sys.exit(main("bsv"))
