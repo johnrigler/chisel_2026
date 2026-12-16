@@ -50,3 +50,19 @@ Initial formal admission: eCash, 2026. Its documented observations came from
 the bounded rigler.org read-only probes; no claim of complete market,
 distribution or conversation coverage is made. Current Chisel asset and
 marketplace plans are referenced in the profile, not claimed implemented.
+
+## General Chisel selection
+
+The registry's last-mile views may enumerate asset activity and distributions,
+but a ledger's Chisel general stream is a curated selection of independently
+meaningful native transactions. Do not enroll routine payout batches, every
+marketplace offer, or each output as a separate feed record. A transaction
+may appear in multiple ledger-specific contexts while retaining one native
+identity and archive capture. Preserve an explicit selection at
+`data/index/selected/<ledger>.json` using the curated portal selection schema;
+the existing annual index refresh merges those reviewed rows, never all
+marketplace data. The first eCash example is a verified XECX-linked drop
+transaction carrying a human GitHub invitation (block 966139, output 0).
+The exact hash-verified wire bytes are preserved as hexadecimal in the full
+UTXO JSON capture so the current Chisel JSON reader can open the record.
+No automatic selection of future messages or bulk token indexing is enabled.

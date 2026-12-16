@@ -48,6 +48,47 @@ def order_path(rel):
     p=PurePosixPath(rel)
     return (p.suffix != '.tx',p.parts[2].endswith('.old'),len(p.parts),rel)
 
+def merge_curated(root, tracked, groups, rows, year):
+    """Merge explicitly selected, preserved transaction rows; never select bulk activity."""
+    selected = set()
+    positions = {}
+    for i, row in enumerate(rows):
+        summary = row.get('summary') or {}
+        positions[(row.get('coin') or summary.get('coin'), row.get('txid') or summary.get('txid'))] = i
+    changes = 0
+    for rel in sorted(p for p in tracked if re.fullmatch(r'data/index/selected/[a-z0-9_-]+\.json', p)):
+        path = root / rel
+        if any(p.is_symlink() for p in (path, *path.parents)):
+            raise ValueError('Symlink in curated selection: '+rel)
+        doc = json.loads(path.read_text(encoding='utf-8'))
+        if doc.get('schema') != 'chisel-curated-portal-selection-v1' or not isinstance(doc.get('transactions'), list):
+            raise ValueError('Invalid curated selection: '+rel)
+        for row in doc['transactions']:
+            coin, txid = row.get('coin'), row.get('txid')
+            key = (coin,txid)
+            rawpath = 'data/' + str(row.get('rawPath') or '')
+            summary = row.get('summary') or {}
+            if key in selected or rawpath not in groups.get(key, []) or summary.get('coin') != coin or summary.get('txid') != txid:
+                raise ValueError('Invalid, duplicate or unpreserved curated record: '+str(key))
+            raw = json.loads((root/rawpath).read_text()) if rawpath.endswith('.json') else __import__('native_custody').read_native_metadata(root/rawpath)
+            if (raw.get('txid') != txid or raw.get('txidVerified') is not True or
+                dated(raw, year) is None or dated(raw,year) != summary.get('blockTime') or
+                raw.get('blockHeight') != summary.get('blockHeight')):
+                raise ValueError('Curated record identity/time not verified: '+txid)
+            selected.add(key)
+            if key in positions:
+                previous = rows[positions[key]]
+                merged = {**previous, **row, 'summary':{**(previous.get('summary') or {}), **summary}}
+                if merged != previous:
+                    rows[positions[key]] = merged
+                    changes += 1
+            else:
+                positions[key] = len(rows)
+                rows.append(row)
+                changes += 1
+    return changes
+
+
 def refresh(root, rebuild_portal=False):
     year = int(root.name.removeprefix('chisel_'))
     tracked = subprocess.check_output(['git','-C',str(root),'ls-files','-z']).decode().split('\0')
@@ -64,9 +105,11 @@ def refresh(root, rebuild_portal=False):
     index = json.loads(index_path.read_text())
     manifest = json.loads(manifest_path.read_text())
     rows = index if isinstance(index,list) else index['transactions']
+    curated_changes = merge_curated(root, tracked, groups, rows, year)
     keys = set()
     shards = defaultdict(list)
     issue = Counter()
+    if curated_changes: issue['changedCuratedRows'] = curated_changes
     for row in rows:
         s = row.get('summary') or {}
         match = TXID.fullmatch(str(row.get('txid') or s.get('txid') or ''))
@@ -103,7 +146,7 @@ def refresh(root, rebuild_portal=False):
         prefix=f'{n:02x}'
         dump(base/(prefix+'.json'),{'schema':'chisel-custody-shard-v1','year':year,'prefix':prefix,'records':shards[prefix]})
     dump(base/'manifest.json',{'schema':'chisel-custody-v1','year':year,'records':len(groups),'files':sum(map(len,groups.values())),'shardPattern':'{prefix}.json','portalRows':len(rows),'observations':dict(issue),'scope':'Tracked paths; not consensus verification or complete ledger coverage'})
-    if issue['addedPortalRows']:
+    if issue['addedPortalRows'] or curated_changes:
         dump(index_path,index)
     if manifest.get('records')!=len(rows) and not manifest.get('pages'):
         manifest['records']=len(rows); dump(manifest_path,manifest)

@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'normalize_archive_paths.py'
+      - 'refresh_archive_indexes.py'
+      - 'data/index/selected/**'
   workflow_dispatch:
   schedule:
     - cron: '11 8 * * *'
@@ -34,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           cd chisel_2026
-          python3 -m unittest test_normalize_archive_paths -v
+          python3 -m unittest test_normalize_archive_paths test_curated_selection -v
           python3 -u normalize_archive_paths.py . --apply
           git add -A -- data
           cd ..

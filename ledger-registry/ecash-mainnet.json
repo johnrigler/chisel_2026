@@ -292,8 +292,8 @@
     },
     {
       "label": "Public conversation",
-      "status": "planned",
-      "detail": "Surface actual native messages and replies with block/transaction/output provenance, protocol decoder, author uncertainty, chronology and public-only selection. The project’s stated mission and individual voices are distinct."
+      "status": "first verified record",
+      "detail": "One curated, hash-verified XECX-linked drop message selected into the annual archive and portal catalog; routine distributions, marketplace offers and noisy protocol activity remain in the ledger-specific application. Broader message discovery and native protocol-aware rendering remain planned."
     },
     {
       "label": "Marketplace / picture tokens",
@@ -386,6 +386,11 @@
       "id": "background",
       "label": "What is eCash?",
       "url": "https://e.cash/blog/what-is-ecash"
+    },
+    {
+      "id": "first-voice",
+      "label": "First curated eCash transaction (preserved JSON and exact wire hex)",
+      "url": "https://raw.githubusercontent.com/johnrigler/chisel_2026/main/data/transactions/ecash/966/966139/6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607.json"
     }
   ],
   "message": {
@@ -396,7 +401,7 @@
   },
   "voices": {
     "summary": "The public ledger can carry messages and protocol-defined interactions in addition to payments. This is the place to surface conversations and other public expression in their native context, rather than reducing everything to tokenomics.",
-    "coverage": "One human-authored message is preserved from a prior user-transcribed Cashtab history. The transaction ID is recorded, but its native OP_RETURN bytes, block and decoded message have not yet been independently checked. This is an initial curated record, not a complete conversation corpus.",
+    "coverage": "One curated public human-authored message is preserved with the hash-verified native transaction and its decoded OP_RETURN. This is one meaningful selected transaction, not a full conversation or marketplace inventory.",
     "records": [
       {
         "id": "ecash-mainnet:6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607",
@@ -404,16 +409,24 @@
         "date": "2026-09-10",
         "displayedTime": "02:43:35 (Cashtab history; timezone not recorded)",
         "txid": "6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607",
-        "block": null,
-        "output": null,
+        "block": 966139,
+        "output": 0,
         "text": "Hi, I'm alitayin. Please give a star to the project I'm working on: https://dub.sh/zy7g08m，and reply to this message with your GitHub username, and I'll send you 100,000 XEC",
         "claimedSender": "alitayin",
         "project": "jackispm/nausicaa-harness",
         "projectUrl": "https://github.com/jackispm/nausicaa-harness",
-        "verification": "Recovered from user-transcribed Cashtab history, discussed October 7, 2026 UTC; native transaction not independently re-read.",
-        "source": "Prior discussion of Cashtab message history (2026-10-07 UTC); repository destination was identified there from the shortened URL.",
-        "interpretation": "A direct invitation to participate in an open-source project linked to an offered XEC incentive. This is a communicated offer, not evidence that the sender fulfilled it. The self-identified sender and the repository owner differ and their relationship is unverified. A similar September 9 message was reported, but no transaction ID was recovered for that message.",
-        "verifiedOnChain": false
+        "verification": "Retrieved serialized transaction from public Chronik; independently recomputed SHA256d TXID, cross-checked all output scripts and values, and decoded OP_RETURN push 3 as UTF-8. Block coordinates and finality reported by Chronik; no independent inclusion proof.",
+        "source": "Prior Cashtab history discussion (2026-10-07 UTC), subsequently verified against the actual Chronik transaction and serialized bytes. The shortened link’s destination was identified in the prior discussion.",
+        "interpretation": "A direct invitation to participate in an open-source project linked to an offered XEC incentive. This is a communicated offer, not evidence that the sender fulfilled it. The self-identified sender and the repository owner differ and their relationship is unverified. A similar September 9 message was reported, but no transaction ID was recovered for that message. The native drop marker explicitly references XECX, and the transaction has 1,901 outputs. It is one message-bearing batch transaction, not 1,901 separate Chisel feed records.",
+        "verifiedOnChain": true,
+        "blockHash": "00000000000000004f8870f9aa1c5181775930ca148139b7eafb1c700bd91811",
+        "blockTime": 1789029951,
+        "marker": "drop",
+        "tokenId": "c67bf5c2b6d91cfb46a5c1772582eff80d88686887be10aa63b0945479cf4ed4",
+        "scriptHex": "6a0464726f7020c67bf5c2b6d91cfb46a5c1772582eff80d88686887be10aa63b0945479cf4ed44caf48692c2049276d20616c69746179696e2e20506c6561736520676976652061207374617220746f207468652070726f6a6563742049276d20776f726b696e67206f6e3a2068747470733a2f2f6475622e73682f7a79376730386defbc8c616e64207265706c7920746f2074686973206d657373616765207769746820796f75722047697448756220757365726e616d652c20616e642049276c6c2073656e6420796f75203130302c30303020584543",
+        "wireSha256": "7ec569eea48e7590e4f4a6215b5bcdbf32e0314f17a3d8a674487f049e423325",
+        "chiselUrl": "https://johnrigler.github.io/chisel/index.html?mode=portal&coin=ecash&txid=6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607&block=966139&year=2026&data=https%3A%2F%2Fraw.githubusercontent.com%2Fjohnrigler%2Fchisel_2026%2Fmain%2Fdata%2Ftransactions%2Fecash%2F966%2F966139%2F6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607.json",
+        "archivePath": "data/transactions/ecash/966/966139/6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607.json"
       }
     ],
     "discovery": [
