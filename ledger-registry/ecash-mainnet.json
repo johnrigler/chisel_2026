@@ -396,8 +396,26 @@
   },
   "voices": {
     "summary": "The public ledger can carry messages and protocol-defined interactions in addition to payments. This is the place to surface conversations and other public expression in their native context, rather than reducing everything to tokenomics.",
-    "coverage": "Human-authored messages have not yet been indexed or verified. The existing probes cover protocol identifiers and token distributions, not a conversation corpus.",
-    "records": [],
+    "coverage": "One human-authored message is preserved from a prior user-transcribed Cashtab history. The transaction ID is recorded, but its native OP_RETURN bytes, block and decoded message have not yet been independently checked. This is an initial curated record, not a complete conversation corpus.",
+    "records": [
+      {
+        "id": "ecash-mainnet:6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607",
+        "title": "An open-source project asks for GitHub stars",
+        "date": "2026-09-10",
+        "displayedTime": "02:43:35 (Cashtab history; timezone not recorded)",
+        "txid": "6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607",
+        "block": null,
+        "output": null,
+        "text": "Hi, I'm alitayin. Please give a star to the project I'm working on: https://dub.sh/zy7g08m，and reply to this message with your GitHub username, and I'll send you 100,000 XEC",
+        "claimedSender": "alitayin",
+        "project": "jackispm/nausicaa-harness",
+        "projectUrl": "https://github.com/jackispm/nausicaa-harness",
+        "verification": "Recovered from user-transcribed Cashtab history, discussed October 7, 2026 UTC; native transaction not independently re-read.",
+        "source": "Prior discussion of Cashtab message history (2026-10-07 UTC); repository destination was identified there from the shortened URL.",
+        "interpretation": "A direct invitation to participate in an open-source project linked to an offered XEC incentive. This is a communicated offer, not evidence that the sender fulfilled it. The self-identified sender and the repository owner differ and their relationship is unverified. A similar September 9 message was reported, but no transaction ID was recovered for that message.",
+        "verifiedOnChain": false
+      }
+    ],
     "discovery": [
       "Read native OP_RETURN pushes and identify protocol markers before attempting UTF-8 decoding.",
       "Keep raw bytes, encoding and exact transaction/block/output references. Distinguish plain text, structured data and binary markers.",
