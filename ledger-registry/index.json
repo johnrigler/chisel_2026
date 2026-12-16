@@ -1,0 +1,29 @@
+{
+  "schema": "chisel-ledger-registry-v1",
+  "year": 2026,
+  "entries": [
+    {
+      "id": "ecash-mainnet",
+      "name": "eCash",
+      "ticker": "XEC",
+      "origin": {
+        "year": 2026,
+        "repository": "johnrigler/chisel_2026",
+        "path": "ledger-registry/ecash-mainnet.json"
+      },
+      "snapshot": {
+        "year": 2026,
+        "repository": "johnrigler/chisel_2026",
+        "path": "ledger-registry/ecash-mainnet.json",
+        "href": "ecash-mainnet.json"
+      },
+      "activity": {
+        "status": "active",
+        "lastObservedAt": "2026-12-16T04:19:02.697297+00:00",
+        "lastConfirmedActivityDate": "2026-12-16",
+        "coverage": "bounded sample; not complete ledger history",
+        "evidence": "Public Chronik responses: confirmed distribution transactions and an observed chain tip."
+      }
+    }
+  ]
+}

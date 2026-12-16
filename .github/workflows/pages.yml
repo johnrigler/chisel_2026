@@ -6,6 +6,7 @@ on:
       - 'data/transactions/**'
       - 'data/index/**'
       - 'data/manifest.json'
+      - 'ledger-registry/**'
       - '.github/workflows/pages.yml'
   schedule:
     - cron: '42 10 * * *'
@@ -101,6 +102,23 @@ jobs:
         run: |
           python3 core/tools/test_archive_browse.py -v
           python3 core/tools/archive_browse.py archive site "$ARCHIVE" --remote-metadata
+      - name: Publish annual ledger register from the same revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          REV="$GITHUB_SHA"
+          if test -d archive/.git; then REV="$(git -C archive rev-parse HEAD)"; fi
+          mkdir -p site/ledger-registry
+          # Only fetch the small, flat registry directory, not transaction blobs.
+          gh api "repos/$ARCHIVE/contents/ledger-registry?ref=$REV" --jq '.[] | select(.type == "file") | .name' > "$RUNNER_TEMP/ledger-registry-files"
+          while IFS= read -r NAME; do
+            [[ "$NAME" =~ ^[a-zA-Z0-9._-]+$ && "$NAME" != "." && "$NAME" != ".." ]]
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$ARCHIVE/contents/ledger-registry/$NAME?ref=$REV" > "site/ledger-registry/$NAME"
+          done < "$RUNNER_TEMP/ledger-registry-files"
+          test -f site/ledger-registry/index.html
+          test -f site/ledger-registry/index.json
       - name: Verify website layout
         run: |
           test -f site/index.html

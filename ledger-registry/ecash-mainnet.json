@@ -1,0 +1,407 @@
+{
+  "schema": "chisel-ledger-profile-v1",
+  "id": "ecash-mainnet",
+  "name": "eCash",
+  "ticker": "XEC",
+  "network": "mainnet",
+  "ledgerModel": "UTXO",
+  "origin": {
+    "year": 2026,
+    "repository": "johnrigler/chisel_2026",
+    "path": "ledger-registry/ecash-mainnet.json"
+  },
+  "snapshot": {
+    "year": 2026,
+    "previous": null,
+    "observedAt": "2026-12-16T04:19:02.697297+00:00"
+  },
+  "summary": "A UTXO ledger with native payments, SLP and ALP tokens, NFT groups and decentralized Agora offers. Registered to study public token distributions, interactions and marketplace discovery without a proprietary wallet API.",
+  "activity": {
+    "status": "active",
+    "lastObservedAt": "2026-12-16T04:19:02.697297+00:00",
+    "lastConfirmedActivityDate": "2026-12-16",
+    "coverage": "bounded sample; not complete ledger history",
+    "evidence": "Public Chronik responses: confirmed distribution transactions and an observed chain tip."
+  },
+  "observations": [
+    {
+      "title": "Marketplace discovery",
+      "date": "2026-12-16",
+      "summary": "Agora-enabled Chronik returned 10 fungible active-offer token IDs and 10 NFT group IDs, with more pages in both groups. Three genesis records of each type were decoded. Fhenix and SHIBA COIN match the first two entries in the operator’s Agora screenshot. This is a sample, not validated offer inventory.",
+      "source": "market-probe"
+    },
+    {
+      "title": "Public distributor",
+      "date": "2026-12-16",
+      "summary": "600 newest history transactions sampled; 15 confirmed wholly distributor-funded transactions, 13,627 non-change non-token outputs, and 183,129,936 XEC across observed UTC dates November 30–December 16. This initial sender heuristic is not proof that every output is a reward; 585 other or mixed transactions excluded. Not complete daily coverage.",
+      "source": "payout-probe"
+    },
+    {
+      "title": "Shared protocol markers",
+      "date": "2026-12-16",
+      "summary": "Chronik reported 1,913 drop history transactions. All 50 sampled classic OP_RETURN drop transactions were confirmed; 24 distinct token IDs and eight genesis metadata lookups. Marker evidence alone does not authenticate issuers, rewards or yield.",
+      "source": "marker-probe"
+    },
+    {
+      "title": "XECX distribution benchmark",
+      "date": "2026-12-16",
+      "summary": "733 XECX-tagged history transactions reported; ten confirmed tagged and wholly known-distributor-funded rounds sampled. Normalized XEC per 100,000 eligible XECX varied from 19.8283 on December 6 to 1.4367 on December 9 and 16.5378 on December 15 (UTC). December 9 minimum eligibility was 441,528.81 XECX. A standardized rate is not an actual payment or future yield; coverage is incomplete.",
+      "source": "marker-probe"
+    }
+  ],
+  "technical": [
+    {
+      "label": "Native accounting",
+      "value": "100 satoshis = 1 XEC. Store quantities as integer atoms; retain raw native transactions."
+    },
+    {
+      "label": "Consensus",
+      "value": "Bitcoin-descended SHA-256 proof-of-work UTXO ledger with Avalanche-enhanced consensus; distinguish this network from Avalanche C-Chain. See project documentation."
+    },
+    {
+      "label": "Addressing",
+      "value": "CashAddr with ecash: prefix; public addresses are watch filters, not complete HD-wallet histories."
+    },
+    {
+      "label": "Asset identity",
+      "value": "Network + token protocol + genesis transaction ID; native XEC has no token ID. Tickers and names are not unique."
+    },
+    {
+      "label": "Token standards",
+      "value": "SLP (SLP\\0; 534c5000), ALP (SLP2; 534c5032); SLP NFT groups and individual items. Token metadata may be issuer-supplied."
+    },
+    {
+      "label": "Market",
+      "value": "Agora covenants; Chronik plugin groups F/G/T/P. Active ask is not a realized sale; validate covenant and spent state."
+    },
+    {
+      "label": "Commonplace markers",
+      "value": "Classic OP_RETURN drop (64726f70) followed by recipient token ID; eMPP XECX (58454358), versioned payout metadata. Not Chisel thunderword burn addresses."
+    },
+    {
+      "label": "XECX payout payload",
+      "value": "eMPP version 0: minimum eligible holdings (u64), eligible and ineligible token atoms (u64 each), excluded holders (u16), all little-endian. Verify funding and recipient outputs; public distributor ecash:qqfzls0nhjf7ukgpsmtlly2s2dueq54c5ulydy0h79."
+    },
+    {
+      "label": "Access",
+      "value": "Chronik is a replaceable Bitcoin ABC node indexer with protobuf; Agora requires plugin-enabled instances. Local node possible. Blockchair XEC fallback is optional, not in current FileProxy allowlist; Etherscan is EVM only."
+    }
+  ],
+  "protocols": [
+    {
+      "name": "SLP",
+      "kind": "token",
+      "marker": "534c5000"
+    },
+    {
+      "name": "ALP",
+      "kind": "token",
+      "marker": "534c5032"
+    },
+    {
+      "name": "Agora",
+      "kind": "market",
+      "marker": null
+    },
+    {
+      "name": "drop",
+      "kind": "distribution discovery",
+      "marker": "64726f70"
+    },
+    {
+      "name": "XECX",
+      "kind": "distribution metadata",
+      "marker": "58454358"
+    }
+  ],
+  "assets": [
+    {
+      "name": "eCash",
+      "ticker": "XEC",
+      "protocol": "native",
+      "tokenId": null,
+      "kind": "native",
+      "decimals": 2,
+      "special": "Native transaction and payout denomination."
+    },
+    {
+      "name": "Staked eCash",
+      "ticker": "XECX",
+      "protocol": "ALP",
+      "tokenId": "c67bf5c2b6d91cfb46a5c1772582eff80d88686887be10aa63b0945479cf4ed4",
+      "kind": "fungible",
+      "decimals": 2,
+      "special": "Proportional qualifying rewards; round-specific rate and minimum eligibility; known public distributor."
+    },
+    {
+      "name": "FIRMA",
+      "ticker": "FIRMA",
+      "protocol": "ALP",
+      "tokenId": "0387947fd575db4fb19a3e322f635dec37fd192b5941625b66bc4b2c3008cbf0",
+      "kind": "fungible",
+      "decimals": 4,
+      "special": "USD-denominated issuer asset; appears under drop discovery. Independent payout rules and price evidence required."
+    },
+    {
+      "decimals": 1,
+      "name": "Fhenix",
+      "protocol": "ALP",
+      "ticker": "FHE",
+      "tokenId": "000249cebb93c2664c2a8f3eade36c7a0637a8531a78ec61f06171a0d6933f2d",
+      "kind": "fungible",
+      "special": "Sampled active-offer token group; genesis metadata resolved."
+    },
+    {
+      "decimals": 8,
+      "name": "SHIBA COIN",
+      "protocol": "SLP",
+      "ticker": "SHIBC",
+      "tokenId": "000484d5fea853d36dc6fe53dcbc4ac1449a807ad15e7284599a8a94d6bd3ead",
+      "kind": "fungible",
+      "special": "Sampled active-offer token group; genesis metadata resolved."
+    },
+    {
+      "decimals": 1,
+      "name": "eCash Maximal Token",
+      "protocol": "SLP",
+      "ticker": "XECMT",
+      "tokenId": "0012afb19fa3c493001c0acccc31035c8b02a8bdcaa78b5f4d9e7f352d86c877",
+      "kind": "fungible",
+      "special": "Sampled active-offer token group; genesis metadata resolved."
+    },
+    {
+      "decimals": 0,
+      "name": "“El Xoloitzcuintle: guía, sanador y compañero eterno”",
+      "protocol": "SLP",
+      "ticker": "ComicsRMZ",
+      "tokenId": "004ae2080104c85dbc341672124ab775f47a815bee91b415d43339b1aac6fe12",
+      "kind": "NFT group",
+      "special": "Sampled NFT offer group; genesis metadata resolved."
+    },
+    {
+      "decimals": 0,
+      "name": "XEC_NFT",
+      "protocol": "SLP",
+      "ticker": "XECNFT",
+      "tokenId": "0076f0ac0075790c89c6d1757364af8e1b0f915a4f428ca72d558d3f99130760",
+      "kind": "NFT group",
+      "special": "Sampled NFT offer group; genesis metadata resolved."
+    },
+    {
+      "decimals": 0,
+      "name": "Oblivion",
+      "protocol": "SLP",
+      "ticker": "Oblivion",
+      "tokenId": "00d57d1ac9ecf22715289c21355bf226b37892e4c7253bcbd660d6debef74fa8",
+      "kind": "NFT group",
+      "special": "Sampled NFT offer group; genesis metadata resolved."
+    },
+    {
+      "decimals": 1,
+      "name": "Bitcoin eCash",
+      "protocol": "ALP",
+      "ticker": "BTX",
+      "tokenId": "962edc523c608d258d03294c513737f90ee01ff9596205b1e8cb8dbc98e89aff",
+      "kind": "fungible",
+      "special": "Observed in 14 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 6,
+      "name": "btc block on mempool@ parasite pool",
+      "protocol": "ALP",
+      "ticker": "btc block ",
+      "tokenId": "961d070133a5a6f712d6a75e134b125b2138b1ac3a3813a67a21c53da2a51088",
+      "kind": "fungible",
+      "special": "Observed in 5 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 0,
+      "name": "DOGFIT350",
+      "protocol": "SLP",
+      "ticker": "FIT ",
+      "tokenId": "99d716f9517d01efa0343f2f4509929aa33212de332c134566acf344ad930267",
+      "kind": "fungible",
+      "special": "Observed in 3 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 3,
+      "name": "Games",
+      "protocol": "ALP",
+      "ticker": "Meme Games",
+      "tokenId": "26a63389ff24a1637dced00bfa1e725d19f8f6c020f6c48aa75dbcc9f9821ff6",
+      "kind": "fungible",
+      "special": "Observed in 2 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 1,
+      "name": "Bitcash",
+      "protocol": "SLP",
+      "ticker": "Btch",
+      "tokenId": "5ab66b58bb20d8020f366466c6125d3870037284f50d79d1df914af768d35cfa",
+      "kind": "fungible",
+      "special": "Observed in 2 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 4,
+      "name": "Froox",
+      "protocol": "ALP",
+      "ticker": "FROOX",
+      "tokenId": "8197e2ed021e18355f8f5dc778a037d611125c4f71cdfa41445c69e4fb07850d",
+      "kind": "fungible",
+      "special": "Observed in 2 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 9,
+      "name": "Dovecoin",
+      "protocol": "SLP",
+      "ticker": "DOVE",
+      "tokenId": "9ddd6ffc1652828b834d9d726054a14f86264eedf3b91da581edf98b04ac5b19",
+      "kind": "fungible",
+      "special": "Observed in 2 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    },
+    {
+      "decimals": 2,
+      "name": "DOGFIT350",
+      "protocol": "ALP",
+      "ticker": "DOG350",
+      "tokenId": "b2564b1ba368aa254dd0627028d80bb89709cce7c0c18cbd022218107c7ec1ea",
+      "kind": "fungible",
+      "special": "Observed in 2 of 50 sampled classic drop transactions; no issuer authentication inferred."
+    }
+  ],
+  "integration": [
+    {
+      "label": "Public provider probes",
+      "status": "verified sample",
+      "detail": "Read-only rigler.org dispatcher; Chronik native2 fallback native3. No paid key or wallet credentials. Bounded observations only."
+    },
+    {
+      "label": "Native records",
+      "status": "required contract",
+      "detail": "Use common annual transaction custody; registry is metadata only. Keep native raw bytes and exact ledger/txid/output references; no duplicate token archive. Approved root-layout v2 remains pending coordinated migration."
+    },
+    {
+      "label": "Shared activity feed",
+      "status": "planned",
+      "detail": "Normalize native/token events with protocol-specific semantics; retain provenance and distinguish unconfirmed, transfer, mint, burn, offer, cancellation and fill. Multiple assets may reference one transaction."
+    },
+    {
+      "label": "Distributions",
+      "status": "planned",
+      "detail": "Separate local personal payouts, public total distributed and normalized per eligible holdings; rolling 7/14/30/90/365 UTC days, calendar left to right, gaps for incomplete coverage. Do not confuse asset price, staking yield or distributions."
+    },
+    {
+      "label": "Public conversation",
+      "status": "planned",
+      "detail": "Surface actual native messages and replies with block/transaction/output provenance, protocol decoder, author uncertainty, chronology and public-only selection. The project’s stated mission and individual voices are distinct."
+    },
+    {
+      "label": "Marketplace / picture tokens",
+      "status": "planned",
+      "detail": "Distinct responsive last-mile view with fungible and NFT gallery and individual token detail; shared in-memory Chisel data, independent static/IPFS route, no wallet signing in read-only phase."
+    },
+    {
+      "label": "Commonplace discovery",
+      "status": "verified sample",
+      "detail": "Chronik Lokad lookups for drop and XECX analogous to Chisel discovery, but distinct from unspendable word addresses. Validate funding and payload."
+    },
+    {
+      "label": "Provider configuration",
+      "status": "planned",
+      "detail": "Use existing local FileProxy config if adding Blockchair XEC; do not commit credentials, personal addresses or wallet history. Etherscan does not index XEC."
+    },
+    {
+      "label": "Chisel browser adapter",
+      "status": "planned",
+      "detail": "Vanilla JS, no runtime imports, shared cache and data contract; no claim that current Chisel supports XEC browser reads."
+    }
+  ],
+  "sources": [
+    {
+      "id": "market-probe",
+      "label": "Agora probe transcript",
+      "url": "https://github.com/johnrigler/chisel/blob/b8bc5e5d6563932e383a82043763e517a7c0d948/debug/xec-asset-probe-v2.ts"
+    },
+    {
+      "id": "payout-probe",
+      "label": "Distributor probe transcript",
+      "url": "https://github.com/johnrigler/chisel/blob/b8bc5e5d6563932e383a82043763e517a7c0d948/debug/xec-payout-probe-v1.ts"
+    },
+    {
+      "id": "marker-probe",
+      "label": "Marker probe transcript",
+      "url": "https://github.com/johnrigler/chisel/blob/b8bc5e5d6563932e383a82043763e517a7c0d948/debug/xec-marker-probe-v1.ts"
+    },
+    {
+      "id": "design",
+      "label": "Chisel first-class asset design",
+      "url": "https://github.com/johnrigler/chisel/blob/b8bc5e5d6563932e383a82043763e517a7c0d948/docs/FIRST_CLASS_ASSETS.md"
+    },
+    {
+      "id": "chronik",
+      "label": "Chronik documentation",
+      "url": "https://chronik.e.cash/docs/"
+    },
+    {
+      "id": "protobuf",
+      "label": "Native protocol schema",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/chronik/chronik-proto/proto/chronik.proto"
+    },
+    {
+      "id": "xecx",
+      "label": "XECX payout standard",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/doc/standards/xecx.md"
+    },
+    {
+      "id": "lokad",
+      "label": "OP_RETURN prefix guideline",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/doc/standards/op_return-prefix-guideline.md"
+    },
+    {
+      "id": "cashtab",
+      "label": "Cashtab provider configuration",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/cashtab/src/config/chronik.js"
+    },
+    {
+      "id": "asset-identifiers",
+      "label": "Cashtab ALP swap token identifiers",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/cashtab/src/config/alpSwap.ts"
+    },
+    {
+      "id": "firma",
+      "label": "Cashtab token constants",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/cashtab/src/constants/tokens.ts"
+    },
+    {
+      "id": "mission",
+      "label": "eCash project: about and stated purpose",
+      "url": "https://e.cash/about"
+    },
+    {
+      "id": "roadmap",
+      "label": "eCash project roadmap",
+      "url": "https://e.cash/roadmap"
+    },
+    {
+      "id": "background",
+      "label": "What is eCash?",
+      "url": "https://e.cash/blog/what-is-ecash"
+    }
+  ],
+  "message": {
+    "headline": "Cash for the Internet",
+    "summary": "The eCash project describes its purpose as enabling direct, inexpensive digital payments worldwide without a centralized payment processor. Its roadmap emphasizes throughput, payment experience and protocol evolution.",
+    "attribution": "eCash project — stated goals, not an independent performance assessment",
+    "source": "mission"
+  },
+  "voices": {
+    "summary": "The public ledger can carry messages and protocol-defined interactions in addition to payments. This is the place to surface conversations and other public expression in their native context, rather than reducing everything to tokenomics.",
+    "coverage": "Human-authored messages have not yet been indexed or verified. The existing probes cover protocol identifiers and token distributions, not a conversation corpus.",
+    "records": [],
+    "discovery": [
+      "Read native OP_RETURN pushes and identify protocol markers before attempting UTF-8 decoding.",
+      "Keep raw bytes, encoding and exact transaction/block/output references. Distinguish plain text, structured data and binary markers.",
+      "Separate verified public messages from editorial interpretation; a transfer or marker does not by itself prove speech, authorship or endorsement."
+    ]
+  }
+}
