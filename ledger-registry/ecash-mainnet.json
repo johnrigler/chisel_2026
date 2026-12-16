@@ -282,13 +282,13 @@
     },
     {
       "label": "Shared activity feed",
-      "status": "planned",
-      "detail": "Normalize native/token events with protocol-specific semantics; retain provenance and distinguish unconfirmed, transfer, mint, burn, offer, cancellation and fill. Multiple assets may reference one transaction."
+      "status": "partial sample",
+      "detail": "Marketplace displays dated XECX rounds, undated classic drop examples and selected public voices. Full multi-asset chronological normalization remains planned."
     },
     {
       "label": "Distributions",
-      "status": "planned",
-      "detail": "Separate local personal payouts, public total distributed and normalized per eligible holdings; rolling 7/14/30/90/365 UTC days, calendar left to right, gaps for incomplete coverage. Do not confuse asset price, staking yield or distributions."
+      "status": "public sample",
+      "detail": "Rolling 7/14/30/90/365 UTC days with sample XECX totals, payment output counts and normalized rate per 100,000 eligible XECX. Gaps unknown; observed days may be incomplete. FIRMA and personal payouts not yet indexed."
     },
     {
       "label": "Public conversation",
@@ -297,8 +297,8 @@
     },
     {
       "label": "Marketplace / picture tokens",
-      "status": "planned",
-      "detail": "Distinct responsive last-mile view with fungible and NFT gallery and individual token detail; shared in-memory Chisel data, independent static/IPFS route, no wallet signing in read-only phase."
+      "status": "read-only sample",
+      "detail": "Full-screen application inside the running Chisel document; token gallery, identity-based details and sampled interactions. No live offers, balances, wallet signing or complete NFT inventory."
     },
     {
       "label": "Commonplace discovery",
@@ -312,8 +312,8 @@
     },
     {
       "label": "Chisel browser adapter",
-      "status": "planned",
-      "detail": "Vanilla JS, no runtime imports, shared cache and data contract; no claim that current Chisel supports XEC browser reads."
+      "status": "public static snapshot",
+      "detail": "Vanilla JavaScript with no runtime imports; in-memory cache held by Chisel marketplace. Public static origin-year snapshot, optional icon media. Live XEC wallet reads remain unimplemented."
     }
   ],
   "sources": [
@@ -434,5 +434,13 @@
       "Keep raw bytes, encoding and exact transaction/block/output references. Distinguish plain text, structured data and binary markers.",
       "Separate verified public messages from editorial interpretation; a transfer or marker does not by itself prove speech, authorship or endorsement."
     ]
-  }
+  },
+  "applications": [
+    {
+      "id": "marketplace",
+      "label": "Open eCash marketplace",
+      "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace",
+      "snapshot": "ecash-marketplace.json"
+    }
+  ]
 }

@@ -1,0 +1,475 @@
+{
+  "schema": "chisel-ecash-marketplace-v1",
+  "ledgerId": "ecash-mainnet",
+  "originYear": 2026,
+  "profile": "ecash-mainnet.json",
+  "observedAt": "2026-12-16T04:19:02.697297+00:00",
+  "coverage": "bounded newest-first samples; no complete days or offer/fill validation",
+  "agora": {
+    "observedAt": "2026-12-16T04:05:03.054847+00:00",
+    "provider": "https://chronik-native2.fabien.cash",
+    "tipHeight": 980124,
+    "counts": {
+      "fungible": {
+        "sampleCount": 10,
+        "morePages": true
+      },
+      "nftGroups": {
+        "sampleCount": 10,
+        "morePages": true
+      }
+    },
+    "groups": [
+      {
+        "tokenId": "000249cebb93c2664c2a8f3eade36c7a0637a8531a78ec61f06171a0d6933f2d",
+        "kind": "fungible",
+        "metadata": {
+          "tokenId": "000249cebb93c2664c2a8f3eade36c7a0637a8531a78ec61f06171a0d6933f2d",
+          "protocol": "ALP",
+          "ticker": "FHE",
+          "name": "Fhenix",
+          "decimals": 1
+        }
+      },
+      {
+        "tokenId": "000484d5fea853d36dc6fe53dcbc4ac1449a807ad15e7284599a8a94d6bd3ead",
+        "kind": "fungible",
+        "metadata": {
+          "tokenId": "000484d5fea853d36dc6fe53dcbc4ac1449a807ad15e7284599a8a94d6bd3ead",
+          "protocol": "SLP",
+          "ticker": "SHIBC",
+          "name": "SHIBA COIN",
+          "decimals": 8
+        }
+      },
+      {
+        "tokenId": "0012afb19fa3c493001c0acccc31035c8b02a8bdcaa78b5f4d9e7f352d86c877",
+        "kind": "fungible",
+        "metadata": {
+          "tokenId": "0012afb19fa3c493001c0acccc31035c8b02a8bdcaa78b5f4d9e7f352d86c877",
+          "protocol": "SLP",
+          "ticker": "XECMT",
+          "name": "eCash Maximal Token",
+          "decimals": 1
+        }
+      },
+      {
+        "tokenId": "00300fd4566659e1f9636b5c80318adccb382fc461d036c7f730da0a5bd2560d",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "00346b602c58ba4d12803609b3c5f9924ccf02c23d25371e277f95e377942402",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "00365da1e7fd74941f323db65a4c71cf7ba8569b416663f04ccefab1d1be4563",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "004015c5491a11455d08ddba801689a267ac676822912c908f893e11f4f273e8",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "00653d153b9dc18ffb7d99da7f48099675966c415c0c0ae1369f09a84f923cb7",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "0068a09be231d9e1fce93688f3be4215ea67d97af4429da320bc5fc2821e21c1",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "006bbefda7e79941a5d96d7eb9bd86ca674547584288ed306323958fc23f0f31",
+        "kind": "fungible",
+        "metadata": null
+      },
+      {
+        "tokenId": "004ae2080104c85dbc341672124ab775f47a815bee91b415d43339b1aac6fe12",
+        "kind": "NFT group",
+        "metadata": {
+          "tokenId": "004ae2080104c85dbc341672124ab775f47a815bee91b415d43339b1aac6fe12",
+          "protocol": "SLP",
+          "ticker": "ComicsRMZ",
+          "name": "\u201cEl Xoloitzcuintle: gu\u00eda, sanador y compa\u00f1ero eterno\u201d",
+          "decimals": 0
+        }
+      },
+      {
+        "tokenId": "0076f0ac0075790c89c6d1757364af8e1b0f915a4f428ca72d558d3f99130760",
+        "kind": "NFT group",
+        "metadata": {
+          "tokenId": "0076f0ac0075790c89c6d1757364af8e1b0f915a4f428ca72d558d3f99130760",
+          "protocol": "SLP",
+          "ticker": "XECNFT",
+          "name": "XEC_NFT",
+          "decimals": 0
+        }
+      },
+      {
+        "tokenId": "00d57d1ac9ecf22715289c21355bf226b37892e4c7253bcbd660d6debef74fa8",
+        "kind": "NFT group",
+        "metadata": {
+          "tokenId": "00d57d1ac9ecf22715289c21355bf226b37892e4c7253bcbd660d6debef74fa8",
+          "protocol": "SLP",
+          "ticker": "Oblivion",
+          "name": "Oblivion",
+          "decimals": 0
+        }
+      },
+      {
+        "tokenId": "01696b0a888d02b69cfd24e8fcb43a5e1e8bb990139bd4746cfc7d186f975fca",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "017f62111c188d57e289715a7fb88a0ec3d99162b4420a37a01b53725ea060a9",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "01924ce698cab8b201d9239d67ebaabdc0f498f08394aad311a6cde13a35de82",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "01a52c60084e6b6b3bbde2b41f93c2e7d00e54570b200e77b1c35b536cc2ce1c",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "01c2514f136ef3652798bc52e3ebbb09f88fd39cd001f1c750ee2614f0c8d884",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "01c4e69361a2922bd75c0ded1474ca7b91ed01002c3c036edaecef1c2a69ecfd",
+        "kind": "NFT group",
+        "metadata": null
+      },
+      {
+        "tokenId": "02a38294fb222b9a3adb5f3891be53e53f293239e257bd0a73b618f1d1bc8432",
+        "kind": "NFT group",
+        "metadata": null
+      }
+    ]
+  },
+  "drop": {
+    "observedAt": "2026-12-16T04:19:02.697297+00:00",
+    "provider": "https://chronik-native2.fabien.cash",
+    "sampled": 50,
+    "confirmedClassicDrop": 50,
+    "reportedHistoryTransactions": 1913,
+    "tokens": [
+      {
+        "tokenId": "962edc523c608d258d03294c513737f90ee01ff9596205b1e8cb8dbc98e89aff",
+        "sampledEvents": 14,
+        "exampleTxid": "f43a8bf3a6929d6479c7d8e0bdbf9528e81356d1a09ef03ec4195c9bc7d9a9ef",
+        "metadata": {
+          "tokenId": "962edc523c608d258d03294c513737f90ee01ff9596205b1e8cb8dbc98e89aff",
+          "protocol": "ALP",
+          "ticker": "BTX",
+          "name": "Bitcoin eCash",
+          "decimals": 1
+        }
+      },
+      {
+        "tokenId": "961d070133a5a6f712d6a75e134b125b2138b1ac3a3813a67a21c53da2a51088",
+        "sampledEvents": 5,
+        "exampleTxid": "5a7eead80c3651e0b1798f064f399a04e336a7c005ad1059af044831efef5562",
+        "metadata": {
+          "tokenId": "961d070133a5a6f712d6a75e134b125b2138b1ac3a3813a67a21c53da2a51088",
+          "protocol": "ALP",
+          "ticker": "btc block ",
+          "name": "btc block on mempool@ parasite pool",
+          "decimals": 6
+        }
+      },
+      {
+        "tokenId": "99d716f9517d01efa0343f2f4509929aa33212de332c134566acf344ad930267",
+        "sampledEvents": 3,
+        "exampleTxid": "2e1150942e6220f2687339025ef09d448db012368d31b6d094fea39edd27fe08",
+        "metadata": {
+          "tokenId": "99d716f9517d01efa0343f2f4509929aa33212de332c134566acf344ad930267",
+          "protocol": "SLP",
+          "ticker": "FIT ",
+          "name": "DOGFIT350",
+          "decimals": 0
+        }
+      },
+      {
+        "tokenId": "26a63389ff24a1637dced00bfa1e725d19f8f6c020f6c48aa75dbcc9f9821ff6",
+        "sampledEvents": 2,
+        "exampleTxid": "1dfdd474fbe7314ccd958fe85556229944ec76d13e16f4d0f07bbc9457f0a183",
+        "metadata": {
+          "tokenId": "26a63389ff24a1637dced00bfa1e725d19f8f6c020f6c48aa75dbcc9f9821ff6",
+          "protocol": "ALP",
+          "ticker": "Meme Games",
+          "name": "Games",
+          "decimals": 3
+        }
+      },
+      {
+        "tokenId": "5ab66b58bb20d8020f366466c6125d3870037284f50d79d1df914af768d35cfa",
+        "sampledEvents": 2,
+        "exampleTxid": "008f84193a3218718e755c528932ab5bcf029f072c00f469e4b204dfdf2677b0",
+        "metadata": {
+          "tokenId": "5ab66b58bb20d8020f366466c6125d3870037284f50d79d1df914af768d35cfa",
+          "protocol": "SLP",
+          "ticker": "Btch",
+          "name": "Bitcash",
+          "decimals": 1
+        }
+      },
+      {
+        "tokenId": "8197e2ed021e18355f8f5dc778a037d611125c4f71cdfa41445c69e4fb07850d",
+        "sampledEvents": 2,
+        "exampleTxid": "b195a116f68a8491301b995826866da984c30cab3ec9e47df5c30641bd6c41f8",
+        "metadata": {
+          "tokenId": "8197e2ed021e18355f8f5dc778a037d611125c4f71cdfa41445c69e4fb07850d",
+          "protocol": "ALP",
+          "ticker": "FROOX",
+          "name": "Froox",
+          "decimals": 4
+        }
+      },
+      {
+        "tokenId": "9ddd6ffc1652828b834d9d726054a14f86264eedf3b91da581edf98b04ac5b19",
+        "sampledEvents": 2,
+        "exampleTxid": "372fd4a13516d33ebb09db525580f1747f493cf4a73e74e2813b8e1371704f2e",
+        "metadata": {
+          "tokenId": "9ddd6ffc1652828b834d9d726054a14f86264eedf3b91da581edf98b04ac5b19",
+          "protocol": "SLP",
+          "ticker": "DOVE",
+          "name": "Dovecoin",
+          "decimals": 9
+        }
+      },
+      {
+        "tokenId": "b2564b1ba368aa254dd0627028d80bb89709cce7c0c18cbd022218107c7ec1ea",
+        "sampledEvents": 2,
+        "exampleTxid": "7def4941d711faa092c26b0ab98cbf21ce2a4c7375e06ac785d2532cc65975b9",
+        "metadata": {
+          "tokenId": "b2564b1ba368aa254dd0627028d80bb89709cce7c0c18cbd022218107c7ec1ea",
+          "protocol": "ALP",
+          "ticker": "DOG350",
+          "name": "DOGFIT350",
+          "decimals": 2
+        }
+      },
+      {
+        "tokenId": "f6a94a7f7c9b9c7b6af7a3a94d7718d755c9966f7bc2ba8e030011c72ea2f767",
+        "sampledEvents": 2,
+        "exampleTxid": "343ce59df9cc8981534dd552dfdefc004dd9d40c053c8bc66213f26dea540759",
+        "metadata": null
+      },
+      {
+        "tokenId": "fcfd9b09b657547f7ab95648a00297b3163a950e187359d908e18de515543bd8",
+        "sampledEvents": 2,
+        "exampleTxid": "c65db46aed3add31969753cca0f65c7e57efef1d0ea43dd3412bb0115f6f1516",
+        "metadata": null
+      },
+      {
+        "tokenId": "0387947fd575db4fb19a3e322f635dec37fd192b5941625b66bc4b2c3008cbf0",
+        "sampledEvents": 1,
+        "exampleTxid": "913b580568513d56ab3b1e24a1edff631118618656df9d7fd0766c9b784f3635",
+        "metadata": null
+      },
+      {
+        "tokenId": "05b9f118715225de626ab4190643363b8fe44a41b53bf41e820b0eaa2e5b26a2",
+        "sampledEvents": 1,
+        "exampleTxid": "1dfc38e6ecbf8e2c8babda1a9c8234671dc2fd63ce94718cc78b949eb0c9885e",
+        "metadata": null
+      },
+      {
+        "tokenId": "0e2a5de35d08cdb87d1d931fec83c5bbea427669d8e835f4981d8be9a7ebdba0",
+        "sampledEvents": 1,
+        "exampleTxid": "24d2c9cfd8109c0b0d1afbcb73784cf8142baca3d6f1cafc9740cdfe73fe12ee",
+        "metadata": null
+      },
+      {
+        "tokenId": "222693a38149fca9b501ff75717a638788991f3bae70ce35341795ae574a9ffb",
+        "sampledEvents": 1,
+        "exampleTxid": "27d78b828fe5ac77e7210315234c857ba19ac44af1f74c1eefa2dc58626e3369",
+        "metadata": null
+      },
+      {
+        "tokenId": "2d2ecb0b42daff84a96d37a2c760800baeb32084db13eef92fb2e5218ff3ec8e",
+        "sampledEvents": 1,
+        "exampleTxid": "efc593da7aed4727f7f916b195f7cba806e1916c04be40a5de059075a483ee26",
+        "metadata": null
+      },
+      {
+        "tokenId": "2db93774eb5b065a623d60a1802ea4f3039c5df960c50bd4f60ed1b0463a73ff",
+        "sampledEvents": 1,
+        "exampleTxid": "b07372828037523b1f38965f8fb82b93f7d8b2ab3110b3239f892fb68d35027e",
+        "metadata": null
+      },
+      {
+        "tokenId": "42baf7b9ec3c37bdf1cf415121846f3894fb0e3710396930aa0158e0b7cb8126",
+        "sampledEvents": 1,
+        "exampleTxid": "d6cf180cdd63f3e043b27fc2d790bf6a0fc59cb6fcec0e6b00a04a2c0a478f00",
+        "metadata": null
+      },
+      {
+        "tokenId": "61419c726fee27c0e134685743575f4fb87fffd481e74189883798590766bc53",
+        "sampledEvents": 1,
+        "exampleTxid": "fd78dc1bcdbb90536d95e4819aacfe7589589058e5320941314c3558a627e9bb",
+        "metadata": null
+      },
+      {
+        "tokenId": "88f349f13182ecbce8e1ff4aee06909a28fde735d42db26c30177648bd065358",
+        "sampledEvents": 1,
+        "exampleTxid": "01f0a8dd81945870b7c75f8cf5123266460d8080902b66614a60db3e508f8f52",
+        "metadata": null
+      },
+      {
+        "tokenId": "c8f4a1988241a24afe17d1073889853ee5176fc02e27bfd260c494bc9e1a4f06",
+        "sampledEvents": 1,
+        "exampleTxid": "2f7f63e7fa4d2914b0afdcc560cb0fcdcc998063607e21e23eba987786c2ce05",
+        "metadata": null
+      },
+      {
+        "tokenId": "e187507b263d0f64067d4497889536f4b9fc649c57df03cc06cec733c96a3b2f",
+        "sampledEvents": 1,
+        "exampleTxid": "a7674cdc97ffabf5279bf1fde4d3ff6c67e7c09f94845f1bd3e742967ae4e58d",
+        "metadata": null
+      },
+      {
+        "tokenId": "f36e1b3d9a2aaf74f132fef3834e9743b945a667a4204e761b85f2e7b65fd41a",
+        "sampledEvents": 1,
+        "exampleTxid": "b7dd66407585ec9bea17e6a1083cfd018afecfaa769a7fbb09ca54385274060c",
+        "metadata": null
+      },
+      {
+        "tokenId": "fb4233e8a568993976ed38a81c2671587c5ad09552dedefa78760deed6ff87aa",
+        "sampledEvents": 1,
+        "exampleTxid": "bc266ebd7e15e6ee32d21e4f766d30c6fc906300ceef5439b479a219ccc63a75",
+        "metadata": null
+      },
+      {
+        "tokenId": "ffcb920e3a7681436e2dd084e737bcb6181c773f2366f01424204895b603c87e",
+        "sampledEvents": 1,
+        "exampleTxid": "d81a9b3c10eeefa201088877b8a8a9a0ab1e56e2f46ff67b619e083f0da338d4",
+        "metadata": null
+      }
+    ]
+  },
+  "xecx": {
+    "observedAt": "2026-12-16T04:19:02.697297+00:00",
+    "provider": "https://chronik-native2.fabien.cash",
+    "sampled": 10,
+    "confirmedTaggedFunded": 10,
+    "reportedHistoryTransactions": 733,
+    "rounds": [
+      {
+        "txid": "89437c1d10efdd024b86fd3e2e5e2644dc5249e50c15be5568ef68c653f08289",
+        "day": "2026-12-16",
+        "distributedSats": 718741019,
+        "eligibleTokenSats": 8240657239097,
+        "ineligibleTokenSats": 573058780,
+        "minEligibleTokenSats": 7067425,
+        "excludedHolders": 1441,
+        "paymentOutputs": 886
+      },
+      {
+        "txid": "5b0e6030ba15086da7438b50fe99c86ec2069ec2c639101f3c132e5ecd7ef9c8",
+        "day": "2026-12-15",
+        "distributedSats": 1343780391,
+        "eligibleTokenSats": 8125532504750,
+        "ineligibleTokenSats": 218028893,
+        "minEligibleTokenSats": 3725705,
+        "excludedHolders": 1374,
+        "paymentOutputs": 950
+      },
+      {
+        "txid": "cc7616e1493c652eb377c91624f1c6a2170fe88c3841b981a99ebb3fc7f640c3",
+        "day": "2026-12-14",
+        "distributedSats": 1312560374,
+        "eligibleTokenSats": 7914202423708,
+        "ineligibleTokenSats": 228328351,
+        "minEligibleTokenSats": 3811956,
+        "excludedHolders": 1376,
+        "paymentOutputs": 947
+      },
+      {
+        "txid": "2997d930a28f759940e0abc10e324b9fefc2b591a90ef1ad6d840808300cd842",
+        "day": "2026-12-13",
+        "distributedSats": 1125032071,
+        "eligibleTokenSats": 8195056661035,
+        "ineligibleTokenSats": 289357066,
+        "minEligibleTokenSats": 4554720,
+        "excludedHolders": 1391,
+        "paymentOutputs": 931
+      },
+      {
+        "txid": "03e917962ca3d08be24169d75d589ad91caa4759102bc269b4670aa9563c9aa2",
+        "day": "2026-12-12",
+        "distributedSats": 1187513346,
+        "eligibleTokenSats": 8162431765795,
+        "ineligibleTokenSats": 263334040,
+        "minEligibleTokenSats": 4298378,
+        "excludedHolders": 1384,
+        "paymentOutputs": 936
+      },
+      {
+        "txid": "70660c63c16680a5c33527c4584bd3401d8ef41933edbd3e95715750b6672307",
+        "day": "2026-12-11",
+        "distributedSats": 968760668,
+        "eligibleTokenSats": 8154661424296,
+        "ineligibleTokenSats": 424530584,
+        "minEligibleTokenSats": 5259748,
+        "excludedHolders": 1417,
+        "paymentOutputs": 901
+      },
+      {
+        "txid": "b64976c3d7d925b20fececb50e88a74a74a19438b8cea576f98ee398435097b6",
+        "day": "2026-12-09",
+        "distributedSats": 124979521,
+        "eligibleTokenSats": 8699069904337,
+        "ineligibleTokenSats": 4216819377,
+        "minEligibleTokenSats": 44152881,
+        "excludedHolders": 1631,
+        "paymentOutputs": 691
+      },
+      {
+        "txid": "b2da64b3415477e79822e0b07c6df403ab807631197c8d4c347b4c01cadba687",
+        "day": "2026-12-08",
+        "distributedSats": 1187537942,
+        "eligibleTokenSats": 8700284085113,
+        "ineligibleTokenSats": 296217759,
+        "minEligibleTokenSats": 4647514,
+        "excludedHolders": 1389,
+        "paymentOutputs": 930
+      },
+      {
+        "txid": "63e5802375c53016946eb0438b8260f59c8bb5b56d1d737d548c09dcafc87c78",
+        "day": "2026-12-07",
+        "distributedSats": 1468785199,
+        "eligibleTokenSats": 8868307034373,
+        "ineligibleTokenSats": 232735845,
+        "minEligibleTokenSats": 3798915,
+        "excludedHolders": 1375,
+        "paymentOutputs": 947
+      },
+      {
+        "txid": "1047f93311b42fdc7b89d6b2d938dc5b877206a2291db0e43f33085cc55a875e",
+        "day": "2026-12-06",
+        "distributedSats": 1750082317,
+        "eligibleTokenSats": 8826203076346,
+        "ineligibleTokenSats": 188108417,
+        "minEligibleTokenSats": 3188313,
+        "excludedHolders": 1363,
+        "paymentOutputs": 953
+      }
+    ]
+  },
+  "sourceRefs": [
+    "https://github.com/johnrigler/chisel/blob/main/debug/xec-asset-probe-v2.ts",
+    "https://github.com/johnrigler/chisel/blob/main/debug/xec-marker-probe-v1.ts"
+  ]
+}
