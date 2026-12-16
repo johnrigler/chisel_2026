@@ -1,0 +1,128 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 11,
+  "enumerated": 11,
+  "verified": 11,
+  "selected": 9,
+  "selectedTxids": [
+    "c1b44ca8ddd6b2a1e72655b44282cfd7615e85ecfa1498537656af06826c72f4",
+    "5c4658c73f65247c669f4d49a88ba754690dd708ff8dc68bc68852e991e66379",
+    "a4b2ed44a743ade93c7d61626b0eae963ea0da87ce4109176b2b6c22cadd0026",
+    "d9e9bb1359ae08309fd7b2802aab93b669ed390572ba990e671e7b56a74f5420",
+    "adb8ee6a166ff1088cc8d7fae9470c3c392cef5e5a1b028416b6468a262d272d",
+    "0d72f2f87885ec5cf72aa3e196e543436c0ca786771cdc92c5ea403d9d4a71aa",
+    "8b973a9281e1cba39ad7e69d1c7b6b24331bcb44f2698bc7c768941c03063210",
+    "d858ee8c648ea04ca366286e8151b99d38be2f4fa2c3422c51c6fa9f19cf285a",
+    "c600d4045c77848439b15d5fb62582b8ef28ab3f44be613a5f08f41aafd62ec4"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "a05ec8b7082cd27d981ea287ca1f7882ad5f5cad2d9d30f106aa4ddbc4675030",
+      "size": 153,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "c1b44ca8ddd6b2a1e72655b44282cfd7615e85ecfa1498537656af06826c72f4",
+      "size": 567,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "5c4658c73f65247c669f4d49a88ba754690dd708ff8dc68bc68852e991e66379",
+      "size": 14646,
+      "selectionReasons": [
+        "transaction-size"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "a4b2ed44a743ade93c7d61626b0eae963ea0da87ce4109176b2b6c22cadd0026",
+      "size": 568,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "d9e9bb1359ae08309fd7b2802aab93b669ed390572ba990e671e7b56a74f5420",
+      "size": 14647,
+      "selectionReasons": [
+        "transaction-size"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "adb8ee6a166ff1088cc8d7fae9470c3c392cef5e5a1b028416b6468a262d272d",
+      "size": 9783,
+      "selectionReasons": [
+        "transaction-size"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 6,
+      "txid": "0d72f2f87885ec5cf72aa3e196e543436c0ca786771cdc92c5ea403d9d4a71aa",
+      "size": 569,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 7,
+      "txid": "8b973a9281e1cba39ad7e69d1c7b6b24331bcb44f2698bc7c768941c03063210",
+      "size": 9773,
+      "selectionReasons": [
+        "transaction-size"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 8,
+      "txid": "bb8d19f470c6f3bb4785e2c1994ae794fea063721cc5774e8a7b3427ded3b346",
+      "size": 191,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 9,
+      "txid": "d858ee8c648ea04ca366286e8151b99d38be2f4fa2c3422c51c6fa9f19cf285a",
+      "size": 7417,
+      "selectionReasons": [
+        "transaction-size"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 10,
+      "txid": "c600d4045c77848439b15d5fb62582b8ef28ab3f44be613a5f08f41aafd62ec4",
+      "size": 877,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 202189,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "4566f6a8f65952aca43046972461b6acd7e077eb",
+  "blockHash": "00000000000000142b91b718f61a37bf625c671452e8a388196ed68f89fb1ca6",
+  "blockTime": 1796729630,
+  "enumerationComplete": true
+}
