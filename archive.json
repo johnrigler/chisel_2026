@@ -6,14 +6,15 @@
   "legacyBefore": "2019-01-01T00:00:00Z",
   "unknownBlockTime": "exclude",
   "core": {
+    "mode": "vendored",
+    "ref": "5892bc6b1af27d0f55695a7df645509e22dec000",
     "repository": "johnrigler/chisel",
-    "ref": "8370fada677679eb850af1556ba8d59a9d2453e7",
-    "version": "2.9.98"
+    "version": "2.10.50"
   },
   "catalog": {
     "manifest": "data/manifest.json",
     "index": "data/index/portal.index.json",
-    "transactions": "data/transactions/",
+    "transactions": "./",
     "assets": "data/assets/"
   }
 }

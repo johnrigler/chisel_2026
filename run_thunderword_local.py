@@ -49,8 +49,10 @@ def scan(before):
 
 def publish(checkpoint):
     paths = []
-    if (ROOT / "data/transactions/bitcoin").is_dir():
-        paths.append("data/transactions/bitcoin")
+    from archive_layout import active_path_base, ledger_root
+    custody = ledger_root("bitcoin", active_path_base(ROOT))
+    if (ROOT / custody).is_dir():
+        paths.append(custody.as_posix())
     if checkpoint:
         paths.append(str(CURSOR))
     if paths:

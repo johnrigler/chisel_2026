@@ -16,6 +16,8 @@ def read(path):
 
 
 def audit(root):
+    from archive_layout import active_path_base, raw_path, transaction_candidates
+    path_base = active_path_base(root)
     data = root / "data"
     coverage = data / "coverage" / "mvc"
     if not coverage.exists():
@@ -49,17 +51,17 @@ def audit(root):
                     f"Invalid or repeated selected TXID: {txid}")
             selected.add(txid)
             row = index.get(("mvc", txid))
-            from archive_layout import transaction_candidates
-            paths = {p.relative_to("data").as_posix() for p in
-                     transaction_candidates("mvc", height, receipt["blockTime"], txid)}
+            paths = {raw_path(p,path_base) for p in
+                     transaction_candidates("mvc", height, receipt["blockTime"], txid,path_base=path_base)}
             paths |= {p.removesuffix(".json") + ".tx" for p in paths}
-            require(row is not None and row["rawPath"] in paths,
+            require(row is not None and row["rawPath"] in paths and row.get("archivePathBase","data")==path_base,
                     f"Missing or incorrect catalog path: {txid}")
             summary = row["summary"]
             require(summary["blockHeight"] == height and
                     summary["blockTime"] == receipt["blockTime"],
                     f"Catalog metadata differs from receipt: {txid}")
-            path = data / row["rawPath"]
+            path = (root if path_base=="root" else data) / row["rawPath"]
+            require(path.resolve()==path,"Symlinked MVC archive custody")
             if path.suffix == ".tx":
                 from native_custody import read_native_metadata
                 raw = read_native_metadata(path)

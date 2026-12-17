@@ -10,6 +10,27 @@ const catalog = path.join(root,"data/index/portal.index.json");
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
 const coin = process.argv[4] || "mvc";
 if (!["mvc","bsv"].includes(coin)) throw Error("Unsupported ledger");
+const markerPath=path.join(root,"archive-layout.json");
+const markerStat=fs.lstatSync(markerPath,{throwIfNoEntry:false});
+let layout="data";
+if (markerStat) {
+  if (!markerStat.isFile() || markerStat.isSymbolicLink() || markerStat.size>1024) throw Error("Invalid archive layout marker");
+  const marker=JSON.parse(fs.readFileSync(markerPath,"utf8"));
+  if (Object.keys(marker).length!==2 || marker.schema!=="chisel-archive-layout-v2" || marker.pathBase!=="root") throw Error("Invalid archive layout marker");
+  const legacy=path.join(root,"data","transactions");
+  const legacyStat=fs.lstatSync(legacy,{throwIfNoEntry:false});
+  if (legacyStat && (!legacyStat.isDirectory() || fs.readdirSync(legacy).length)) throw Error("Mixed custody trees");
+  layout="root";
+}
+const custodyDir=path.join(root, ...(layout==="root"?[coin]:["data","transactions",coin]));
+const legacyRoute=new RegExp("^transactions/"+coin+"/[a-zA-Z0-9/-]+\\.(?:json|tx)$");
+const rootRoute=new RegExp("^"+coin+"/([0-9]{1,9})/([0-9]{1,9})/([a-f0-9]{64})\\.(?:json|tx)$");
+function isCustodyRow(row,txid) {
+  if (!/^[0-9a-f]{64}$/.test(txid) || typeof row.rawPath!=="string" || (row.archivePathBase||"data")!==layout) return false;
+  if (layout==="data") return legacyRoute.test(row.rawPath) && ["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s));
+  const m=rootRoute.exec(row.rawPath);
+  return !!m && m[1]===String(Math.floor(+m[2]/1000)) && m[2]===String(+m[2]) && m[3]===txid;
+}
 const ticker = coin === "mvc" ? "SPACE" : "BSV";
 const revision = "shared-protocol-v3";
 const limit = 32;
@@ -21,14 +42,15 @@ for (const row of doc.transactions) {
   if (examined + errors >= limit) break;
   if (coin === "bsv" && !String(row.rawPath || "").endsWith(".tx")) continue;
   const old=row.summary||{}, txid=String(row.txid||"");
-  if (!/^[0-9a-f]{64}$/.test(txid) || !new RegExp("^transactions/"+coin+"/[a-zA-Z0-9/-]+\\.(?:json|tx)$").test(row.rawPath||"") || !["/"+txid+".json","/"+txid+".tx"].some(s=>row.rawPath.endsWith(s))) {
+  if (!isCustodyRow(row,txid)) {
     errors++;continue;
   }
   if (old.transformRevision===revision && (!old.imageAssetPath ||
     (new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
       fs.existsSync(path.join(root,"data",old.imageAssetPath))))) {skipped++;continue;}
   try {
-    const rawPath=path.join(root,"data",row.rawPath);
+    const rawPath=path.join(layout==="root"?root:path.join(root,"data"),row.rawPath);
+    if (!rawPath.startsWith(custodyDir+path.sep) || fs.realpathSync(rawPath)!==rawPath) throw Error("Custody path escapes logical root");
     if (fs.statSync(rawPath).size>64*1024*1024) throw Error("raw JSON exceeds reader budget");
     const raw=rawPath.endsWith(".tx")
       ? await globalThis.CHISEL_UTXO_WIRE.decodeTransaction(Uint8Array.from(fs.readFileSync(rawPath)),coin)

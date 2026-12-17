@@ -14,7 +14,7 @@ import tempfile
 import time
 from urllib.request import Request, urlopen
 
-from archive_layout import transaction_candidates, stage_transaction
+from archive_layout import active_path_base, ledger_root, raw_path, stage_transaction
 
 ADDRESS = "1111111111111111111114oLvT2"
 SCRIPT = "76a914" + "00" * 20 + "88ac"
@@ -274,6 +274,8 @@ def json_bytes(doc):
     return (json.dumps(doc,ensure_ascii=True,indent=2)+"\n").encode()
 
 def preserve(root,state,records):
+    path_base=active_path_base(root)
+    custody=ledger_root("bitcoin",path_base)
     index=json.loads((root/CATALOG).read_text())
     manifest=json.loads((root/MANIFEST).read_text())
     rows={(row["coin"],row["txid"]):row for row in index["transactions"]}
@@ -286,8 +288,11 @@ def preserve(root,state,records):
             key=("bitcoin",tx["txid"])
             old=rows.get(key)
             if old:
-                path=root/"data"/old["rawPath"]
-                if not path.resolve().is_relative_to((root/"data/transactions/bitcoin").resolve()) or not path.is_file():
+                if old.get("archivePathBase","data")!=path_base:
+                    raise ValueError("Existing catalog disagrees with Bitcoin custody layout")
+                base=root if path_base=="root" else root/"data"
+                path=base/old["rawPath"]
+                if not path.is_relative_to(root/custody) or path.resolve()!=path or not path.is_file():
                     raise ValueError("Existing catalog custody missing or outside Bitcoin path")
                 prior=json.loads(path.read_text())
                 if prior.get("hex")!=tx["hex"] or prior.get("blockHash")!=tx["blockHash"]:
@@ -302,7 +307,7 @@ def preserve(root,state,records):
             if text:
                 summary["opReturnText"]=text
             rows[key]={"txid":tx["txid"],"coin":"bitcoin","ticker":"BTC","sourceId":"bitcoin",
-                       "rawPath":rel.relative_to("data").as_posix(),"streamLabel":"Bitcoin Main Thunderword",
+                       "rawPath":raw_path(rel,path_base),"archivePathBase":path_base,"streamLabel":"Bitcoin Main Thunderword",
                        "summary":summary}
             changed+=1
         for path in stage.rglob("*.json"):

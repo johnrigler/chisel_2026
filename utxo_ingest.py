@@ -66,7 +66,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     import hashlib
     import subprocess
     from selective_scan import select_slice
-    from archive_layout import write_inventory, stage_native_transaction
+    from archive_layout import active_path_base, write_inventory, stage_native_transaction
     sys.path.insert(0, str(scanner / "tools"))
     if coin not in ("mvc", "bsv"):
         raise ValueError("Unsupported scanner ledger")
@@ -120,7 +120,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
         if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
             raise ValueError("Archive year boundary; no writes")
         write_inventory(stage, coin, height, stamp, block["blockHash"],
-                        block["merkleRoot"], ids, adapter.BASE)
+                        block["merkleRoot"], ids, adapter.BASE, path_base=active_path_base(root))
         def fetch_verified(ordinal, txid):
             raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
             if len(raw) > 80 * 1024 * 1024:
@@ -168,14 +168,21 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
 def preserve(root, stage, coin="mvc"):
     if coin not in ("mvc", "bsv"):
         raise ValueError("Unsupported archive ledger")
+    from archive_layout import active_path_base, ledger_root, raw_path
+    path_base = active_path_base(root)
+    custody = ledger_root(coin, path_base)
+    coverage_dir = Path("data/coverage") / coin
     ticker = "SPACE" if coin == "mvc" else "BSV"
     import json
-    from pathlib import Path
     import shutil
     import sys
     for item in sorted(p for p in stage.rglob("*") if p.is_file() and p.suffix in (".json",".tx")):
         relative = item.relative_to(stage)
+        if not (relative.is_relative_to(custody) or relative.is_relative_to(coverage_dir)):
+            raise ValueError("Unexpected path in ledger stage")
         target = root / relative
+        if item.resolve() != item or target.resolve() != target:
+            raise ValueError("Symlink in ledger stage or destination")
         if target.exists() and relative.as_posix() not in (f"data/coverage/{coin}/pilot.json", f"data/coverage/{coin}/forward.json", f"data/coverage/{coin}/verified-forward.json", f"data/coverage/{coin}/verified-backward.json"):
             if target.is_symlink() or (target.read_bytes() != item.read_bytes() if item.suffix == ".tx" else json.loads(target.read_text()) != json.loads(item.read_text())):
                 raise ValueError("Existing record differs: " + str(relative))
@@ -196,19 +203,19 @@ def preserve(root, stage, coin="mvc"):
         print("Catalog unavailable; raw records preserved:", exc, file=sys.stderr)
         return
     from native_custody import read_native_metadata
-    for item in sorted((stage / "data/transactions" / coin).rglob("*")):
+    for item in sorted((stage / custody).rglob("*")):
         if not item.is_file() or item.name == "block.json" or item.name.endswith(".meta.json") or item.suffix not in (".json",".tx"):
             continue
         tx = read_native_metadata(item) if item.suffix == ".tx" else json.loads(item.read_text())
         txid = tx["txid"]
-        raw = item.relative_to(stage / "data").as_posix()
+        raw = raw_path(item.relative_to(stage), path_base)
         if (coin, txid) in rows and rows[(coin, txid)].get("rawPath") == raw:
             continue
         old = rows.get((coin, txid), {})
         rows[(coin, txid)] = {
             **old,
             "txid": txid, "coin": coin, "ticker": ticker, "sourceId": coin,
-            "rawPath": raw, "streamLabel": ticker + " archive",
+            "rawPath": raw, "archivePathBase": path_base, "streamLabel": ticker + " archive",
             "summary": {**old.get("summary", {}), "txid": txid, "coin": coin, "ticker": ticker,
                         "blockTime": tx["blockTime"], "blockHeight": tx["blockHeight"],
                         "transactionBytes": tx.get("size"), "title": old.get("summary", {}).get("title", ticker + " transaction")},

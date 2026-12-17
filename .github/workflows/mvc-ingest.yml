@@ -127,7 +127,9 @@ jobs:
             python3 "$root/utxo_ingest.py" preserve "$root" "$stage"
             cd "$root"
             git add -- data/coverage/mvc data/index/portal.index.json data/manifest.json
-            if [ -d data/transactions/mvc ]; then git add -- data/transactions/mvc; fi
+            custody=$(python3 -c 'from pathlib import Path; from archive_layout import active_path_base, ledger_root; print(ledger_root("mvc", active_path_base(Path.cwd())))')
+            if [[ "$custody" != mvc && "$custody" != data/transactions/mvc ]]; then exit 1; fi
+            if [ -d "$custody" ]; then git add -- "$custody"; fi
             if git diff --cached --quiet; then echo "Checkpoint did not advance"; exit 1; fi
             height=$(python3 -c 'import json,sys; from pathlib import Path; print(json.loads(next(Path(sys.argv[1]).glob("data/coverage/mvc/attempts/*/*.json")).read_text())["height"])' "$stage")
             git commit -m "Preserve MVC transaction selection at height $height"

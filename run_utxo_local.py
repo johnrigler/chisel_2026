@@ -93,8 +93,10 @@ def run(root,scanner,args):
                 from audit_mvc import audit
                 audit(root)
             paths = [f"data/coverage/{args.coin}", "data/index/portal.index.json", "data/manifest.json"]
-            if (root/"data/transactions"/args.coin).is_dir():
-                paths.append(f"data/transactions/{args.coin}")
+            from archive_layout import active_path_base, ledger_root
+            custody = ledger_root(args.coin, active_path_base(root))
+            if (root / custody).is_dir():
+                paths.append(custody.as_posix())
             git(root,"add","--",*paths)
             pending = subprocess.run(["git","-C",str(root),"diff","--cached","--quiet"]).returncode
             if pending == 1:
