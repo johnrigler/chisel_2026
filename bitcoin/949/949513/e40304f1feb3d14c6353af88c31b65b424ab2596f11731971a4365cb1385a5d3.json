@@ -1,0 +1,68 @@
+{
+  "txid": "e40304f1feb3d14c6353af88c31b65b424ab2596f11731971a4365cb1385a5d3",
+  "version": 2,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "6e2bdd3a6cefe535dcb3ff1540193aa02645fe6cc5422ec4e52f425586ba2736",
+      "vout": 4,
+      "prevout": {
+        "scriptpubkey": "0014c275f104fce1c217af5fa8f6a460aa4b152a91fc",
+        "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 c275f104fce1c217af5fa8f6a460aa4b152a91fc",
+        "scriptpubkey_type": "v0_p2wpkh",
+        "scriptpubkey_address": "bc1qcf6lzp8uu8pp0t6l4rm2gc92fv2j4y0uksase6",
+        "value": 2500
+      },
+      "scriptsig": "",
+      "scriptsig_asm": "",
+      "witness": [
+        "304502210094261ad7003b458447972d57d7d5c7566bd69bea828097a53e45047ffe79873902207eda21369f2b23b35d8031167ad3fcfd9a8529c9789ab7e7f593577659463b5601",
+        "0336257a94336d9409ba3939087dec5ca0152cfa79138bcc7c94c84c3d36eacfed"
+      ],
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "00144b88bf888389371ccc4acf16e5ca092dac9d7016",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 4b88bf888389371ccc4acf16e5ca092dac9d7016",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qfwytlzyr3ym3enz2eutwtjsf9kkf6uqkjydk3e",
+      "value": 1000
+    },
+    {
+      "scriptpubkey": "6a4c7170776964313a72323a636e56755a584e7459584a304d6a41794e673a626331716366366c7a703875753870703074366c34726d32676339326676326a347930756b73617365363a626331716366366c7a703875753870703074366c34726d32676339326676326a347930756b7361736536",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHDATA1 70776964313a72323a636e56755a584e7459584a304d6a41794e673a626331716366366c7a703875753870703074366c34726d32676339326676326a347930756b73617365363a626331716366366c7a703875753870703074366c34726d32676339326676326a347930756b7361736536",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    },
+    {
+      "scriptpubkey": "0014c275f104fce1c217af5fa8f6a460aa4b152a91fc",
+      "scriptpubkey_asm": "OP_0 OP_PUSHBYTES_20 c275f104fce1c217af5fa8f6a460aa4b152a91fc",
+      "scriptpubkey_type": "v0_p2wpkh",
+      "scriptpubkey_address": "bc1qcf6lzp8uu8pp0t6l4rm2gc92fv2j4y0uksase6",
+      "value": 1143
+    }
+  ],
+  "size": 348,
+  "weight": 1062,
+  "sigops": 1,
+  "fee": 357,
+  "status": {
+    "confirmed": true,
+    "block_height": 949513,
+    "block_hash": "00000000000000000000aabdb0bc8f0182fa5427084efa2d989e76a37c46f5fb",
+    "block_time": 1778848003
+  },
+  "coin": "bitcoin",
+  "blockTime": 1778848003,
+  "blockHeight": 949513,
+  "blockHash": "00000000000000000000aabdb0bc8f0182fa5427084efa2d989e76a37c46f5fb",
+  "source": "mempool.space",
+  "discoveryProvider": "blockchair",
+  "discoveryAddress": "bc1qfwytlzyr3ym3enz2eutwtjsf9kkf6uqkjydk3e",
+  "discoveryTarget": "proof-of-work-id-registry",
+  "txidVerified": false,
+  "custodyFormat": "provider-json"
+}
