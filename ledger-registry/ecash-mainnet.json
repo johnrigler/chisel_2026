@@ -417,6 +417,21 @@
       "id": "message-index-survey",
       "label": "Verified dispatch marker-index survey",
       "url": "https://github.com/johnrigler/chisel/blob/945ba3316c5bf0363b62de3b2cfd225b2f33fcfa/debug/xec-marker-index-001-v1.ts"
+    },
+    {
+      "id": "ecashchat-announcement",
+      "label": "eCashChat launch announcement",
+      "url": "https://e.cash/blog/ecash-monthly-recap-april-2024"
+    },
+    {
+      "id": "ecash-bip21",
+      "label": "eCash native BIP21 additions",
+      "url": "https://github.com/Bitcoin-ABC/bitcoin-abc/blob/master/doc/standards/bip21-ecash-additions.md"
+    },
+    {
+      "id": "pay-ecash",
+      "label": "Universal wallet review links",
+      "url": "https://docs.e.cash/pay/"
     }
   ],
   "message": {
@@ -465,9 +480,15 @@
   },
   "applications": [
     {
+      "id": "ecosystem",
+      "label": "Open eCash",
+      "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace&marketView=ecosystem",
+      "snapshot": "ecash-mainnet.json"
+    },
+    {
       "id": "marketplace",
       "label": "Open eCash marketplace",
-      "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace",
+      "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace&marketView=gallery",
       "snapshot": "ecash-marketplace.json"
     },
     {
@@ -476,5 +497,72 @@
       "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace&marketView=messages",
       "snapshot": "ecash-message-index.json"
     }
-  ]
+  ],
+  "ecosystem": {
+    "observedAt": "2026-12-17",
+    "services": [
+      {
+        "id": "ecash",
+        "name": "eCash",
+        "category": "Project",
+        "url": "https://e.cash/",
+        "description": "Network documentation, roadmap and ecosystem.",
+        "protocols": []
+      },
+      {
+        "id": "cashtab",
+        "name": "Cashtab",
+        "category": "Wallet",
+        "url": "https://cashtab.com/",
+        "description": "Non-custodial XEC wallet, token management and transaction review.",
+        "protocols": [
+          "00746162",
+          "64726f70"
+        ]
+      },
+      {
+        "id": "ecash-live",
+        "name": "eCash Live",
+        "category": "Messages & network",
+        "url": "https://ecashlive.net/",
+        "description": "Network visualization, keyword monitoring and public wallet-to-wallet messaging.",
+        "protocols": []
+      },
+      {
+        "id": "ecash-flow",
+        "name": "eCash Live — Flow",
+        "category": "Public feed",
+        "url": "https://ecashlive.net/flow/",
+        "description": "Network-wide on-chain message discovery and topics.",
+        "protocols": []
+      },
+      {
+        "id": "ecashchat",
+        "name": "eCashChat",
+        "category": "Social messaging",
+        "url": "https://ecashchat.com/",
+        "description": "On-chain chat project announced April 2024. Current website availability has not been independently verified.",
+        "protocols": [
+          "63686174"
+        ]
+      },
+      {
+        "id": "explorer",
+        "name": "eCash Block Explorer",
+        "category": "Ledger explorer",
+        "url": "https://explorer.e.cash/",
+        "description": "Independent transaction, block and token exploration.",
+        "protocols": []
+      },
+      {
+        "id": "ecosystem-hub",
+        "name": "eCash Ecosystem Hub",
+        "category": "Community directory",
+        "url": "https://ecashecosystem.com/",
+        "description": "Community resources and ecosystem applications.",
+        "protocols": []
+      }
+    ],
+    "protocolNotes": "Public links are discovery references, not endorsements. Chisel's native direct-message draft uses the Cashtab LOKAD ID; it does not claim interoperability with undecoded eCashChat formats."
+  }
 }
