@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
-from archive_layout import transaction_path, transaction_candidates
+from archive_layout import active_path_base, transaction_path, transaction_candidates
 
 ADDRESS = "1111111111111111111114oLvT2"
 BASE = "https://mempool.space/api"
@@ -60,6 +60,7 @@ def main():
         parser.error("--before must be a lowercase 64-character TXID")
     root = Path(__file__).resolve().parent
     year = int(root.name.removeprefix("chisel_"))
+    path_base = active_path_base(root)
     page = get_page(args.before)
     records = [record(tx) for tx in page]
     if len({r["txid"] for r in records}) != len(records):
@@ -74,9 +75,9 @@ def main():
             older += int(record_year < year)
             continue
         txid, height, stamp = tx["txid"], tx["blockHeight"], tx["blockTime"]
-        path = root / transaction_path("bitcoin", height, stamp, txid)
-        exists = any((root / p).exists() for p in
-                     transaction_candidates("bitcoin", height, stamp, txid))
+        path = root / transaction_path("bitcoin", height, stamp, txid, path_base=path_base)
+        exists = any((root / p).exists() for p in transaction_candidates(
+            "bitcoin", height, stamp, txid, path_base=path_base))
         if args.write and not exists:
             if any(p.is_symlink() for p in (path, *path.parents)):
                 raise ValueError("Symlink in custody path")
