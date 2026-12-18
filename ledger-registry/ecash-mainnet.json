@@ -47,6 +47,12 @@
       "date": "2026-12-16",
       "summary": "733 XECX-tagged history transactions reported; ten confirmed tagged and wholly known-distributor-funded rounds sampled. Normalized XEC per 100,000 eligible XECX varied from 19.8283 on December 6 to 1.4367 on December 9 and 16.5378 on December 15 (UTC). December 9 minimum eligibility was 441,528.81 XECX. A standardized rate is not an actual payment or future yield; coverage is incomplete.",
       "source": "marker-probe"
+    },
+    {
+      "title": "Indexed public communications",
+      "date": "2026-12-18",
+      "summary": "Confirmed LOKAD index reported 1,915 drop, 9,758 Cashtab message and 13,836 eCashChat transaction hits. Of 140 sampled drop transactions, 91 readable message-bearing payloads targeted ten distinct token IDs; 49 had no readable message. eCashChat sample shapes not decoded; marker hits are not verified messages. 30 public-airdrop references retained; no recipient lists.",
+      "source": "message-index-survey"
     }
   ],
   "technical": [
@@ -112,6 +118,21 @@
       "name": "XECX",
       "kind": "distribution metadata",
       "marker": "58454358"
+    },
+    {
+      "name": "Cashtab message",
+      "kind": "public communication discovery",
+      "marker": "00746162"
+    },
+    {
+      "name": "eCashChat",
+      "kind": "public communication discovery",
+      "marker": "63686174"
+    },
+    {
+      "name": "Token trollbox",
+      "kind": "public communication discovery",
+      "marker": "54424f58"
     }
   ],
   "assets": [
@@ -391,6 +412,11 @@
       "id": "first-voice",
       "label": "First curated eCash transaction (preserved JSON and exact wire hex)",
       "url": "https://raw.githubusercontent.com/johnrigler/chisel_2026/main/data/transactions/ecash/966/966139/6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607.json"
+    },
+    {
+      "id": "message-index-survey",
+      "label": "Verified dispatch marker-index survey",
+      "url": "https://github.com/johnrigler/chisel/blob/945ba3316c5bf0363b62de3b2cfd225b2f33fcfa/debug/xec-marker-index-001-v1.ts"
     }
   ],
   "message": {
@@ -401,7 +427,7 @@
   },
   "voices": {
     "summary": "The public ledger can carry messages and protocol-defined interactions in addition to payments. This is the place to surface conversations and other public expression in their native context, rather than reducing everything to tokenomics.",
-    "coverage": "One curated public human-authored message is preserved with the hash-verified native transaction and its decoded OP_RETURN. This is one meaningful selected transaction, not a full conversation or marketplace inventory.",
+    "coverage": "Ten reviewed readable message-bearing airdrops are currently selected in data/index/selected/ecash.json. The marker survey is a separate bounded discovery list, not complete custody or proof of authorship.",
     "records": [
       {
         "id": "ecash-mainnet:6a8bcab90a39afb366e5488cb30e52052551f7491d484185b8b834e9c805e607",
@@ -433,7 +459,9 @@
       "Read native OP_RETURN pushes and identify protocol markers before attempting UTF-8 decoding.",
       "Keep raw bytes, encoding and exact transaction/block/output references. Distinguish plain text, structured data and binary markers.",
       "Separate verified public messages from editorial interpretation; a transfer or marker does not by itself prove speech, authorship or endorsement."
-    ]
+    ],
+    "selectedIndex": "../data/index/selected/ecash.json",
+    "discoveryIndex": "ecash-message-index.json"
   },
   "applications": [
     {
@@ -441,6 +469,12 @@
       "label": "Open eCash marketplace",
       "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace",
       "snapshot": "ecash-marketplace.json"
+    },
+    {
+      "id": "messages",
+      "label": "Open eCash messages",
+      "href": "https://johnrigler.github.io/chisel/index.html?mode=portal&app=marketplace&marketView=messages",
+      "snapshot": "ecash-message-index.json"
     }
   ]
 }
