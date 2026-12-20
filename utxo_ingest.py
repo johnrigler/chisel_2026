@@ -131,8 +131,13 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
                 raise ValueError("Partial checkpoint no longer matches verified inventory")
         write_inventory(stage, coin, height, stamp, block["blockHash"],
                         block["merkleRoot"], ids, adapter.BASE, path_base=active_path_base(root))
+        raw_source = None
+        if coin == "bsv":
+            from bsv_bulk import RawSource
+            raw_source = RawSource(api, ids)
         def fetch_verified(ordinal, txid):
-            raw = bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"])
+            raw = (raw_source.raw(ordinal, txid) if raw_source is not None
+                   else bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"]))
             if len(raw) > 80 * 1024 * 1024:
                 raise ValueError(f"Individual raw transaction requires segmented storage: {len(raw)} bytes")
             tx = adapter.decode(raw)
@@ -142,7 +147,17 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
                       blockOrdinal=ordinal, source=adapter.BASE, txidVerified=True)
             return tx
         coverage = select_slice(ids, fetch_verified, lambda tx: adapter.reasons(tx, 1000),
-                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline - (5 if coin == "bsv" else 0), native=True)
+                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline - (5 if coin == "bsv" else 0), native=True,
+                                stop_on_rate_limit=coin == "bsv")
+        if coverage["stop"] == "provider-rate-limit":
+            # Do not hit the provider again or publish a slice without a final header check.
+            raise UpstreamUnavailable(f"{coin} HTTP 429 during transaction fetch; will resume from last saved cursor")
+        if raw_source is not None:
+            coverage["rawTransport"] = {
+                "batchAttempts": raw_source.attempts,
+                "batchHits": raw_source.hits,
+                "singleAttempts": raw_source.single,
+            }
         coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
                         enumerationComplete=True)
         # The ordered inventory was Merkle-verified. Do not publish if a

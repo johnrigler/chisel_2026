@@ -5,7 +5,8 @@ from content_guard import restricted
 
 def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False,
                  max_transactions=500, max_bytes=32_000_000,
-                 max_file_bytes=80 * 1024 * 1024, deadline=float("inf")):
+                 max_file_bytes=80 * 1024 * 1024, deadline=float("inf"),
+                 stop_on_rate_limit=False):
     """Return honest partial coverage. retain(tx) must durably stage one record."""
     import json
     if not 0 <= start <= len(ids):
@@ -27,6 +28,9 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
             tx = fetch_verified(ordinal, txid)
             reasons = classify(tx)
         except (OSError, ValueError, KeyError) as exc:
+            if stop_on_rate_limit and getattr(exc, "code", None) == 429:
+                stop = "provider-rate-limit"
+                break
             unavailable.append({"ordinal": ordinal, "txid": txid, "reason": str(exc)[:300]})
             ordinal += 1
             continue
