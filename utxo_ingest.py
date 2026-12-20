@@ -60,14 +60,21 @@ def checkpoint_after_slice(previous, coverage, direction="backward"):
 
 
 def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, direction="backward", coin="mvc"):
-    import datetime as dt
     import json
     import sys
     import time
     import hashlib
     import subprocess
     from selective_scan import select_slice
-    from archive_layout import active_path_base, write_inventory, stage_native_transaction
+    from archive_layout import (
+        active_path_base, archive_year_for_root, checked_block_stamp,
+        PinnedBlockAPI, write_inventory, stage_native_transaction,
+    )
+    bucket = archive_year_for_root(root)
+    if bucket != "2026":
+        # A history launcher must share quota/backoff and verified year anchors
+        # with the active scanner before it can admit a historical slice.
+        raise ValueError("Historical acquisition is not enabled for this launcher")
     sys.path.insert(0, str(scanner / "tools"))
     if coin not in ("mvc", "bsv"):
         raise ValueError("Unsupported scanner ledger")
@@ -107,7 +114,12 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     scanner_ref = subprocess.check_output(["git", "-C", str(scanner), "rev-parse", "HEAD"], text=True).strip()
     info = {"height": height, "source": adapter.BASE, "scannerRef": scanner_ref}
     try:
-        block, ids = adapter.block_ids(api, height)
+        header = api.get("/block/" + str(height))
+        stamp = checked_block_stamp(header, height, bucket)
+        block, ids = adapter.block_ids(PinnedBlockAPI(api, height, header), height)
+        if any(block.get(key) != header.get(key) for key in
+               ("height", "blockHash", "merkleRoot", "txCount", "timestamp")):
+            raise ValueError("Block header changed during enumeration")
     except (OSError, ValueError, KeyError) as exc:
         coverage = dict(info, complete=False, enumerationComplete=False,
                         startOrdinal=start, nextOrdinal=start, stop="enumeration-error",
@@ -117,9 +129,6 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
             partial = previous.get("partial", {})
             if partial.get("blockHash") != block["blockHash"] or partial.get("enumerated") != len(ids):
                 raise ValueError("Partial checkpoint no longer matches verified inventory")
-        stamp = int(block["timestamp"]) // 1000
-        if dt.datetime.fromtimestamp(stamp, dt.timezone.utc).year != 2026:
-            raise ValueError("Archive year boundary; no writes")
         write_inventory(stage, coin, height, stamp, block["blockHash"],
                         block["merkleRoot"], ids, adapter.BASE, path_base=active_path_base(root))
         def fetch_verified(ordinal, txid):

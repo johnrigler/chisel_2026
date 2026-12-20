@@ -32,6 +32,60 @@ def active_path_base(root):
     return "root"
 
 
+def archive_bucket(stamp):
+    """Return the UTC calendar-year bucket or legacy for a confirmed stamp."""
+    if type(stamp) is not int or stamp < 0:
+        raise ValueError("Invalid archive block timestamp")
+    try:
+        year = datetime.fromtimestamp(stamp, timezone.utc).year
+    except (ValueError, OSError, OverflowError) as exc:
+        raise ValueError("Invalid archive block timestamp") from exc
+    return str(year) if year >= 2019 else "legacy"
+
+
+def archive_year_for_root(root):
+    """An existing checkout name supplies the year; dates never select a root path."""
+    name = Path(root).name
+    if name == "chisel_legacy":
+        return "legacy"
+    match = re.fullmatch(r"chisel_([0-9]{4})", name)
+    if not match or int(match[1]) < 2019:
+        raise ValueError("Expected a configured annual archive or chisel_legacy")
+    return match[1]
+
+
+def checked_block_stamp(header, height, bucket):
+    """Reject a mismatched header before transaction enumeration or custody IO."""
+    if not isinstance(header, dict) or type(header.get("height")) is not int or header["height"] != height:
+        raise ValueError("Block header height mismatch")
+    for key in ("blockHash", "merkleRoot"):
+        value = header.get(key)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value):
+            raise ValueError("Invalid block header identity")
+    if type(header.get("txCount")) is not int or header["txCount"] < 1:
+        raise ValueError("Invalid block transaction count")
+    stamp = header.get("timestamp")
+    if type(stamp) is not int or stamp < 0:
+        raise ValueError("Invalid block header timestamp")
+    stamp //= 1000
+    if archive_bucket(stamp) != bucket:
+        raise ValueError("Block UTC year does not match target archive")
+    return stamp
+
+
+class PinnedBlockAPI:
+    """Reuse the admitted header without making an extra provider request."""
+
+    def __init__(self, api, height, header):
+        self.api, self.path, self.header = api, "/block/" + str(height), dict(header)
+
+    def get(self, path):
+        return dict(self.header) if path == self.path else self.api.get(path)
+
+    def request(self, *args, **kwargs):
+        return self.api.request(*args, **kwargs)
+
+
 def ledger_root(coin,path_base="data"):
     if path_base=="data" and re.fullmatch(r"[a-z0-9_-]+",coin):
         return Path("data/transactions")/coin
