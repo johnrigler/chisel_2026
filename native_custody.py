@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from content_guard import require_available
 
 
 def metadata_path(path):
@@ -9,6 +10,7 @@ def metadata_path(path):
 
 
 def read_native_metadata(path):
+    require_available(path.name)
     meta = json.loads(metadata_path(path).read_text(encoding="utf-8"))
     raw = path.read_bytes()
     if (meta.get("schema") != "chisel-native-transaction-v1" or
@@ -20,6 +22,7 @@ def read_native_metadata(path):
 
 def stage_native(root, stage, relative, tx, raw):
     """Caller independently verifies chain-specific TXID before staging."""
+    require_available(relative.name, tx.get('txid'))
     if (relative.suffix != ".tx" or relative.stem != tx.get("txid") or
         not re.fullmatch(r"[0-9a-f]{64}", relative.stem) or tx.get("txidVerified") is not True or
         tx.get("size") != len(raw) or len(raw) > 80*1024*1024):

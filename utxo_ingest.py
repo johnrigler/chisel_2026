@@ -2,6 +2,7 @@
 """Stage and preserve a single verified UTXO block; batch driver handles Git."""
 import argparse
 from pathlib import Path
+from content_guard import restricted
 
 
 class UpstreamUnavailable(RuntimeError):
@@ -180,6 +181,8 @@ def preserve(root, stage, coin="mvc"):
         relative = item.relative_to(stage)
         if not (relative.is_relative_to(custody) or relative.is_relative_to(coverage_dir)):
             raise ValueError("Unexpected path in ledger stage")
+        if relative.is_relative_to(custody) and restricted(relative.name):
+            continue
         target = root / relative
         if item.resolve() != item or target.resolve() != target:
             raise ValueError("Symlink in ledger stage or destination")
@@ -205,6 +208,8 @@ def preserve(root, stage, coin="mvc"):
     from native_custody import read_native_metadata
     for item in sorted((stage / custody).rglob("*")):
         if not item.is_file() or item.name == "block.json" or item.name.endswith(".meta.json") or item.suffix not in (".json",".tx"):
+            continue
+        if restricted(item.name):
             continue
         tx = read_native_metadata(item) if item.suffix == ".tx" else json.loads(item.read_text())
         txid = tx["txid"]

@@ -1,5 +1,6 @@
 """Ledger-neutral selection slices. Storage and verification are adapter callbacks."""
 import time
+from content_guard import restricted
 
 
 def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False,
@@ -17,6 +18,11 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
             stop = "scan-budget"
             break
         txid = ids[ordinal]
+        if restricted(txid):
+            # A policy exclusion is not a provider outage and carries no identity in diagnostics.
+            observations.append({"ordinal": ordinal, "policyExcluded": True})
+            ordinal += 1
+            continue
         try:
             tx = fetch_verified(ordinal, txid)
             reasons = classify(tx)
@@ -47,4 +53,4 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
             "enumerated": len(ids), "verified": verified, "selected": len(selected),
             "selectedTxids": selected, "unavailable": unavailable, "observations": observations,
             "stop": stop,
-            "complete": start == 0 and ordinal == len(ids) and not unavailable}
+            "complete": start == 0 and ordinal == len(ids) and not unavailable and verified == len(ids)}
