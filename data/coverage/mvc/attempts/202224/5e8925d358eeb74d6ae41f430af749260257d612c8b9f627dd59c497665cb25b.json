@@ -1,0 +1,84 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 6,
+  "enumerated": 6,
+  "verified": 6,
+  "selected": 5,
+  "selectedTxids": [
+    "16c7988ed2956698a386be65ccfb9e75d78450f3425b6884bfc189f2041eb040",
+    "59df3d3602239f964a6618ab6b3d4e21e7a1ff4f93d9deb9ef71996ccdaf98f1",
+    "81cbf9da8c6f4b99ca2518d584ef22e5eedd73d2d71bdd656b615546ba5c231f",
+    "6ba26616a560fa5c2e1fbe09e394850f46844b58aafd0598813abe61a8d778dc",
+    "511af9a054ee4f282a804af0ba81f669259ca0397e9b894f08cf9e1305901d61"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "5e98f35eaf0d21abebc1ac5892038cb6124eb22b17852f50fa6c0fb5ed3fd2df",
+      "size": 153,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "16c7988ed2956698a386be65ccfb9e75d78450f3425b6884bfc189f2041eb040",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "59df3d3602239f964a6618ab6b3d4e21e7a1ff4f93d9deb9ef71996ccdaf98f1",
+      "size": 386,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "81cbf9da8c6f4b99ca2518d584ef22e5eedd73d2d71bdd656b615546ba5c231f",
+      "size": 387,
+      "selectionReasons": [
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "6ba26616a560fa5c2e1fbe09e394850f46844b58aafd0598813abe61a8d778dc",
+      "size": 1806,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "511af9a054ee4f282a804af0ba81f669259ca0397e9b894f08cf9e1305901d61",
+      "size": 1614,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output",
+        "protocol-marker-candidate"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "height": 202224,
+  "source": "https://api.microvisionchain.com/open-api-mvc",
+  "scannerRef": "4566f6a8f65952aca43046972461b6acd7e077eb",
+  "blockHash": "000000000000005e9464a8048022cc3b712967659e3086a71c43add93a85308b",
+  "blockTime": 1796747213,
+  "enumerationComplete": true
+}
