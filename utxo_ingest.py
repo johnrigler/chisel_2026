@@ -84,7 +84,9 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     state = root / "data/coverage" / coin / cursor_name
     previous = json.loads(state.read_text()) if state.exists() else {}
     deadline = time.monotonic() + seconds
-    # WhatsOnChain free mainnet is limited to one request per second.\n    # Leave headroom between requests without changing MVC pacing.\n    api = adapter.API(1.10, deadline=deadline) if coin == "bsv" else adapter.API(.35)
+    # WhatsOnChain free mainnet is limited to one request per second.
+    # Leave headroom between requests without changing MVC pacing.
+    api = adapter.API(1.10, deadline=deadline) if coin == "bsv" else adapter.API(.35)
     try:
         tip = api.get("/block/info")
         if tip.get("chain") != "main":

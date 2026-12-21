@@ -217,5 +217,67 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(stage_transaction(root, stage, tx), legacy.relative_to(root))
 
 
+class ScannerEntryTests(unittest.TestCase):
+    def test_real_scan_entry_uses_initialized_adapter_for_both_ledgers(self):
+        import hashlib
+        import io
+        import sys
+        from contextlib import redirect_stdout
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from utxo_ingest import scan
+
+        raw = b"synthetic scanner startup fixture"
+        txid = hashlib.sha256(hashlib.sha256(raw).digest()).digest()[::-1].hex()
+        height = 10
+        header = {"height": height, "blockHash": "d" * 64,
+                  "merkleRoot": txid, "txCount": 1, "timestamp": 1796709070000}
+        for coin, name, pace in (("bsv", "verified-forward.json", 1.10),
+                                 ("mvc", "forward.json", .35)):
+            with self.subTest(coin=coin), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "chisel_2026"
+                stage = Path(tmp) / "stage"
+                scanner = Path(tmp) / "scanner"
+                cursor = root / "data/coverage" / coin / name
+                cursor.parent.mkdir(parents=True)
+                cursor.write_text(json.dumps({"nextHeight": height, "nextOrdinal": 0}))
+                calls, initializations = [], []
+
+                class API:
+                    def __init__(self, delay, **kwargs):
+                        self.delay = delay
+                        self.deadline = kwargs.get("deadline", float("inf"))
+                        initializations.append((delay, kwargs))
+                    def get(self, path):
+                        calls.append(path)
+                        if path == "/block/info":
+                            return {"chain": "main", "blocks": 100}
+                        if path == "/block/" + str(height):
+                            return dict(header)
+                        if path == "/tx/" + txid + "/raw":
+                            return {"hex": raw.hex()}
+                        raise AssertionError("Unexpected synthetic API path")
+
+                adapter = SimpleNamespace(API=API, BASE="https://fixture.invalid",
+                    block_ids=lambda api, h: (api.get("/block/" + str(h)), [txid]),
+                    decode=lambda data: {"txid": txid if data == raw else "bad", "size": len(data)},
+                    reasons=lambda tx, threshold: [])
+                # Invoke the production scan() entry with fake provider adapters.
+                # No network request, real transaction or live archive is used.
+                with patch.dict(sys.modules, {coin + "_skulker": adapter}), \
+                     patch.object(sys, "path", list(sys.path)), \
+                     patch("subprocess.check_output", return_value="fixture-revision"), \
+                     redirect_stdout(io.StringIO()):
+                    scan(root, stage, scanner, coin=coin, direction="forward", seconds=60)
+                self.assertEqual(len(initializations), 1)
+                self.assertEqual(initializations[0][0], pace)
+                self.assertEqual("deadline" in initializations[0][1], coin == "bsv")
+                self.assertEqual(calls, ["/block/info", "/block/10", "/tx/" + txid + "/raw", "/block/10"])
+                result = json.loads((stage / "data/coverage" / coin / name).read_text())
+                self.assertEqual((result["nextHeight"], result["nextOrdinal"]), (height + 1, 0))
+                receipt = json.loads((stage / "data/coverage" / coin / "10.json").read_text())
+                self.assertEqual((receipt["enumerated"], receipt["verified"], receipt["selected"]), (1, 1, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

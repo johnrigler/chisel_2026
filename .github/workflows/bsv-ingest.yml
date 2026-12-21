@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/bsv-ingest.yml'
       - 'test_bsv_ingest.py'
+      - 'test_mvc_ingest.py'
+      - 'test_bsv_bulk.py'
+      - 'bsv_bulk.py'
+      - 'selective_scan.py'
       - 'utxo_ingest.py'
       - 'run_utxo_local.py'
       - 'enrich_utxo.cjs'
@@ -40,6 +44,7 @@ jobs:
         run: |
           python3 chisel_2026/test_mvc_ingest.py
           PYTHONPATH=scanner/tools python3 chisel_2026/test_bsv_ingest.py
+          PYTHONPATH=scanner/tools python3 -m unittest discover -s chisel_2026 -p 'test_bsv_bulk.py'
           node --test scanner/tests/chisel-transform.test.mjs
       - name: Preserve BSV transaction slices
         working-directory: chisel_2026
