@@ -1,0 +1,88 @@
+/* The original responsive gallery layout, backed by the canonical Portal rows. */
+.portalGalleryControls[hidden] { display:none !important; }
+.portalGalleryControls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+  justify-content:space-between;
+  margin:8px 0;
+}
+.portalGalleryControls > div { display:flex; align-items:center; gap:6px; }
+.portalGalleryControls button { width:auto; min-width:40px; min-height:38px; }
+.portalGalleryPage { font-size:12px; font-variant-numeric:tabular-nums; }
+#portalTransactionList[data-presentation="gallery"] ~ #portalPageControls { display:none; }
+#portalTransactionList[data-presentation="gallery"] {
+  display:grid;
+  grid-template-columns:repeat(var(--gallery-columns,2),minmax(0,1fr));
+  /* Continuous scrolling has a capped viewport, not a capped content height.
+     Auto-sized implicit tracks collapse when hundreds of overflow:hidden
+     tiles must fit that viewport. Reserve one complete image + caption per
+     row regardless of how many batches have arrived. */
+  --gallery-row-height:calc(var(--gallery-height,112px) + 22px);
+  grid-auto-rows:var(--gallery-row-height);
+  align-content:start;
+  align-items:start;
+  gap:12px;
+  padding:8px;
+  min-width:0;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  min-height:0;
+  max-height: max(160px, calc(76vh - 96px));
+  overflow-x:hidden;
+  overflow-y:auto;
+  touch-action:pan-y pinch-zoom;
+}
+#portalTransactionList[data-presentation="gallery"].muted { display:block; }
+#portalTransactionList[data-presentation="gallery"] > .portalGalleryTile[hidden] { display:none !important; }
+#portalTransactionList[data-presentation="gallery"] > .portalGalleryTile {
+  display:grid;
+  grid-template-rows:var(--gallery-height,112px) 18px;
+  box-sizing:border-box;
+  height:var(--gallery-row-height);
+  min-height:var(--gallery-row-height);
+  gap:4px;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  color:inherit;
+  text-decoration:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#portalTransactionList[data-presentation="gallery"] .portalGalleryMedia {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-width:0;
+  width:100%;
+  height:var(--gallery-height,112px);
+  overflow:hidden;
+  background:#8882;
+  border-radius:4px;
+}
+#portalTransactionList[data-presentation="gallery"] .portalGalleryMedia :is(img,canvas) {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+#portalTransactionList[data-presentation="gallery"] .portalGalleryCaption {
+  font-family:monospace;
+  font-size:11px;
+  line-height:18px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#portalTransactionList[data-presentation="gallery"] {
+  background:transparent;
+  color:inherit;
+  border:0;
+}

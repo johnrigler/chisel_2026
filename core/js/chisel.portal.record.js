@@ -52,16 +52,28 @@
     return Number.isSafeInteger(height) && encodeBlock(height) === value ? height : null;
   }
   function blockHeight(row) {
+    const live=row.confirmationStatus;
+    if(live?.state==="mempool")return null;
+    if(live?.state==="included"&&Number.isSafeInteger(live.blockHeight))return live.blockHeight;
     const tx = row.raw && (row.raw.tx || row.raw) || {};
     const value = row.summary?.blockHeight ?? row.blockHeight ?? tx.status?.block_height ?? tx.blockHeight ?? tx.block_height ?? tx.blockNumber;
     if (value == null || value === "") return null;
     const n = Number(value);
     return Number.isSafeInteger(n) && n >= 0 ? n : null;
   }
+  function rootArchivePathInfo(path) {
+    const m=/^(evm\/[1-9][0-9]*|[a-zA-Z0-9]+)\/([0-9]+)\/([0-9]+)\/([a-f0-9]{64})\.(tx|json)$/.exec(String(path||""));
+    if (!m) return null;
+    const coin=m[1]==="xec"?"ecash":m[1].split("/")[0],height=Number(m[3]),chainId=m[1].split("/")[1];
+    if (!COINS.includes(coin) || (coin==="evm" && !chainId) || !Number.isSafeInteger(height) || String(height)!==m[3] || String(Math.floor(height/1000))!==m[2]) return null;
+    return {coin,height,chainId,txid:m[4]};
+  }
   function archiveLocation(value) {
     try {
       const u = new URL(value);
       if (u.protocol !== "https:" || u.username || u.password || u.search || u.hash) return null;
+      const rootMatch = u.hostname === "raw.githubusercontent.com" ? u.pathname.match(/^\/johnrigler\/chisel_(20\d{2})\/(?:main|[a-f0-9]{40})\/(.+)$/) : null;
+      if (rootMatch && rootArchivePathInfo(rootMatch[2])) return {year:Number(rootMatch[1]),path:rootMatch[2],root:true};
       const m = u.hostname === "raw.githubusercontent.com" ? u.pathname.match(/^\/johnrigler\/chisel_(20\d{2})\/main\/data\/(transactions\/[A-Za-z0-9_.\/-]+\.(?:json|tx))$/) :
         u.hostname === "johnrigler.github.io" ? u.pathname.match(/^\/chisel_(20\d{2})\/data\/(transactions\/[A-Za-z0-9_.\/-]+\.(?:json|tx))$/) : null;
       if (!m || m[2].split("/").some(p => !p || p === "." || p === "..")) return null;
@@ -75,6 +87,11 @@
       block >= r[1] && (r[2] === null || Number.isSafeInteger(r[2]) && block <= r[2])).map(r=>r[0]);
   }
   function archiveDataUrl(year, path, txid, coin) {
+    if (!/^20\d{2}$/.test(String(year))) return "";
+    txid = String(txid || "").replace(/^0x/i,"").toLowerCase();
+    const rootPath = rootArchivePathInfo(path);
+    if (rootPath) return rootPath.coin===coin && rootPath.txid===txid ?
+      "https://raw.githubusercontent.com/johnrigler/chisel_"+year+"/main/"+path : "";
     if (!/^20\d{2}$/.test(String(year)) || !/^[a-zA-Z0-9_.\/-]+$/.test(path || "") ||
         !String(path).startsWith("transactions/" + coin + "/") ||
         String(path).split("/").some(p=>!p || p==="." || p==="..") ||
@@ -108,15 +125,18 @@
   function archiveInfo(row, dataUrl) {
     const location = archiveLocation(dataUrl) || archiveLocation(row.staticRawUrl) || archiveLocation(row.rawSourceUrl);
     const match = String(row.archiveRoot || "").match(/^chisel_(20\d{2})$/);
-    const height = blockHeight(row), coin = root.CHISEL_PORTAL_STORE.canonicalCoinForRow(row);
+    let height = blockHeight(row);
+    const coin = root.CHISEL_PORTAL_STORE.canonicalCoinForRow(row);
     const stamp = Number(row.summary?.blockTime || row.blockTime || row.raw?.blockTime || 0);
     const year = location?.year || Number(match?.[1] || row.archiveYear) ||
       (stamp > 0 && Number.isFinite(stamp) ? new Date(stamp * 1000).getUTCFullYear() : null);
-    const txid = String(row.txid || "").toLowerCase();
-    const chain = row.chainId || row.summary?.chainId;
-    if (row.archivePathBase === "root") {
+    const txid = String(row.txid || "").replace(/^0x/i, "").toLowerCase();
+    const chain = row.chainId || row.summary?.chainId || row.index?.chainId;
+    if (row.archivePathBase === "root" || location?.root) {
+      const actualRoot = String(location?.root ? location.path : row.staticRawPath || row.archivePath || "");
+      const identified = rootArchivePathInfo(actualRoot);
+      if (height === null && row.confirmationStatus?.state !== "mempool" && identified?.coin === coin && identified.txid === txid) height = identified.height;
       const coordinates = rootArchiveCoordinates(coin,height,txid,chain);
-      const actualRoot = String(row.staticRawPath || row.archivePath || "");
       const match = coordinates && [".tx",".json"].some(ext=>actualRoot === coordinates.directory+txid+ext);
       return {blockHeight:height,year,path:match ? actualRoot : "", pending:false, coordinates, root:true};
     }
@@ -159,6 +179,13 @@
     const candidate = archivePageUrl(row, source);
     return candidate && row.archiveVerifiedUrl === candidate ? candidate : "";
   }
+  // A known canonical archive reference can be visited immediately, even while
+  // the deployed revision is being verified. Never show speculative paths.
+  function archiveBrowseUrl(row, source) {
+    if (row.draftRecord) return "";
+    const info = archiveInfo(row, source);
+    return verifiedArchivePageUrl(row, source) || (info.root && info.path ? archivePageUrl(row, source) : "");
+  }
   async function verifyArchivePage(row, source, request = root.fetch.bind(root)) {
     const candidate = archivePageUrl(row, source);
     if (!candidate) return "";
@@ -180,7 +207,7 @@
         if (!marker.ok) return "";
         const layout = await marker.json();
         if (!layout || Object.keys(layout).length !== 2 || layout.schema !== "chisel-archive-layout-v2" || layout.pathBase !== "root") return "";
-        const txid = String(row.txid || "").toLowerCase();
+        const txid = String(row.txid || "").replace(/^0x/i, "").toLowerCase();
         const blockCatalog = await request(annual+"data/index/archive-v2/"+info.coordinates.directory.slice(0,-1)+".json",options);
         if (!blockCatalog.ok) return "";
         const bits = (await blockCatalog.json())?.[txid];
@@ -360,6 +387,32 @@
     } catch (_) { return false; }
   }
 
+  // Only describe observed reads and save acknowledgements. A localPath may
+  // be an archive hint, and an annual SQLite read can have no localPath at all.
+  function storageStatus(row, fileProxyAvailable) {
+    if (!row?.raw || row.draftRecord) return "";
+    const source = row.rawReadSource || (row.discoverySource === "live-search" ? "live" : "");
+    const labels = {"fileproxy":"FileProxy hit","live":"ledger provider",
+      "browser-cache":"browser cache","browser-cache (offline)":"browser cache (offline)",
+      "static":"public file","archive":"public archive"};
+    const read = labels[source] || "loaded record";
+    let save;
+    if (source === "fileproxy" && !row.fileProxySaveState && !row.rawCacheSavedAt) return "Read: FileProxy hit" +
+      (row.fileProxyInterestState ? " · enrichment " + row.fileProxyInterestState : "");
+    if (row.fileProxySaveState === "pending") save = "save pending";
+    else if (row.fileProxySaveState === "failed") save = "save failed";
+    else if (row.fileProxySaveState === "unconfirmed") save = "save not confirmed";
+    else if (row.fileProxySaveState === "readback-unconfirmed") save = "readback not confirmed";
+    else if (row.fileProxySaveState === "incomplete") save = "incomplete; repair required";
+    else if (row.fileProxySaveState === "cache-verified") save = "cache copy verified (exact readback)";
+    else if (row.fileProxySaveState === "verified") save = "available (exact lookup confirmed)";
+    else if (row.fileProxySaveState === "acknowledged" || row.rawCacheSavedAt) save = "save acknowledged (readback not checked)";
+    else if (fileProxyAvailable === false) save = "offline; persistence not checked";
+    else save = "persistence not checked";
+    return "Read: " + read + " · FileProxy: " + save +
+      (row.fileProxyInterestState ? " · enrichment " + row.fileProxyInterestState : "");
+  }
+
   function createController(options) {
     const deps = options, doc = deps.document || root.document, state = deps.state;
     const get = function (id) { return doc.querySelector("#" + id); };
@@ -399,8 +452,8 @@
       const page = get("portalRecordPage");
       if (page) page.classList.toggle("isAwaitingLedger", root.CHISEL_PORTAL_STORE.ledgerDisplayState(row) === "awaiting-ledger");
       const url = recordUrl(row, root.location.href, source);
-      const signature = [row, row.raw, row.summary, row.loadError, row.publication && row.publication.ledgerState,
-        row.ledgerObserved, row.annotationRevision, row.archiveVerifiedUrl];
+      const signature = [row, row.raw, row.summary, row.loadError, row.publication && row.publication.ledgerState, root.CHISEL_PORTAL_CONFIRMATIONS?.label(row),
+        row.ledgerObserved, row.annotationRevision, row.archiveVerifiedUrl, row.fileProxySaveState, row.fileProxyInterestState, row.localPath, state.fileProxyAvailable];
       if (content && (force || !lastRender || signature.some(function (value, i) { return value !== lastRender[i]; }))) {
         try { deps.render(content, row); }
         catch (error) {
@@ -420,19 +473,21 @@
       if (json) { json.hidden = !source; if (source) json.href = source; }
       const archive = get("portalRecordArchive");
       if (archive) {
-        const target = verifiedArchivePageUrl(row,source), info = archiveInfo(row,source);
+        const target = archiveBrowseUrl(row,source), info = archiveInfo(row,source);
+        const verified = !!verifiedArchivePageUrl(row,source);
         archive.hidden = !target;
         if (target) {
           archive.href = target;
-          archive.textContent = "CHISEL " + info.year + " RECORD";
-          archive.title = "Open the verified archived transaction in a new tab";
+          archive.textContent = "OPEN " + info.year + " ARCHIVE RECORD";
+          archive.title = verified ? "Open the verified archived transaction in a new tab" : "Open the exact archive reference; Pages verification pending";
         } else { archive.removeAttribute("href"); }
         checkArchive(row,source);
       }
       const download = get("portalRecordDownload");
       if (download) download.disabled = !row.raw;
       const status = get("portalRecordStatus");
-      if (status) status.textContent = row.loadError || (!row.raw ? "Reading transaction…" : (row.archiveCaptureStatus || ""));
+      if (status) status.textContent = row.loadError || (!row.raw ? "Reading transaction…" :
+        [storageStatus(row,state.fileProxyAvailable),row.archiveCaptureStatus].filter(Boolean).join(" · "));
       if (deps.onRefresh) deps.onRefresh(row);
     }
 
@@ -457,6 +512,12 @@
     }
 
     async function openUnqualified(route) {
+      if (root.CHISEL_CONTENT_GUARD && !await root.CHISEL_CONTENT_GUARD.available(route.txid, route.dataUrl, route.data)) {
+        returnToList();
+        deps.status("Content unavailable.", true);
+        return null;
+      }
+      deps.onRoute?.();
       rememberList();
       const token = ++sequence;
       current = Object.assign({}, route, {lookup: true});
@@ -502,6 +563,13 @@
     }
 
     async function open(route, row, push) {
+      const guard = root.CHISEL_CONTENT_GUARD;
+      if (guard && !await guard.available(route.txid, route.dataUrl, route.data, row?.txid, row?.staticRawUrl)) {
+        returnToList();
+        deps.status("Content unavailable.", true);
+        return null;
+      }
+      deps.onRoute?.();
       rememberList();
       const token = ++sequence;
       current = Object.assign({}, route, {row: row || deps.placeholder(route)});
@@ -658,6 +726,6 @@
 
   root.CHISEL_PORTAL_RECORD = {publicDataUrl: publicDataUrl, parseRoute: parseRoute, recordUrl: recordUrl,
     compactRecordUrl: compactRecordUrl, encodeTxid: encodeTxid, decodeTxid: decodeTxid,
-    encodeBlock, decodeBlock, blockHeight, archiveLocation, archiveYears, archiveDataUrl, archiveCandidates, archiveInfo, archivePageUrl, archiveDirectoryUrl, verifiedArchivePageUrl, verifyArchivePage,
-    facebookShareUrl: facebookShareUrl, exportRecord: exportRecord, createController: createController};
+    encodeBlock, decodeBlock, blockHeight, archiveLocation, archiveYears, archiveDataUrl, archiveCandidates, archiveInfo, archivePageUrl, archiveDirectoryUrl, archiveBrowseUrl, verifiedArchivePageUrl, verifyArchivePage,
+    facebookShareUrl: facebookShareUrl, exportRecord: exportRecord, storageStatus, createController: createController};
 })(window);

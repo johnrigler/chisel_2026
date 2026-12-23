@@ -87,7 +87,7 @@ jobs:
           test -z "$(git status --porcelain)"
           test "$(git rev-parse HEAD:archive_core.py)" = ee263f0f135433f4771a25ec5cb4bc581e99b6ab
           test "$(git hash-object archive_core.py)" = ee263f0f135433f4771a25ec5cb4bc581e99b6ab
-          jq -e '.core == {"repository":"johnrigler/chisel","ref":"5892bc6b1af27d0f55695a7df645509e22dec000","version":"2.10.50","mode":"vendored"}' archive.json >/dev/null
+          jq -e '.core == {"repository":"johnrigler/chisel","ref":"521b54034188f250f0c2e3f772e55dd2f6b9955e","version":"2.11.16","mode":"vendored"}' archive.json >/dev/null
           python3 -B archive_core.py verify core archive.json
           python3 -B -c 'from pathlib import Path; from refresh_v2_custody import refresh_v2; refresh_v2(Path.cwd())'
           python3 -B core/tools/archive_weekly.py . --apply

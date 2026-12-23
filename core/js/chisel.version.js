@@ -3,7 +3,7 @@
 
   // Single source of truth for the Chisel application release.
   // Increment for every published update to main; preserve earlier ledger protocol versions.
-  const version = '2.10.50';
+  const version = '2.11.16';
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error('Invalid Chisel release version.');
   }
@@ -11,6 +11,27 @@
 
   // Standalone pages can opt in without copying a version string.
   if (typeof document !== 'undefined') {
+    // A project site on GitHub Pages can navigate directly to its account
+    // homepage, even when it was launched without any browser history.
+    // Do not guess a parent on IPFS, custom domains or local deployments.
+    const parentLink = document.getElementById('headerParentLink');
+    if (parentLink && root.location) {
+      const location = new URL(root.location.href);
+      const githubPages = /^([a-z0-9]+(?:-[a-z0-9]+)*)\.github\.io$/i.test(location.hostname);
+      const rootDocument = /^\/[^/]+\.html?$/i.test(location.pathname);
+      if (location.searchParams.get('from') === 'mogwai') {
+        // A fixed destination, not a redirect URL supplied by the query.
+        parentLink.href = 'https://johnrigler.github.io/mogwai/app/';
+        parentLink.title = 'Back to Mogwai Home';
+        parentLink.setAttribute('aria-label', parentLink.title);
+        parentLink.hidden = false;
+      } else if (['http:', 'https:'].includes(location.protocol) && githubPages &&
+          location.pathname.split('/').some(Boolean) && !rootDocument) {
+        parentLink.href = location.origin + '/';
+        parentLink.hidden = false;
+      }
+    }
+
     // The index shell is already visible here; no crypto, ledger or RPC dependency.
     const badge = document.getElementById('version');
     if (badge && document.body && document.getElementById('headerCurrency')) {
@@ -36,7 +57,7 @@
         // Fetch the transaction entry point early, without changing execution order.
         const preload = document.createElement('link');
         preload.rel = 'preload'; preload.as = 'script';
-        preload.href = 'js/app.js?rev=20261126-menu-account-v2913'; preload.fetchPriority = 'high';
+        preload.href = 'js/app.js?rev=20261221-send-diagnostic-v21094'; preload.fetchPriority = 'high';
         document.head.appendChild(preload);
         if (polygon) {
           const ethers = document.createElement('link');

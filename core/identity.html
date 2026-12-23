@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-chisel-release-title="Identity">Chisel Identity</title>
 <style>
@@ -46,11 +47,25 @@ code { overflow-wrap: anywhere; color: #c5f467; }
 .challenge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .challenge label { display: grid; gap: 5px; }
 .hidden { display: none !important; }
+#assetRows { display: grid; gap: 8px; min-width: 0; }
+.asset-row { display: grid; gap: 6px; border: 1px solid #2c3642; padding: 12px; border-radius: 8px; min-width: 0; }
+.asset-row[hidden] { display:none; }
+.asset-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.asset-balance { color: #c5f467; overflow-wrap: anywhere; }
+.asset-path, .asset-provider { font-size: .82rem; overflow-wrap: anywhere; }
+#indexControls { display: flex; gap: 8px; align-items: center; }
+#addressIndex { width: 100%; min-width: 0; }
+#importFormat label { display: block; }
+#seedExport, #importSeed { width: 100%; min-width: 0; }
+#seedTools { display: grid; gap: 8px; }
+a { color: #a5b4fc; }
+
 @media (max-width:600px) {
   .words { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .challenge { grid-template-columns: 1fr; }
 }
 </style>
+  <link rel="stylesheet" href="chisel.touch.css?rev=20261221-touch-v21099">
 </head>
 <body>
 <main>
@@ -93,6 +108,16 @@ code { overflow-wrap: anywhere; color: #c5f467; }
         <button id="recoverUse" type="button">USE THIS IDENTITY</button>
       </div>
     </div>
+    <details id="seedImportDetails">
+      <summary>Import BIP39 seed (512 bits)</summary>
+      <p class="muted">Use the 128 hexadecimal characters shown in Ian Coleman's BIP39 Seed field, not a WIF or Bitcoin address. The optional mnemonic passphrase is already included in that seed.</p>
+      <input id="importSeed" aria-label="BIP39 seed" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="128 hexadecimal characters">
+      <div class="actions">
+        <button id="importSeedUse" type="button">LOAD SEED</button>
+        <button id="restoreSeed" type="button">USE SAVED SEED</button>
+      </div>
+      <p id="seedImportStatus" class="muted" role="status"></p>
+    </details>
     <details>
       <summary>Import WIF or 32-byte private key</summary>
       <p class="muted">Switching currency converts the same key. A WIF cannot recover the mnemonic or other derived keys.</p>
@@ -107,12 +132,16 @@ code { overflow-wrap: anywhere; color: #c5f467; }
     <label for="addressNetwork">Address format</label>
     <select id="addressNetwork">
       <option value="litecoin">Litecoin (LTC)</option>
-      <option value="bitcoin">Bitcoin / BSV / BCH (legacy format)</option>
+      <option value="bitcoin">Bitcoin (BTC)</option>
+      <option value="bsv">Bitcoin SV (BSV; preview)</option>
+      <option value="bitcoincash">Bitcoin Cash (BCH; preview)</option>
+      <option value="ecash">eCash (XEC; preview)</option>
       <option value="mvc">MVC / SPACE (Bitcoin-compatible path)</option>
       <option value="digibyte">DigiByte (DGB)</option>
       <option value="dogecoin">Dogecoin (DOGE)</option>
       <option value="ravencoin">Ravencoin (RVN)</option>
       <option value="polygon">Polygon / EVM</option>
+      <option value="ethereum">Ethereum (ETH; preview)</option>
     </select>
     <div id="derivationControls">
       <label for="derivationMode">Mnemonic derivation</label>
@@ -121,12 +150,36 @@ code { overflow-wrap: anywhere; color: #c5f467; }
         <option value="legacy">Existing Chisel identity (fixed Bitcoin path)</option>
       </select>
       <label for="addressIndex">Address index</label>
-      <input id="addressIndex" type="number" min="0" max="2147483647" step="1" value="0">
+      <div id="indexControls">
+        <button id="previousIndex" type="button" aria-label="Previous address index">−</button>
+        <input id="addressIndex" type="number" min="0" max="2147483647" step="1" value="0">
+        <button id="nextIndex" type="button" aria-label="Next address index">+</button>
+      </div>
+    </div>
+    <div id="importFormat" class="hidden">
+      <label for="keyCompression">Imported public key format</label>
+      <select id="keyCompression">
+        <option value="compressed">Compressed</option>
+        <option value="uncompressed">Uncompressed (older legacy wallets)</option>
+      </select>
     </div>
     <p class="muted" id="keyModeHelp"></p>
     <p class="muted">Derivation: <code id="derivedPath"></code></p>
     <code id="publicAddress" aria-live="polite"></code>
     <p id="addressError" class="warning hidden" role="alert"></p>
+    <section id="seedTools" class="hidden" aria-label="BIP39 seed">
+      <h2>BIP39 seed</h2>
+      <p class="warning">This seed unlocks the entire derived wallet, not just the current address. Use a trusted offline copy for valuable keys. Your browser password manager may sync credentials to other devices; keep an independent offline backup.</p>
+      <label for="seedExport">512-bit seed (128 hex characters)</label>
+      <input id="seedExport" type="password" readonly autocomplete="off" spellcheck="false" placeholder="Hidden until revealed">
+      <label><input id="showSeed" type="checkbox"> Reveal seed</label>
+      <p class="muted">Password-manager username: <code id="seedCredentialName"></code></p>
+      <div class="actions">
+        <button id="saveSeed" type="button">SAVE SEED TO PASSWORD MANAGER</button>
+        <button id="copySeed" type="button">COPY SEED</button>
+      </div>
+      <p id="seedStatus" class="muted" role="status"></p>
+    </section>
     <details>
       <summary>Private key export (keep secret)</summary>
       <label for="convertedWif">WIF (hex key for Polygon)</label>
@@ -146,11 +199,24 @@ code { overflow-wrap: anywhere; color: #c5f467; }
     </div>
     <div class="actions">
       <button id="continue" class="primary" type="button">OPEN CHISEL WITH THIS IDENTITY</button>
+      <a id="assetLink" class="navButton hidden" href="#assetOverview">VIEW CURRENCY ACCOUNTS</a>
+      <button id="clearIdentity" type="button">CLEAR IDENTITY</button>
     </div>
+  </section>
+  <section id="assetOverview" class="panel hidden">
+    <h2>Currency accounts</h2>
+    <p id="assetMode" class="muted"></p>
+    <p class="muted">Mainnet native balances for these exact addresses, not whole wallet totals. Checking sends public addresses to the configured ledger providers; it never sends recovery words or private keys.</p>
+    <div class="actions"><button id="assetCheck" type="button">CHECK SELECTED BALANCE</button></div>
+    <p id="assetStatus" class="muted" role="status"></p>
+    <label for="assetCurrency">Currency account</label>
+    <select id="assetCurrency"></select>
+    <div id="assetRows"></div>
+    <p class="muted">Zcash derivation and shielded accounts are not configured. Tokens, additional account/change paths, and other address types are not scanned.</p>
   </section>
 </main>
 
-<script src="js/chisel.version.js?rev=20261217-archive-v2-portal-v21050"></script>
+<script src="js/chisel.version.js?rev=20261223-archive-reader-v21116"></script>
 <script src="vendor/ethers-6.6.0.umd.min.js"></script>
 <script src="js/chisel.js?rev=20261017-security1"></script>
 <script src="js/chisel.sign.js?rev=20261209-shared-keys-v2982"></script>
@@ -159,7 +225,10 @@ code { overflow-wrap: anywhere; color: #c5f467; }
 <script src="js/chisel.secp256k1.noble.js?20261017-security1"></script>
 <script src="js/chisel.sign.backend.js?20261017-security1"></script>
 <script src="js/chisel.identity.js?rev=20261209-signature-v2983"></script>
-<script src="js/chisel.wallet.js?rev=20261212-pathfinder-v29109"></script>
+<script src="js/chisel.wallet.js?rev=20261221-bip39-seed-v21090"></script>
+<script src="js/chisel.networks.js?rev=20261209-shared-keys-v2982"></script>
+<script src="js/chisel.identity.accounts.js?rev=20261221-indexed-send-v21092"></script>
+<script src="js/chisel.send.identity.js?rev=20261221-indexed-send-v21092"></script>
 <script>
 (() => {
   "use strict";
@@ -202,13 +271,49 @@ code { overflow-wrap: anywhere; color: #c5f467; }
   const derivedPath = document.getElementById("derivedPath");
   derivationMode.value = (hasSignRequest || requestParams.get("return")) ? "legacy" : "bip44";
   let currentSource = "";
-  let currentPassphrase = "";
+  let currentSeed = "";
+  let seedOperation = 0;
   let currentCompression = true;
   let importedPrivateKey = "";
   let currentPhrase = "";
   let currentPrivateKey = "";
   let currentIdentity = "";
   let currentPublicKey = "";
+  const importSeed=document.getElementById("importSeed");
+  const seedTools=document.getElementById("seedTools");
+  const seedExport=document.getElementById("seedExport");
+  const showSeed=document.getElementById("showSeed");
+  const seedStatus=document.getElementById("seedStatus");
+  const seedImportStatus=document.getElementById("seedImportStatus");
+  const seedCredentialName=document.getElementById("seedCredentialName");
+  const saveSeed=document.getElementById("saveSeed");
+  const restoreSeed=document.getElementById("restoreSeed");
+  const copySeed=document.getElementById("copySeed");
+  const assetLink=document.getElementById("assetLink");
+  const keyCompression=document.getElementById("keyCompression");
+  const importFormat=document.getElementById("importFormat");
+  const previousIndex=document.getElementById("previousIndex");
+  const nextIndex=document.getElementById("nextIndex");
+  let accountOverview=null;
+  function clearAccounts(){
+    if(accountOverview)accountOverview.clear();
+    assetLink.classList.add("hidden");
+  }
+  function renderAccounts(derived){
+    if(hasSignRequest||requestParams.get("return")||typeof CHISEL_IDENTITY_ACCOUNTS==="undefined")return;
+    const A=CHISEL_IDENTITY_ACCOUNTS;
+    if(!accountOverview)accountOverview=A.mount(document.getElementById("assetOverview"),document.getElementById("assetRows"),document.getElementById("assetCheck"),document.getElementById("assetStatus"),document.getElementById("assetCurrency"));
+    try{
+      const bip44=currentSource==="seed"&&derivationMode.value!=="legacy";
+      const rows=bip44?A.rowsForPublicKeys(wallet.publicKeysForSeed(currentSeed,A.networks.map(n=>n.id),{index:addressIndex.value})):
+        A.rowsForKey(derived.publicKey,derived.path,currentCompression);
+      document.getElementById("assetMode").textContent=bip44?
+        "BIP44 · account 0 · external chain (change 0) · address index "+addressIndex.value+". Currency-specific paths; each row corresponds to the same index in Ian Coleman's BIP39 tool.":
+        derived.path?"Existing Chisel fixed-path identity: every address is a representation of the same derived public key.":
+        "Imported single key: every address represents the same key. A private key alone does not contain a seed or sibling derivation paths.";
+      accountOverview.setRows(rows);assetLink.classList.remove("hidden");
+    }catch{clearAccounts();}
+  }
   let challengeIndexes = [];
   let challengeStage = false;
 
@@ -225,7 +330,7 @@ code { overflow-wrap: anywhere; color: #c5f467; }
     addressError.classList.add("hidden");
     if (!currentPublicKey) return;
     try {
-      publicAddressOut.textContent = addressFromPublicKey(currentPublicKey,addressNetwork.value);
+      publicAddressOut.textContent = addressNetwork.value==="ecash"&&typeof CHISEL_IDENTITY_ACCOUNTS!=="undefined"?CHISEL_IDENTITY_ACCOUNTS.cashAddress(currentPublicKey):addressFromPublicKey(currentPublicKey,addressNetwork.value);
       if (currentPrivateKey) {
         const d=wallet.fromPrivateKey(currentPrivateKey,currentCompression,addressNetwork.value);
         convertedWif.value=d.wif || d.privateKey;
@@ -238,18 +343,90 @@ code { overflow-wrap: anywhere; color: #c5f467; }
   function derive(value,network="bitcoin",options={}) {
     return wallet.derive(value,network,options);
   }
-  function deriveSelected(value,secret=currentPassphrase) {
-    return derive(value,addressNetwork.value,{index:derivationMode.value==="legacy"?0:addressIndex.value,
-      legacy:derivationMode.value==="legacy",passphrase:secret});
+  function deriveSelectedSeed(seed) {
+    return wallet.deriveSeed(seed,addressNetwork.value,{index:derivationMode.value==="legacy"?0:addressIndex.value,
+      legacy:derivationMode.value==="legacy"});
   }
+  function resetIdentity() {
+    ++seedOperation;
+    clearAccounts();
+    currentSource="";currentSeed="";currentPrivateKey="";currentPublicKey="";currentIdentity="";importedPrivateKey="";currentPhrase="";
+    phrase.value="";passphrase.value="";importWif.value="";importSeed.value="";
+    words.textContent="";challenge.textContent="";
+    generated.classList.add("hidden");recovery.classList.add("hidden");result.classList.add("hidden");
+    publicAddressOut.textContent="";convertedWif.value="";convertedWif.type="password";showConvertedWif.checked=false;
+    identityOut.textContent="";identityOut.title="";derivedPath.textContent="";continueButton.disabled=true;
+    showSeed.checked=false;seedExport.value="";seedExport.type="password";
+    seedCredentialName.textContent="";seedStatus.textContent="";seedImportStatus.textContent="";
+    seedTools.classList.add("hidden");
+  }
+  function loadSeed(input) {
+    const seed=wallet.normalizeSeed(input);
+    const derived=deriveSelectedSeed(seed);
+    resetIdentity();
+    currentSeed=seed;currentSource="seed";
+    seedCredentialName.textContent=wallet.seedCredentialId(seed);
+    showIdentity(derived);
+  }
+  // Explicit user actions only: the browser's credential vault is the persistence boundary.
+  document.getElementById("importSeedUse").addEventListener("click",()=>{
+    try{loadSeed(importSeed.value);}
+    catch{seedImportStatus.textContent="Could not load seed. Check the 128 hexadecimal characters and selected index.";}
+  });
+  restoreSeed.addEventListener("click",async()=>{
+    const request=++seedOperation;
+    seedImportStatus.textContent="";
+    if(typeof PasswordCredential==="undefined"||!navigator.credentials?.get){
+      seedImportStatus.textContent="Open your password manager and paste the saved seed into this field manually.";return;
+    }
+    try{
+      const credential=await navigator.credentials.get({password:true,mediation:"required"});
+      if(request!==seedOperation)return;
+      if(!credential){seedImportStatus.textContent="No seed selected.";return;}
+      const seed=wallet.normalizeSeed(credential.password);
+      if(credential.id!==wallet.seedCredentialId(seed))throw Error("Seed credential mismatch");
+      loadSeed(seed);
+      seedStatus.textContent="Restored the selected saved seed.";
+    }catch{
+      if(request===seedOperation)seedImportStatus.textContent="No matching BIP39 seed credential was restored. Select a Chisel seed, not a saved WIF.";
+    }
+  });
+  saveSeed.addEventListener("click",async()=>{
+    if(!currentSeed||currentSource!=="seed"||hasSignRequest||requestParams.get("return"))return;
+    const seed=currentSeed,request=seedOperation,id=wallet.seedCredentialId(seed);
+    if(typeof PasswordCredential==="undefined"||!navigator.credentials?.store){
+      seedStatus.textContent="Direct password-manager storage is unavailable. Add a credential manually using the displayed username and the seed as its password.";return;
+    }
+    try{
+      const credential=new PasswordCredential({id,password:seed,name:"Chisel BIP39 seed · "+id.split(":")[1]});
+      const saved=await navigator.credentials.store(credential);
+      if(request!==seedOperation)return;
+      seedStatus.textContent=saved?"Browser accepted the seed credential. Verify it in your password manager.":"The browser did not confirm the save; verify it in your password manager.";
+    }catch{if(request===seedOperation)seedStatus.textContent="Password-manager save was not completed.";}
+  });
+  showSeed.addEventListener("change",()=>{
+    const reveal=showSeed.checked&&currentSource==="seed"&&!hasSignRequest&&!requestParams.get("return");
+    seedExport.type=reveal?"text":"password";seedExport.value=reveal?currentSeed:"";
+  });
+  copySeed.addEventListener("click",async()=>{
+    if(!currentSeed||currentSource!=="seed"||hasSignRequest||requestParams.get("return"))return;
+    const request=seedOperation;
+    if(!navigator.clipboard?.writeText){seedStatus.textContent="Clipboard unavailable. Use Reveal seed only if you need to enter it manually.";return;}
+    try{
+      await navigator.clipboard.writeText(currentSeed);
+      if(request===seedOperation)seedStatus.textContent="Seed copied. Paste only into your password manager and clear your clipboard afterward.";
+    }catch{if(request===seedOperation)seedStatus.textContent="Copy failed. Use Reveal seed only if you need to enter it manually.";}
+  });
+  document.getElementById("clearIdentity").addEventListener("click",resetIdentity);
+  if(typeof window!=="undefined")window.addEventListener("pagehide",resetIdentity);
   function refreshSelection() {
     if (!currentSource) {renderPublicAddress();return;}
     try {
-      const d=currentSource==="mnemonic"?deriveSelected(currentPhrase):
+      const d=currentSource==="seed"?deriveSelectedSeed(currentSeed):
         wallet.fromPrivateKey(importedPrivateKey,currentCompression,addressNetwork.value);
       showIdentity(d,false);
     } catch(error) {
-      currentPrivateKey="";currentPublicKey="";currentIdentity="";
+      clearAccounts();currentPrivateKey="";currentPublicKey="";currentIdentity="";
       publicAddressOut.textContent="";convertedWif.value="";identityOut.textContent="";
       derivedPath.textContent="";continueButton.disabled=true;
       addressError.textContent=error.message||String(error);addressError.classList.remove("hidden");
@@ -259,28 +436,43 @@ code { overflow-wrap: anywhere; color: #c5f467; }
   addressNetwork.addEventListener("change",refreshSelection);
   derivationMode.addEventListener("change",refreshSelection);
   addressIndex.addEventListener("input",refreshSelection);
+  function moveIndex(delta){
+    const i=Number(addressIndex.value);
+    if(addressIndex.disabled||!Number.isSafeInteger(i)||i+delta<0||i+delta>2147483647)return;
+    addressIndex.value=String(i+delta);refreshSelection();
+  }
+  previousIndex.addEventListener("click",()=>moveIndex(-1));
+  nextIndex.addEventListener("click",()=>moveIndex(1));
+  keyCompression.addEventListener("change",()=>{
+    if(currentSource!=="wif")return;
+    currentCompression=keyCompression.value==="compressed";refreshSelection();
+  });
   showConvertedWif.addEventListener("change",()=>{
     convertedWif.type=showConvertedWif.checked?"text":"password";
   });
   document.getElementById("importWifUse").addEventListener("click",()=>{
     try {
       const d=wallet.importKey(importWif.value,addressNetwork.value);
-      importedPrivateKey=d.privateKey;currentPhrase="";currentPassphrase="";
-      phrase.value="";passphrase.value="";importWif.value="";currentSource="wif";
+      resetIdentity();importedPrivateKey=d.privateKey;currentSource="wif";
       showIdentity(d);
     } catch(error) {alert("Could not import this key. Check its format and checksum.");}
   });
 
   function showIdentity(derived,scroll=true) {
-    if(derived.phrase) currentPhrase=derived.phrase;
+    if(currentSource==="seed"&&!hasSignRequest&&!requestParams.get("return"))seedTools.classList.remove("hidden");
+    else seedTools.classList.add("hidden");
     currentCompression=derived.compressed!==false;
     if(currentSource==="wif") derivationControls.classList.add("hidden");
     else derivationControls.classList.remove("hidden");
     addressIndex.disabled=derivationMode.value==="legacy";
+    previousIndex.disabled=addressIndex.disabled||Number(addressIndex.value)<=0;
+    nextIndex.disabled=addressIndex.disabled||Number(addressIndex.value)>=2147483647;
+    if(currentSource==="wif"){importFormat.classList.remove("hidden");keyCompression.value=currentCompression?"compressed":"uncompressed";}
+    else importFormat.classList.add("hidden");
     derivedPath.textContent=derived.path||"Imported single key (no derivation path)";
     keyModeHelp.textContent=currentSource==="wif"?"Changing currencies preserves the same private key and compression.":
       derivationMode.value==="legacy"?"Fixed-path recovery: changing currency changes only the representation.":
-      "BIP44 recovery: changing currency or index derives a new key from the words.";
+      "BIP44 recovery: changing currency or index derives a new key from the BIP39 seed.";
     continueButton.disabled=false;
     currentPrivateKey = derived.privateKey;
     currentIdentity = derived.identity;
@@ -296,9 +488,13 @@ code { overflow-wrap: anywhere; color: #c5f467; }
       continueButton.textContent = "SIGN & RETURN";
     } else {
       signRequest.classList.add("hidden");
-      continueButton.textContent = requestParams.get("return") ? "RETURN WITH THIS IDENTITY" : addressNetwork.value === "polygon" ? "OPEN POLYGON SEND WITH THIS IDENTITY" : "OPEN CHISEL WITH THIS IDENTITY";
+      const indexed=currentSource==="seed"&&derivationMode.value!=="legacy";
+      const supported=indexed?globalThis.CHISEL_INDEXED_SEND?.supports(addressNetwork.value):["litecoin","bitcoin","digibyte","ravencoin","polygon"].includes(addressNetwork.value);
+      continueButton.textContent = requestParams.get("return") ? "RETURN WITH THIS IDENTITY" : addressNetwork.value === "polygon" ? "OPEN POLYGON SEND WITH THIS IDENTITY" : supported ? "OPEN CHISEL WITH THIS IDENTITY" : "ADDRESS PREVIEW ONLY";
+      continueButton.disabled=!supported&&!requestParams.get("return");
     }
     result.classList.remove("hidden");
+    renderAccounts(derived);
     if(scroll) result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -359,6 +555,7 @@ code { overflow-wrap: anywhere; color: #c5f467; }
       alert("Mnemonic generation is unavailable in this browser.");
       return;
     }
+    resetIdentity();
     currentPhrase = normalizePhrase(value);
     renderWords(currentPhrase);
     makeChallenge(currentPhrase);
@@ -369,12 +566,12 @@ code { overflow-wrap: anywhere; color: #c5f467; }
     generated.classList.remove("hidden");
     recovery.classList.add("hidden");
     result.classList.add("hidden");
+
   });
 
   recover.addEventListener("click", () => {
+    resetIdentity();
     recovery.classList.remove("hidden");
-    generated.classList.add("hidden");
-    result.classList.add("hidden");
     phrase.focus();
   });
 
@@ -397,21 +594,17 @@ code { overflow-wrap: anywhere; color: #c5f467; }
       return;
     }
     try {
-      const d=deriveSelected(currentPhrase,"");
-      currentSource="mnemonic";currentPassphrase="";importedPrivateKey="";
-      showIdentity(d);
+      loadSeed(wallet.seedFromMnemonic(currentPhrase,""));
     } catch (error) {
-      alert(error.message || String(error));
+      alert("Could not derive the seed. Check the recovery words and selected index.");
     }
   });
 
   recoverUse.addEventListener("click", () => {
     try {
-      const d=deriveSelected(phrase.value,passphrase.value);
-      currentPassphrase=passphrase.value;currentSource="mnemonic";importedPrivateKey="";
-      phrase.value="";passphrase.value="";showIdentity(d);
+      loadSeed(wallet.seedFromMnemonic(phrase.value,passphrase.value));
     } catch (error) {
-      alert(error.message || String(error));
+      alert("Could not derive the seed. Check the recovery words, optional passphrase and selected index.");
     }
   });
 
@@ -455,6 +648,20 @@ code { overflow-wrap: anywhere; color: #c5f467; }
   function openChiselWithIdentity() {
     if (!currentPrivateKey) return;
     const currency = addressNetwork.value;
+    if(currentSource==="seed"&&derivationMode.value!=="legacy"){
+      try{
+        const indexed=CHISEL_INDEXED_SEND.create(currentSeed,addressIndex.value,currency);
+        sessionStorage.setItem(CHISEL_INDEXED_SEND.KEY,JSON.stringify(indexed));
+        const target=new URL("index.html",location.href);
+        target.searchParams.set("mode","send");
+        target.searchParams.set("coin",currency);
+        target.searchParams.set("indexed","1");
+        if(currency==="polygon")target.searchParams.set("chain","137");
+        if(requestParams.get("from")==="mogwai")target.searchParams.set("from","mogwai");
+        location.href=target.href;
+      }catch{alert("Could not open Send with the selected public accounts.");}
+      return;
+    }
     if (currency === "polygon") {
       try {
         // Same one-time, same-tab handoff as the Polygon QR scanner.

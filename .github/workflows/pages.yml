@@ -146,8 +146,8 @@ jobs:
           from pathlib import Path
           
           CORE_REPOSITORY = "johnrigler/chisel"
-          CORE_REF = "5892bc6b1af27d0f55695a7df645509e22dec000"
-          CORE_VERSION = "2.10.50"
+          CORE_REF = "521b54034188f250f0c2e3f772e55dd2f6b9955e"
+          CORE_VERSION = "2.11.16"
           LAYOUT = {"schema": "chisel-archive-layout-v2", "pathBase": "root"}
           
           
@@ -236,7 +236,7 @@ jobs:
           test "$(git -C vendored hash-object archive_core.py)" = ee263f0f135433f4771a25ec5cb4bc581e99b6ab
           test -z "$(git -C vendored status --porcelain)"
           (cd vendored && python3 -B archive_core.py verify core archive.json)
-          python3 -B vendored/core/tools/test_archive_v2_pages.py -v
+          python3 -B -m unittest discover -s vendored/core/tools -p test_archive_v2_pages.py -v
           python3 -B -I -c 'import sys; from pathlib import Path; sys.path.insert(0,str(Path("vendored/core/tools").resolve())); from archive_v2_pages import build; build(Path("vendored"),Path("site"),sys.argv[1],sys.argv[2])' "$ARCHIVE" "$PINNED"
       - name: Publish annual ledger register from the same revision
         env:
