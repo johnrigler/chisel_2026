@@ -1,0 +1,47 @@
+{
+  "txid": "bec57d7cc2a85c528affb2018262df1490cc07798208ddd9443de777232844ca",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "0861330f6dedcd98e5ca61fff35540610205fe01afc26a3321bfb9687d42d6bf",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 4072080
+      },
+      "scriptsig": "47304402205b5f41b9f93fb649f790aa524542e14d71c05e37159410a29f6f9a687c43ac5902206c0e82b40daba3526f00962d6c90ca2ba0cbf3c880bec3a43742af7202465ecd012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_71 304402205b5f41b9f93fb649f790aa524542e14d71c05e37159410a29f6f9a687c43ac5902206c0e82b40daba3526f00962d6c90ca2ba0cbf3c880bec3a43742af7202465ecd01 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 4060480
+    },
+    {
+      "scriptpubkey": "6a1c68747470733a2f2f796f7574752e62652f746c5f2d4845436d523155",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_28 68747470733a2f2f796f7574752e62652f746c5f2d4845436d523155",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 230,
+  "weight": 920,
+  "sigops": 4,
+  "fee": 11600,
+  "status": {
+    "confirmed": true,
+    "block_height": 3150276,
+    "block_hash": "77c9d05b5f8fb80c6b310b0a87b1c14fda135eaa90a10668fab95240a9c8e3e1",
+    "block_time": 1785265328
+  }
+}

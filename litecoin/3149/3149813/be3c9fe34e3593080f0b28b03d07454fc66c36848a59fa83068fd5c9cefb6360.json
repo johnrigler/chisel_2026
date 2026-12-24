@@ -1,0 +1,54 @@
+{
+  "txid": "be3c9fe34e3593080f0b28b03d07454fc66c36848a59fa83068fd5c9cefb6360",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "dcd864da8bb31a3c8263a246c97843dabc7e2811b5c823773240d108188de3a5",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 4106920
+      },
+      "scriptsig": "473044022007fbdd545c7ae18d1a7391e96e45aebf0e40faea77e34b13a106337196c29b64022052df54a1531ceb5374796d0521d9a8948c5c715762677828a4ae484dd723217a012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_71 3044022007fbdd545c7ae18d1a7391e96e45aebf0e40faea77e34b13a106337196c29b64022052df54a1531ceb5374796d0521d9a8948c5c715762677828a4ae484dd723217a01 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 4083680
+    },
+    {
+      "scriptpubkey": "76a914ac95fc09ce4f8d232e5626ff72cbe008377b244588ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 ac95fc09ce4f8d232e5626ff72cbe008377b2445 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LaxWAKExYoUxEYESxANNiEzzzzzzTzk4Fp",
+      "value": 10000
+    },
+    {
+      "scriptpubkey": "6a2368747470733a2f2f7777772e74696b746f6b2e636f6d2f742f5a54414446386d6e6a2f",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_35 68747470733a2f2f7777772e74696b746f6b2e636f6d2f742f5a54414446386d6e6a2f",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 271,
+  "weight": 1084,
+  "sigops": 8,
+  "fee": 13240,
+  "status": {
+    "confirmed": true,
+    "block_height": 3149813,
+    "block_hash": "2f20f2d7decde2793e88e8e17f2efef1de983e882ce07854286086bed8e080c3",
+    "block_time": 1785190897
+  }
+}

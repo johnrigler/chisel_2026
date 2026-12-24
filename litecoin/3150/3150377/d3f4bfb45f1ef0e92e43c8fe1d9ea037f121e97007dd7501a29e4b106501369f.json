@@ -1,0 +1,48 @@
+{
+  "txid": "d3f4bfb45f1ef0e92e43c8fe1d9ea037f121e97007dd7501a29e4b106501369f",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "bec57d7cc2a85c528affb2018262df1490cc07798208ddd9443de777232844ca",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 4060480
+      },
+      "scriptsig": "483045022100fd6d9cd5c3bc972be9aae1c059cfcd2057547d2e93f48cca67e58d5f604505ef02206aae425d207a72f213ee4c5736565798f603e3ae9d273de718db82a5b72d78b8012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_72 3045022100fd6d9cd5c3bc972be9aae1c059cfcd2057547d2e93f48cca67e58d5f604505ef02206aae425d207a72f213ee4c5736565798f603e3ae9d273de718db82a5b72d78b801 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 4039120
+    },
+    {
+      "scriptpubkey": "76a914ac8baa59d0e679f26f5db5c35cd4e8f2bb9f8f6388ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 ac8baa59d0e679f26f5db5c35cd4e8f2bb9f8f63 OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LaxHoLDxMYxBEERzzzzzzzzzzzzzXT2x3a",
+      "value": 10000
+    }
+  ],
+  "size": 226,
+  "weight": 904,
+  "sigops": 8,
+  "fee": 11360,
+  "status": {
+    "confirmed": true,
+    "block_height": 3150377,
+    "block_hash": "012b56425134ba62b979ceb3ad91f195fd6fc49a0c1b643d35f268e5cd1b6b52",
+    "block_time": 1785280390
+  }
+}

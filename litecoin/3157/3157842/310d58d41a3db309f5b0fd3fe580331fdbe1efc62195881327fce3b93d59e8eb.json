@@ -1,0 +1,47 @@
+{
+  "txid": "310d58d41a3db309f5b0fd3fe580331fdbe1efc62195881327fce3b93d59e8eb",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "4ae4af71c457ee4d06c8c441b09ea872b9e02206047e0a0c88980e2998fee05d",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 1741908
+      },
+      "scriptsig": "47304402206bf93ebeb76326a745749515bf77f8eaf593e7a39e26a085d998e6f9f41671c502204b8eced7b44067bdd5229736b5354c03319bebfab45a7e609d69eed9c6fab54c012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_71 304402206bf93ebeb76326a745749515bf77f8eaf593e7a39e26a085d998e6f9f41671c502204b8eced7b44067bdd5229736b5354c03319bebfab45a7e609d69eed9c6fab54c01 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 1728908
+    },
+    {
+      "scriptpubkey": "6a3f68747470733a2f2f726164696f2e67617264656e2f76697369742f73616f2d6a6f73652d64612d636f726f612d6772616e64652d70652f6543463768513749",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_63 68747470733a2f2f726164696f2e67617264656e2f76697369742f73616f2d6a6f73652d64612d636f726f612d6772616e64652d70652f6543463768513749",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 265,
+  "weight": 1060,
+  "sigops": 4,
+  "fee": 13000,
+  "status": {
+    "confirmed": true,
+    "block_height": 3157842,
+    "block_hash": "f67164ce74249cd1792ff17c793dae61223f0f43f63043dc2d9ea7a1162665cb",
+    "block_time": 1786418850
+  }
+}

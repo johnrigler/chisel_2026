@@ -1,0 +1,47 @@
+{
+  "txid": "55b40b2d145b248055d9eff86eb576c59c5525e6804ffabb0f59d4de1da3cc93",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "e0876060420e1bfa78922465d4889c8b3151802a966da7bc5b0e9f8237bcf499",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 1706548
+      },
+      "scriptsig": "483045022100913eb09f5864f10092e136d741ccf55fc443488e19a45dbdc524fa72fed35eb802200cf97dc0bb473978ecea78a00203366841c7dfa240fe03313196192998f60374012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_72 3045022100913eb09f5864f10092e136d741ccf55fc443488e19a45dbdc524fa72fed35eb802200cf97dc0bb473978ecea78a00203366841c7dfa240fe03313196192998f6037401 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 1695468
+    },
+    {
+      "scriptpubkey": "6a0f4655434b78596f5578444169535359",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_15 4655434b78596f5578444169535359",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 218,
+  "weight": 872,
+  "sigops": 4,
+  "fee": 11080,
+  "status": {
+    "confirmed": true,
+    "block_height": 3157890,
+    "block_hash": "c64c804604077ae884b449c492d9362dd284083415eb07522452f1b248850761",
+    "block_time": 1786424583
+  }
+}

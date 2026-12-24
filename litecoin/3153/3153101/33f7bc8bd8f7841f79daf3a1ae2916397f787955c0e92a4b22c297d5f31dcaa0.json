@@ -1,0 +1,54 @@
+{
+  "txid": "33f7bc8bd8f7841f79daf3a1ae2916397f787955c0e92a4b22c297d5f31dcaa0",
+  "version": 1,
+  "locktime": 0,
+  "vin": [
+    {
+      "txid": "42536b270d4b5821380d90675a919790b7409fdb84aa953b69efe1a13648638b",
+      "vout": 0,
+      "prevout": {
+        "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+        "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+        "scriptpubkey_type": "p2pkh",
+        "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+        "value": 3947920
+      },
+      "scriptsig": "483045022100b866d931392b20a86ca3b3b4f76da092c1cde9dde23b59af3b5cc4e264144ec5022073d5c2fa9352b97efe65ad6bf7a3cbeaf4011d5f1c2ed05ba8e65be059817689012102bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "scriptsig_asm": "OP_PUSHBYTES_72 3045022100b866d931392b20a86ca3b3b4f76da092c1cde9dde23b59af3b5cc4e264144ec5022073d5c2fa9352b97efe65ad6bf7a3cbeaf4011d5f1c2ed05ba8e65be05981768901 OP_PUSHBYTES_33 02bd1ff1f89e90d59d3309cafc41765548a9ba8e96b72245fe812e4d3f3182a69d",
+      "is_coinbase": false,
+      "sequence": 4294967295
+    }
+  ],
+  "vout": [
+    {
+      "scriptpubkey": "76a914c1fb52674fd9ed165189fde50efd89b69db5fc0a88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 c1fb52674fd9ed165189fde50efd89b69db5fc0a OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LcudkPQzLuuqsnzHSmJ7iLREaHStvPKRVb",
+      "value": 3925200
+    },
+    {
+      "scriptpubkey": "76a9140809a721959592f912f619e19aa881ea55c8f8df88ac",
+      "scriptpubkey_asm": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0809a721959592f912f619e19aa881ea55c8f8df OP_EQUALVERIFY OP_CHECKSIG",
+      "scriptpubkey_type": "p2pkh",
+      "scriptpubkey_address": "LKxTESTxMExTESTxMEzzzzzzzzzzVw2vvc",
+      "value": 10000
+    },
+    {
+      "scriptpubkey": "6a167465737420666f7220796f757475626520766964656f",
+      "scriptpubkey_asm": "OP_RETURN OP_PUSHBYTES_22 7465737420666f7220796f757475626520766964656f",
+      "scriptpubkey_type": "op_return",
+      "value": 0
+    }
+  ],
+  "size": 259,
+  "weight": 1036,
+  "sigops": 8,
+  "fee": 12720,
+  "status": {
+    "confirmed": true,
+    "block_height": 3153101,
+    "block_hash": "7d9c25fab28d8676cf4adeae073b2f16bad7672e938854533f297f6dbe5a05a5",
+    "block_time": 1785697212
+  }
+}
