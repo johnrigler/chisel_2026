@@ -37,7 +37,10 @@ def read_batch(ids, *, delay, deadline):
 
 
 class RawSource:
-    def __init__(self, api, ordered_ids, *, read=read_batch):
+    def __init__(self, api, ordered_ids, *, read=read_batch, batch_size=BATCH_SIZE):
+        if not 1 <= batch_size <= BATCH_SIZE:
+            raise ValueError("Invalid BSV batch size")
+        self.batch_size = batch_size
         self.api, self.ids, self.read = api, ordered_ids, read
         self.stop, self.window_end, self.cache = False, 0, {}
         self.attempts = self.hits = self.single = 0
@@ -48,7 +51,7 @@ class RawSource:
             raise ValueError("BSV batch ordinal does not match verified block inventory")
         if not self.stop and ordinal >= self.window_end:
             self.cache.clear()
-            self.window_end = ordinal + BATCH_SIZE
+            self.window_end = ordinal + self.batch_size
             ids = [t for t in self.ids[ordinal:self.window_end] if not restricted(t)]
             if len(ids) > 1:
                 self.attempts += 1
@@ -77,7 +80,9 @@ class RawSource:
                     if exc.code == 429 or exc.code >= 500:
                         raise                  # no immediate fallback after throttling
                     self.stop = exc.code in (400, 401, 403, 404, 405)
-                except (ValueError, TimeoutError):
+                except TimeoutError:
+                    raise                      # preserve the current ordinal on budget exhaustion
+                except ValueError:
                     self.stop = True           # revert to the established paced single path
         if txid in self.cache:
             self.hits += 1

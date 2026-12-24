@@ -61,3 +61,35 @@ class BatchTests(TestCase):
             self.assertEqual(s.raw(0,a),self.data[a])
             self.assertEqual(s.raw(2,c),self.data[c])
         self.assertEqual(self.api.paths,[])
+
+    def test_single_only_policy_never_calls_bulk(self):
+        def forbidden(*a, **k):
+            self.fail("Conservative pacing must never call the bulk endpoint")
+        s = RawSource(self.api, self.ids, read=forbidden, batch_size=1)
+        self.assertEqual([s.raw(i, t) for i, t in enumerate(self.ids)], list(self.data.values()))
+        self.assertEqual((s.attempts, s.hits, s.single), (0, 0, 3))
+
+    def test_timeout_keeps_ordinal_retryable(self):
+        def fetch(i, t):
+            if i == 1:
+                raise TimeoutError("request budget")
+            return {"txid": t, "hex": self.data[t].hex(), "size": len(self.data[t])}
+        c = select_slice(self.ids, fetch, lambda _: [], lambda _: None, stop_on_rate_limit=True)
+        self.assertEqual((c["stop"], c["nextOrdinal"], c["verified"], c["unavailable"]),
+                         ("scan-budget", 1, 1, []))
+
+    def test_retry_after_is_logged_without_untrusted_header_values(self):
+        for header, expected in (("120", 120), ("Thu, 24 Dec 2026 18:00:00 GMT", "2026-12-24T18:00:00+00:00"),
+                                 ("arbitrary untrusted value", None)):
+            def fetch(i, t):
+                raise HTTPError("https://example.invalid", 429, "limited", {"Retry-After": header}, None)
+            c = select_slice(self.ids, fetch, lambda _: [], lambda _: None, stop_on_rate_limit=True)
+            self.assertEqual((c["nextOrdinal"], c["providerRetryAfter"]), (0, expected))
+
+    def test_bulk_timeout_does_not_fall_back(self):
+        def read(*a, **k):
+            raise TimeoutError("batch deadline")
+        s = RawSource(self.api, self.ids, read=read)
+        with self.assertRaises(TimeoutError):
+            s.raw(0, self.ids[0])
+        self.assertEqual(self.api.paths, [])

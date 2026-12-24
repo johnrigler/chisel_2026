@@ -141,7 +141,7 @@ Both ledgers use the same staged block scan, native custody and directional chec
     python3 run_bsv_local.py --scanner ../chisel --direction forward --blocks 1 --seconds 60
     python3 run_bsv_local.py --scanner ../chisel --direction backward --blocks 1 --seconds 60
 
-The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. Existing Mogwai SQLite custody is not deleted or migrated. The earlier annual provider-position-only BSV workflow is retired; its source remains in Git history.
+The hosted workflow uses the same runner, serializes publication with MVC, and polls every 15 minutes. BSV starts conservatively with three seconds between provider requests, one transaction per raw fetch, and at most 12 transactions examined in a 90-second scheduled slice (20 seconds reserved for final header verification). A 429 terminates the slice without advancing its committed cursor; a locally exhausted request budget leaves that ordinal retryable. The logs retain a validated Retry-After value when available. The original bulk transport remains available for future tuning after stable runs, not enabled on this scan path. MVC pacing is unchanged. Existing Mogwai SQLite custody is not deleted or migrated. The earlier annual provider-position-only BSV workflow is retired; its source remains in Git history.
 
 ## Physical archive maintenance
 

@@ -5,6 +5,17 @@ from pathlib import Path
 from content_guard import restricted
 
 
+BSV_REQUEST_DELAY = 3.0
+BSV_SLICE_TRANSACTIONS = 12
+BSV_FINAL_RESERVE_SECONDS = 20
+
+
+def bsv_rate_limit(exc, phase):
+    from selective_scan import retry_after
+    retry = retry_after(exc)
+    return UpstreamUnavailable(f"bsv HTTP 429 during {phase}; Retry-After={retry if retry is not None else 'unknown'}; will resume from last saved cursor")
+
+
 class UpstreamUnavailable(RuntimeError):
     """Retryable upstream metadata failure; no archive writes are safe."""
 
@@ -84,15 +95,18 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
     state = root / "data/coverage" / coin / cursor_name
     previous = json.loads(state.read_text()) if state.exists() else {}
     deadline = time.monotonic() + seconds
-    # WhatsOnChain free mainnet is limited to one request per second.
-    # Leave headroom between requests without changing MVC pacing.
-    api = adapter.API(1.10, deadline=deadline) if coin == "bsv" else adapter.API(.35)
+    # Conservative initial pacing for the throttled BSV endpoint. Reserve
+    # final-header time before admitting any transaction requests. MVC is unchanged.
+    slice_deadline = deadline - min(BSV_FINAL_RESERVE_SECONDS, seconds / 2) if coin == "bsv" else deadline
+    api = adapter.API(BSV_REQUEST_DELAY, deadline=slice_deadline) if coin == "bsv" else adapter.API(.35)
     try:
         tip = api.get("/block/info")
         if tip.get("chain") != "main":
             raise ValueError("Expected mainnet")
         safe = int(tip["blocks"]) - 6
     except (OSError, AttributeError, KeyError, TypeError, ValueError) as exc:
+        if coin == "bsv" and getattr(exc, "code", None) == 429:
+            raise bsv_rate_limit(exc, "tip read") from exc
         raise UpstreamUnavailable(f"{coin} tip unavailable: {exc}") from exc
     if coin == "bsv":
         sibling = state.with_name("verified-backward.json" if direction == "forward" else "verified-forward.json")
@@ -123,6 +137,8 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
                ("height", "blockHash", "merkleRoot", "txCount", "timestamp")):
             raise ValueError("Block header changed during enumeration")
     except (OSError, ValueError, KeyError) as exc:
+        if coin == "bsv" and getattr(exc, "code", None) == 429:
+            raise bsv_rate_limit(exc, "block enumeration") from exc
         coverage = dict(info, complete=False, enumerationComplete=False,
                         startOrdinal=start, nextOrdinal=start, stop="enumeration-error",
                         error=str(exc)[:500], selectedTxids=[])
@@ -136,7 +152,7 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
         raw_source = None
         if coin == "bsv":
             from bsv_bulk import RawSource
-            raw_source = RawSource(api, ids)
+            raw_source = RawSource(api, ids, batch_size=1)  # one transaction per paced request
         def fetch_verified(ordinal, txid):
             raw = (raw_source.raw(ordinal, txid) if raw_source is not None
                    else bytes.fromhex(api.get("/tx/" + txid + "/raw")["hex"]))
@@ -149,24 +165,33 @@ def scan(root, stage, scanner, *, height_override=None, start=0, seconds=120, di
                       blockOrdinal=ordinal, source=adapter.BASE, txidVerified=True)
             return tx
         coverage = select_slice(ids, fetch_verified, lambda tx: adapter.reasons(tx, 1000),
-                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=deadline - (5 if coin == "bsv" else 0), native=True,
+                                lambda tx: stage_native_transaction(root, stage, tx), start=start, deadline=slice_deadline, native=True,
+                                max_transactions=BSV_SLICE_TRANSACTIONS if coin == "bsv" else 500,
                                 stop_on_rate_limit=coin == "bsv")
         if coverage["stop"] == "provider-rate-limit":
             # Do not hit the provider again or publish a slice without a final header check.
-            raise UpstreamUnavailable(f"{coin} HTTP 429 during transaction fetch; will resume from last saved cursor")
+            retry = coverage.get("providerRetryAfter")
+            raise UpstreamUnavailable(f"{coin} HTTP 429 during transaction fetch; Retry-After={retry if retry is not None else 'unknown'}; will resume from last saved cursor")
         if raw_source is not None:
             coverage["rawTransport"] = {
                 "batchAttempts": raw_source.attempts,
                 "batchHits": raw_source.hits,
                 "singleAttempts": raw_source.single,
+                "requestDelaySeconds": BSV_REQUEST_DELAY,
+                "maxTransactionsPerSlice": BSV_SLICE_TRANSACTIONS,
+                "finalReserveSeconds": min(BSV_FINAL_RESERVE_SECONDS, seconds / 2),
             }
         coverage.update(info, blockHash=block["blockHash"], blockTime=stamp,
                         enumerationComplete=True)
         # The ordered inventory was Merkle-verified. Do not publish if a
         # known reorg invalidates that observation.
+        if coin == "bsv":
+            api.deadline = deadline
         try:
             current = api.get("/block/" + str(height)).get("blockHash")
         except (OSError, ValueError, KeyError) as exc:
+            if coin == "bsv" and getattr(exc, "code", None) == 429:
+                raise bsv_rate_limit(exc, "final header check") from exc
             coverage.update(complete=False, stop="final-check-unavailable", error=str(exc)[:500])
         else:
             if current != block["blockHash"]:

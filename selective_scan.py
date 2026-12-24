@@ -1,5 +1,22 @@
 """Ledger-neutral selection slices. Storage and verification are adapter callbacks."""
 import time
+from email.utils import parsedate_to_datetime
+
+
+def retry_after(exc):
+    """Return only a validated Retry-After value, never arbitrary headers."""
+    value = getattr(exc, 'headers', None)
+    value = value.get('Retry-After', '') if value is not None else ''
+    if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 10:
+        return int(value)
+    if isinstance(value, str) and len(value) <= 64:
+        try:
+            stamp = parsedate_to_datetime(value)
+            if stamp.tzinfo is not None:
+                return stamp.isoformat()
+        except (ValueError, TypeError, OverflowError):
+            pass
+    return None
 from content_guard import restricted
 
 
@@ -14,6 +31,7 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
     selected, unavailable, observations = [], [], []
     ordinal, verified, size = start, 0, 0
     stop = "end"
+    retry = None
     while ordinal < len(ids):
         if ordinal - start >= max_transactions or time.monotonic() >= deadline:
             stop = "scan-budget"
@@ -30,6 +48,11 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
         except (OSError, ValueError, KeyError) as exc:
             if stop_on_rate_limit and getattr(exc, "code", None) == 429:
                 stop = "provider-rate-limit"
+                retry = retry_after(exc)
+                break
+            if stop_on_rate_limit and isinstance(exc, TimeoutError):
+                # A timed-out request is not an examined transaction.
+                stop = "scan-budget"
                 break
             unavailable.append({"ordinal": ordinal, "txid": txid, "reason": str(exc)[:300]})
             ordinal += 1
@@ -57,4 +80,5 @@ def select_slice(ids, fetch_verified, classify, retain, *, start=0, native=False
             "enumerated": len(ids), "verified": verified, "selected": len(selected),
             "selectedTxids": selected, "unavailable": unavailable, "observations": observations,
             "stop": stop,
+            **({"providerRetryAfter": retry} if stop == "provider-rate-limit" else {}),
             "complete": start == 0 and ordinal == len(ids) and not unavailable and verified == len(ids)}

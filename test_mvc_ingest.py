@@ -232,7 +232,7 @@ class ScannerEntryTests(unittest.TestCase):
         height = 10
         header = {"height": height, "blockHash": "d" * 64,
                   "merkleRoot": txid, "txCount": 1, "timestamp": 1796709070000}
-        for coin, name, pace in (("bsv", "verified-forward.json", 1.10),
+        for coin, name, pace in (("bsv", "verified-forward.json", 3.0),
                                  ("mvc", "forward.json", .35)):
             with self.subTest(coin=coin), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp) / "chisel_2026"
@@ -277,6 +277,73 @@ class ScannerEntryTests(unittest.TestCase):
                 self.assertEqual((result["nextHeight"], result["nextOrdinal"]), (height + 1, 0))
                 receipt = json.loads((stage / "data/coverage" / coin / "10.json").read_text())
                 self.assertEqual((receipt["enumerated"], receipt["verified"], receipt["selected"]), (1, 1, 0))
+
+    def test_bsv_pacing_caps_slice_and_reserves_final_check(self):
+        import hashlib, io, sys
+        from contextlib import redirect_stdout
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from utxo_ingest import scan, UpstreamUnavailable
+        from bsv_skulker import merkle
+        raws = [("fixture %02d" % n).encode() for n in range(15)]
+        ids = [hashlib.sha256(hashlib.sha256(r).digest()).digest()[::-1].hex() for r in raws]
+        data = dict(zip(ids, raws))
+        header = {"height": 10, "blockHash": "d"*64, "merkleRoot": merkle(ids),
+                  "txCount": len(ids), "timestamp": 1796709070000}
+        for limited in ("none", "transaction", "final"):
+            with self.subTest(limited=limited), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)/"chisel_2026"
+                stage = Path(tmp)/"stage"
+                cursor = root/"data/coverage/bsv/verified-forward.json"
+                cursor.parent.mkdir(parents=True)
+                cursor.write_text(json.dumps({"nextHeight":10, "nextOrdinal":0}))
+                calls, instances = [], []
+                class API:
+                    def __init__(self, delay, *, deadline):
+                        self.delay, self.deadline = delay, deadline
+                        instances.append(self)
+                    def get(self, path):
+                        calls.append((path, self.deadline))
+                        if path == "/block/info":
+                            return {"chain":"main","blocks":100}
+                        if path == "/block/10":
+                            if limited=="final" and len(calls)>2:
+                                raise HTTPError("https://example.invalid",429,"limited",{"Retry-After":"60"},None)
+                            return dict(header)
+                        if path.startswith("/tx/"):
+                            if limited=="transaction":
+                                raise HTTPError("https://example.invalid",429,"limited",{"Retry-After":"60"},None)
+                            return {"hex":data[path.split("/")[2]].hex()}
+                        raise AssertionError(path)
+                adapter=SimpleNamespace(API=API, BASE="https://fixture.invalid",
+                    block_ids=lambda api,h:(api.get("/block/10"),ids),
+                    decode=lambda raw:{"txid":hashlib.sha256(hashlib.sha256(raw).digest()).digest()[::-1].hex(),"size":len(raw)},
+                    reasons=lambda tx, threshold:[])
+                with patch.dict(sys.modules,{"bsv_skulker":adapter}), patch.object(sys,"path",list(sys.path)), \
+                     patch("subprocess.check_output",return_value="fixture-revision"), \
+                     patch("bsv_bulk.read_batch",side_effect=AssertionError("bulk not allowed")), redirect_stdout(io.StringIO()):
+                    if limited=="none":
+                        scan(root,stage,Path(tmp)/"scanner",coin="bsv",direction="forward",seconds=90)
+                    else:
+                        with self.assertRaisesRegex(UpstreamUnavailable,"Retry-After=60"):
+                            scan(root,stage,Path(tmp)/"scanner",coin="bsv",direction="forward",seconds=90)
+                self.assertEqual(instances[0].delay,3.0)
+                tx_calls=[p for p,_ in calls if p.startswith("/tx/")]
+                if limited=="transaction":
+                    self.assertEqual(len(tx_calls),1)
+                    self.assertEqual(len(calls),3)
+                else:
+                    self.assertEqual(len(tx_calls),12)
+                    self.assertAlmostEqual(calls[-1][1]-calls[0][1],20)
+                staged=stage/"data/coverage/bsv/verified-forward.json"
+                if limited=="none":
+                    result=json.loads(staged.read_text())
+                    self.assertEqual((result["nextHeight"],result["nextOrdinal"]),(10,12))
+                    self.assertEqual(result["partial"]["verified"],12)
+                else:
+                    self.assertFalse(staged.exists())
+
 
 
 if __name__ == "__main__":
