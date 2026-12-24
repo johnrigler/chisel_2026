@@ -146,8 +146,8 @@ jobs:
           from pathlib import Path
           
           CORE_REPOSITORY = "johnrigler/chisel"
-          CORE_REF = "521b54034188f250f0c2e3f772e55dd2f6b9955e"
-          CORE_VERSION = "2.11.16"
+          CORE_REF = "bbcb0c42605252da5d7f1144efa35abfd38c8736"
+          CORE_VERSION = "2.11.19"
           LAYOUT = {"schema": "chisel-archive-layout-v2", "pathBase": "root"}
           
           
@@ -221,7 +221,7 @@ jobs:
           set -euo pipefail
           mv archive vendored
           test "$(git -C vendored rev-parse HEAD)" = "$PINNED"
-          git -C vendored sparse-checkout set --no-cone '/archive-layout.json' '/archive.json' '/archive_core.py' '/core/'
+          git -C vendored sparse-checkout set --no-cone '/archive-layout.json' '/archive.json' '/archive_core.py' '/core/' '/data/index/portal.index.json'
           git -C vendored checkout --detach "$PINNED"
       - name: Verify and render same-repository V2 snapshot
         if: steps.source.outputs.layout == 'v2'
