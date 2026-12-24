@@ -285,11 +285,10 @@ class ScannerEntryTests(unittest.TestCase):
         from unittest.mock import patch
         from urllib.error import HTTPError
         from utxo_ingest import scan, UpstreamUnavailable
-        from bsv_skulker import merkle
         raws = [("fixture %02d" % n).encode() for n in range(15)]
         ids = [hashlib.sha256(hashlib.sha256(r).digest()).digest()[::-1].hex() for r in raws]
         data = dict(zip(ids, raws))
-        header = {"height": 10, "blockHash": "d"*64, "merkleRoot": merkle(ids),
+        header = {"height": 10, "blockHash": "d"*64, "merkleRoot": "e"*64,  # fixture: inventory adapter is mocked
                   "txCount": len(ids), "timestamp": 1796709070000}
         for limited in ("none", "transaction", "final"):
             with self.subTest(limited=limited), tempfile.TemporaryDirectory() as tmp:
