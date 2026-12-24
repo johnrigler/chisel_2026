@@ -52,3 +52,16 @@ class Tests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+class ContentGuardIngestTest(unittest.TestCase):
+    def test_restricted_locator_never_requests_raw(self):
+        import hashlib
+        from unittest.mock import patch, Mock
+        import content_guard
+        sample = "ab" * 32
+        fp = hashlib.sha256(hashlib.sha256(("chisel-restriction-v1:" + sample).encode("ascii")).digest()).hexdigest()
+        api = Mock()
+        with patch.object(content_guard, "_LOOKUP", content_guard._prefix_index({fp})):
+            with self.assertRaises(content_guard.ContentUnavailable):
+                get_record(api, {"txid": sample})
+        api.get.assert_not_called()

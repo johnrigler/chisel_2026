@@ -24,6 +24,9 @@ CATALOG = Path("data/index/portal.index.json")
 MANIFEST = Path("data/manifest.json")
 MAX_RAW = 4_000_000
 
+from content_guard import restricted, require_available
+
+
 def hashid(value):
     if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
         raise ValueError("Invalid hash")
@@ -175,6 +178,7 @@ def text_summary(tx):
 
 def get_record(api, row):
     txid=hashid(row["txid"])
+    require_available(txid)
     tx=decode(api.get("/tx/"+txid+"/raw",binary=True))
     if tx["txid"]!=txid:
         raise ValueError("Raw TXID does not match requested history item")
@@ -210,8 +214,10 @@ def plan_page(root,api,mode):
     rows=api.page(cursor)
     anchor=state.get("headAnchor")
     candidate=state.get("headCandidate")
-    if mode=="head" and not cursor and rows:
-        candidate=rows[0]["txid"]
+    require_available(cursor, anchor, candidate)
+    eligible=[row for row in rows if not restricted(row["txid"])]
+    if mode=="head" and not cursor and eligible:
+        candidate=eligible[0]["txid"]
     records=[]
     examined=0
     reached=False
@@ -228,17 +234,21 @@ def plan_page(root,api,mode):
             reached=True
             break
         examined+=1
+        if restricted(txid):
+            continue
         last=txid
         if row_year==year:
             tx=get_record(api,row)
             if tx is not None:
                 records.append(tx)
+    if rows and not last and not reached and not eligible:
+        raise ValueError("Content unavailable; no unrestricted continuation boundary.")
     # Bootstrap only one head page; historical cursor owns all earlier pages.
     if mode=="head" and anchor is None:
         reached=True
     if mode=="backfill":
-        if not state.get("headAnchor") and not state.get("headCandidate") and rows and cursor is None:
-            state["headAnchor"]=rows[0]["txid"]
+        if not state.get("headAnchor") and not state.get("headCandidate") and eligible and cursor is None:
+            state["headAnchor"]=eligible[0]["txid"]
         if last:
             state["backfillCursor"]=last
         if reached or len(rows)<25:
@@ -285,6 +295,7 @@ def preserve(root,state,records):
     with tempfile.TemporaryDirectory(prefix="chisel-thunderword-") as tmp:
         stage=Path(tmp)
         for tx in records:
+            require_available(tx["txid"])
             key=("bitcoin",tx["txid"])
             old=rows.get(key)
             if old:

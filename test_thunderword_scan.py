@@ -19,7 +19,7 @@ class ThunderwordLayoutTest(unittest.TestCase):
         self.addCleanup(td.cleanup)
         self.root = Path(td.name) / "chisel_2026"
         self.root.mkdir()
-        for name in ("thunderword_scan.py", "archive_layout.py"):
+        for name in ("thunderword_scan.py", "archive_layout.py", "content_guard.py"):
             shutil.copyfile(SOURCE / name, self.root / name)
         self.harness = self.root / "fixture.py"
         self.harness.write_text(

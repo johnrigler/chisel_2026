@@ -30,8 +30,12 @@ def get_page(before):
     return page
 
 
+from content_guard import restricted, require_available
+
+
 def record(tx):
     txid = tx["txid"]
+    require_available(txid)
     status = tx["status"]
     if not TXID.fullmatch(txid) or status.get("confirmed") is not True:
         raise ValueError("Expected confirmed transaction")
@@ -62,7 +66,7 @@ def main():
     year = int(root.name.removeprefix("chisel_"))
     path_base = active_path_base(root)
     page = get_page(args.before)
-    records = [record(tx) for tx in page]
+    records = [record(tx) for tx in page if not restricted(tx.get('txid'))]
     if len({r["txid"] for r in records}) != len(records):
         raise ValueError("Duplicate transactions in page")
     written = 0

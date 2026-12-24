@@ -56,7 +56,7 @@
     "js/chisel.bsv.media.js": "569cbb325bae9d0d356e0d2200f16554899cc0cc1bab19bc366cbc4b2692850a",
     "js/chisel.bsv.write.js": "620de949487621b04419c13a1dd0bdf2fcea09f7a2ddbc52e12e3d37f2bb6e78",
     "js/chisel.bundle.js": "7f7f333ee92978b4a7399b59d472df1e61815e0a5765ab77e589b34419fe6cc9",
-    "js/chisel.content-guard.js": "5da1b1895979282c15642b8cd6a326f59ce550f1a26e222d36ca20597b6bc20c",
+    "js/chisel.content-guard.js": "a8af0e03e73fe63c7d0b4debd2cd7dfc17b29416ab433e67a7abd7dfced9a0fe",
     "js/chisel.debug-share.js": "fc01318f49538d1a05ef03bdfc1f4a3c4d03ac26d52df9567ec6c081f8662e2c",
     "js/chisel.debug.js": "148ff4a7b89709ea821e991a371efcc07a42b93c534b121fc306c783868e39aa",
     "js/chisel.derivation.ui.js": "87ccf4f3cc2961fe0c25482a4185f97ae233b1a4b6331c85e1b0d53e5a032745",
@@ -152,7 +152,7 @@
     "tests/version-release.test.mjs": "073e1058112a4deb3e923c4bd81abe3b5affe2c659d97ac5449c85b631e8ed1b",
     "token.html": "5a9bcd79cad94a5816a97b0de9167bb789bc9b995c3d94689472a0c50371ca3f",
     "tools/archive_browse.py": "b0784a657c3d81419994782d221898db412ba950fa539ae354d25319b3e37407",
-    "tools/archive_v2_pages.py": "5473f25a87bb9fad474d376ec8ba55f77da36cffc78e52eaaae29fc78f370377",
+    "tools/archive_v2_pages.py": "9994fba86c93c41a045ef11c985ca90b991a1bd8753fa4e38ccbae53cb7a2777",
     "tools/archive_weekly.py": "e7e8c3d3f54800f1c038d17ec88078ed6071ec910124ca3a4eab8c40f5235497",
     "tools/test_archive_v2_pages.py": "4a46e7f3ddf18bdc10bd1f8b9c908822de6cd28b052423ec64198b156868f3c3",
     "vendor/BITCOIN-ABC-LICENSE.txt": "3299786914d097c7f1231aaa298eb6ccbfabb60798d48c6472a9629916e4e7a2",
@@ -165,6 +165,8 @@
     "vendor/noble-secp256k1-3.2.0.browser.js": "1a07a1b5143e83b8f2c9612ecd8504ca11af440fe93f0fba9137a40265bd7740",
     "vendor/noble-secp256k1-3.2.0.js": "ba5aadb469e9208f2da1c9878ab6bb93d2c894f84e6c7ebf9dbf9462741b9fb7",
     "vendor/qrcode.min.js": "c541ef06327885a8415bca8df6071e14189b4855336def4f36db54bde8484f36",
-    "vocaroo.html": "ee7828e2b344e2bf633cb86f58ac46901fb90f3ba25f5dbc655511451326e3a3"
-  }
+    "vocaroo.html": "ee7828e2b344e2bf633cb86f58ac46901fb90f3ba25f5dbc655511451326e3a3",
+    "tools/content_guard.py": "f6b37aebe40860792e668c71bb56ad666929ea268dcc0e7ef9b7ad21e64b0b76"
+  },
+  "localOverlay": "Pinned Chisel Content Guard v2 snapshot; pre-retrieval and archive inventory exclusion."
 }
