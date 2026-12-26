@@ -1,0 +1,139 @@
+{
+  "startOrdinal": 72,
+  "nextOrdinal": 84,
+  "enumerated": 258,
+  "verified": 12,
+  "selected": 9,
+  "selectedTxids": [
+    "449c4602a13923f78863936725e4d57fc58e30673ce762f57884266d1e87847d",
+    "01823aeb919e0aaa8cefb198bd186daf0889b0525499430182ce631d2a2b9464",
+    "25caf1bde77216ad88214e76b1e759ee096cbd1273092a91ba95a84c9b549581",
+    "f30685e8f583627caa746c4daed41233dddca9a456a715770f40863d252e2e11",
+    "71df2709e2d813bcc406d0eb32f95e6aacf8689968f85eacb3a24d6341bb1626",
+    "d9c6c79c2f9fb9c92fd591aa0a5e89fd9baba8d5611dd8863a3e2d21074a7b32",
+    "6ba991b8a6dfffc20b370d3f3b5f787921d722017cebf98c757c2aa2e492d5a3",
+    "5673d9f5f9328d79ab0e68096c98b1ff18d0689db603ada40fa8e5ac3d0e27ee",
+    "8059002c2806d137b22e7592a435386bdebea4940d88b66dd2db657e9ecdc911"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 72,
+      "txid": "449c4602a13923f78863936725e4d57fc58e30673ce762f57884266d1e87847d",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 73,
+      "txid": "01823aeb919e0aaa8cefb198bd186daf0889b0525499430182ce631d2a2b9464",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 74,
+      "txid": "25caf1bde77216ad88214e76b1e759ee096cbd1273092a91ba95a84c9b549581",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 75,
+      "txid": "f30685e8f583627caa746c4daed41233dddca9a456a715770f40863d252e2e11",
+      "size": 505,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 76,
+      "txid": "7523e7e819d2f1f45ebb96f9d277e60f869ba28022225b9b11cb9c826c5f3916",
+      "size": 226,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 77,
+      "txid": "71df2709e2d813bcc406d0eb32f95e6aacf8689968f85eacb3a24d6341bb1626",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 78,
+      "txid": "d9c6c79c2f9fb9c92fd591aa0a5e89fd9baba8d5611dd8863a3e2d21074a7b32",
+      "size": 236,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 79,
+      "txid": "6ba991b8a6dfffc20b370d3f3b5f787921d722017cebf98c757c2aa2e492d5a3",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 80,
+      "txid": "9aaa531bffcb69ce5e7c089fa24cfa572a48bd8551cb2cca3f7003734b4cf9dd",
+      "size": 191,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 81,
+      "txid": "5673d9f5f9328d79ab0e68096c98b1ff18d0689db603ada40fa8e5ac3d0e27ee",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 82,
+      "txid": "93c55a37d806a997be8d186b0689b9dbccf0faa952a7bd16fb5f8cd3bb7a6857",
+      "size": 226,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 83,
+      "txid": "8059002c2806d137b22e7592a435386bdebea4940d88b66dd2db657e9ecdc911",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976677,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000055c634c6a6de84b50ff07d3f37d88c8eaca4438cc7b0e01",
+  "blockTime": 1795390514,
+  "enumerationComplete": true
+}
