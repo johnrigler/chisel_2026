@@ -58,9 +58,11 @@ for (const row of doc.transactions) {
     row.summary=summary;
     examined++;skipped++;continue;
   }
-  if (old.transformRevision===revision && (!old.imageAssetPath ||
-    (new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
-      fs.existsSync(path.join(root,"data",old.imageAssetPath))))) {skipped++;continue;}
+  // A current transform revision is not proof that image hydration completed.
+  // Revisit text-only records and missing/corrupt asset paths on later runs.
+  if (old.transformRevision===revision && old.imageAssetPath &&
+    new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
+    fs.existsSync(path.join(root,"data",old.imageAssetPath))) {skipped++;continue;}
   try {
     const rawPath=path.join(layout==="root"?root:path.join(root,"data"),row.rawPath);
     if (!rawPath.startsWith(custodyDir+path.sep) || fs.realpathSync(rawPath)!==rawPath) throw Error("Custody path escapes logical root");
