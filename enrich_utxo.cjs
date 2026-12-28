@@ -6,6 +6,11 @@ const root = path.resolve(process.argv[2] || "."), core = path.resolve(process.a
 for (const name of ["chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
   require(fs.existsSync(path.join(core,"js",name)) ? path.join(core,"js",name) : path.join(core,name));
 const api = globalThis.CHISEL_TRANSFORM;
+const guardPath = path.join(root,"core/js/chisel.content-guard.js");
+if (!fs.existsSync(guardPath)) throw Error("Chisel Content Guard is required before media enrichment");
+require(guardPath);
+const contentGuard = globalThis.CHISEL_CONTENT_GUARD;
+if (!contentGuard || typeof contentGuard.available !== "function") throw Error("Content Guard unavailable");
 const catalog = path.join(root,"data/index/portal.index.json");
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
 const coin = process.argv[4] || "mvc";
@@ -44,6 +49,14 @@ for (const row of doc.transactions) {
   const old=row.summary||{}, txid=String(row.txid||"");
   if (!isCustodyRow(row,txid)) {
     errors++;continue;
+  }
+  // Apply the same generated Content Guard used by the browser and V2
+  // custody refresh before opening raw transaction bytes or derived media.
+  if (!await contentGuard.available(txid,row.rawPath,old.imageAssetPath||"")) {
+    const summary={...old,contentGuard:"unavailable"};
+    for (const key of ["imageAssetPath","imageMime","imageBytes","imageAssetId"]) delete summary[key];
+    row.summary=summary;
+    examined++;skipped++;continue;
   }
   if (old.transformRevision===revision && (!old.imageAssetPath ||
     (new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
