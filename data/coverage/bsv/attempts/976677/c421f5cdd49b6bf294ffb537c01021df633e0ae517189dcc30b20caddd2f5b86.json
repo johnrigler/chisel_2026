@@ -1,0 +1,142 @@
+{
+  "startOrdinal": 221,
+  "nextOrdinal": 233,
+  "enumerated": 258,
+  "verified": 12,
+  "selected": 9,
+  "selectedTxids": [
+    "e48ef6556c4a668db29e927846e82bd67202bd7e227260d30d05da7a09eb945e",
+    "009fdeb9f54176e4b477fe5b5707f0340648dc34ee6884562adc388a0fec4f4d",
+    "e8786377bdf7b03f1e18487d452129b83cb50ed60adf9523fa6e3b400e19094a",
+    "c856b4fc7d77a35ce13ede210177e261c7802839f7eff39ed7692f9500a04e67",
+    "be7865bbedb360ea6afd3633013319e850eb279b816918b70bf0c22607134804",
+    "cf9d98c113b05c2fa7b519316242a2055da072de9d6f9a34a4d4bf1aaf70c3aa",
+    "4fc375c8470ca6883a17176ddae5e2b4b6cef68ce911495320263bb1012da15f",
+    "dac2605dce2af1ceb62243aee7dc73095eea30e96ce46dda7ced7030ce197605",
+    "d0dd58365cace75f312cc58ab7851008051a647e4e52f814655a3b5e6450ee02"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 221,
+      "txid": "e48ef6556c4a668db29e927846e82bd67202bd7e227260d30d05da7a09eb945e",
+      "size": 7201,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 222,
+      "txid": "009fdeb9f54176e4b477fe5b5707f0340648dc34ee6884562adc388a0fec4f4d",
+      "size": 442,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 223,
+      "txid": "e8786377bdf7b03f1e18487d452129b83cb50ed60adf9523fa6e3b400e19094a",
+      "size": 395,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 224,
+      "txid": "4b022ddf4c9176fec29d6aad4c94c95caa2fc6385585a30e461a5029b64c8629",
+      "size": 372,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 225,
+      "txid": "c856b4fc7d77a35ce13ede210177e261c7802839f7eff39ed7692f9500a04e67",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 226,
+      "txid": "a942375ff116400d19359979bdac2f23dca13fe78a58b7965adbcf58c109669a",
+      "size": 372,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 227,
+      "txid": "be7865bbedb360ea6afd3633013319e850eb279b816918b70bf0c22607134804",
+      "size": 405,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 228,
+      "txid": "cf9d98c113b05c2fa7b519316242a2055da072de9d6f9a34a4d4bf1aaf70c3aa",
+      "size": 9309,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 229,
+      "txid": "4fc375c8470ca6883a17176ddae5e2b4b6cef68ce911495320263bb1012da15f",
+      "size": 12654,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 230,
+      "txid": "dac2605dce2af1ceb62243aee7dc73095eea30e96ce46dda7ced7030ce197605",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 231,
+      "txid": "d0dd58365cace75f312cc58ab7851008051a647e4e52f814655a3b5e6450ee02",
+      "size": 236,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 232,
+      "txid": "2b2ed735cec57d55cb508b093b88ba24f5fb7e4f3298e7349f15c2f5a3e6b7c6",
+      "size": 191,
+      "selectionReasons": [],
+      "preserved": false
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976677,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000055c634c6a6de84b50ff07d3f37d88c8eaca4438cc7b0e01",
+  "blockTime": 1795390514,
+  "enumerationComplete": true
+}
