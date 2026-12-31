@@ -120,8 +120,8 @@ for (const row of doc.transactions) {
 console.log(JSON.stringify({examined,images,text,skipped,errors,retries:Object.keys(retryLedger.items).length}));
 atomicJson(retryPath,retryLedger);
 if(errors) {
-  console.error("Enrichment failed; catalog not replaced; raw custody unchanged.");
-  process.exit(1);
+  console.error("Enrichment incomplete; retry ledger saved; catalog remains unchanged.");
+  return;
 }
 const tmp=catalog+".tmp";
 fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
