@@ -10,6 +10,8 @@ on:
       - 'archive_layout.py'
       - 'native_custody.py'
       - 'enrich_utxo.cjs'
+      - 'gallery-thumbnail.cjs'
+      - 'test_gallery_thumbnail.cjs'
       - 'archive.json'
   workflow_dispatch:
     inputs:
@@ -62,7 +64,10 @@ jobs:
         run: |
           python3 scanner/tests/test_mvc_skulker.py -v
           python3 chisel_2026/test_mvc_ingest.py -v
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
           node --test scanner/tests/chisel-transform.test.mjs scanner/tests/version-release.test.mjs
+          node --test chisel_2026/test_gallery_thumbnail.cjs
       - name: Enrich preserved MVC transactions and publish derived assets
         # Retry after preservation; a derived-data error must not stop raw custody.
         continue-on-error: true
@@ -74,6 +79,8 @@ jobs:
           node enrich_utxo.cjs "$root" "$GITHUB_WORKSPACE/scanner"
           git add -- data/index/portal.index.json
           if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if [ -d data/assets/shared ]; then git add -- data/assets/shared; fi
+          if [ -d data/assets/thumbnails ]; then git add -- data/assets/thumbnails; fi
           if [ -d data/gallery ]; then git add -- data/gallery; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
