@@ -2,10 +2,16 @@
 const {spawnSync} = require("node:child_process");
 
 module.exports = function createThumbnail(data) {
-    if (!data || !Number.isSafeInteger(data.length) || data.length === 0 || data.length > 32 * 1024 * 1024) {
-        throw new Error("Invalid thumbnail source bytes");
+    const length = data && (Number.isSafeInteger(data.length) ? data.length : data.byteLength);
+    const supported = Buffer.isBuffer(data) || ArrayBuffer.isView(data) ||
+        data instanceof ArrayBuffer || Array.isArray(data) ||
+        (data && Number.isSafeInteger(data.length));
+    if (!supported || !Number.isSafeInteger(length) || length === 0 || length > 32 * 1024 * 1024) {
+        throw new Error("Invalid thumbnail source bytes (" + Object.prototype.toString.call(data) + ")");
     }
-    const source = Buffer.from(data);
+    const source = ArrayBuffer.isView(data)
+        ? Buffer.from(data.buffer, data.byteOffset, data.byteLength)
+        : Buffer.from(data);
     const result = spawnSync("convert", [
         "-", "-auto-orient", "-thumbnail", "208x112>", "-strip", "png:-"
     ], {
