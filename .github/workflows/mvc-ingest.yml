@@ -165,6 +165,8 @@ jobs:
           node enrich_utxo.cjs "$root" "$GITHUB_WORKSPACE/scanner"
           git add -- data/index/portal.index.json
           if [ -d data/assets/mvc ]; then git add -- data/assets/mvc; fi
+          if [ -d data/assets/shared ]; then git add -- data/assets/shared; fi
+          if [ -d data/assets/thumbnails ]; then git add -- data/assets/thumbnails; fi
           if [ -d data/gallery ]; then git add -- data/gallery; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
