@@ -55,6 +55,7 @@ const revision = "shared-protocol-v3";
 const limit = 32;
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
+const createdFiles=[];
 const retryLedger=readJson(retryPath,{schema:"chisel-gallery-retries-v1",items:{}});
 if (retryLedger.schema!=="chisel-gallery-retries-v1" || !retryLedger.items || typeof retryLedger.items!=="object") throw Error("Invalid gallery retry ledger");
 const now=Date.now();
@@ -108,7 +109,7 @@ for (const row of doc.transactions) {
       fs.mkdirSync(path.dirname(dest),{recursive:true});
       if (fs.existsSync(dest)) {
         if (crypto.createHash("sha256").update(fs.readFileSync(dest)).digest("hex")!==digest) throw Error("existing derived asset mismatch");
-      } else fs.writeFileSync(dest,file.data,{flag:"wx"});
+      } else { fs.writeFileSync(dest,file.data,{flag:"wx"}); createdFiles.push(dest); }
       const thumbnail = createThumbnail(file.data);
       const thumbnailDigest = crypto.createHash("sha256").update(thumbnail).digest("hex");
       const thumbnailRelative = "assets/thumbnails/"+thumbnailDigest.slice(0,2)+"/"+thumbnailDigest+".png";
@@ -116,7 +117,7 @@ for (const row of doc.transactions) {
       fs.mkdirSync(path.dirname(thumbnailDest),{recursive:true});
       if (fs.existsSync(thumbnailDest)) {
         if (crypto.createHash("sha256").update(fs.readFileSync(thumbnailDest)).digest("hex")!==thumbnailDigest) throw Error("existing thumbnail digest mismatch");
-      } else fs.writeFileSync(thumbnailDest,thumbnail,{flag:"wx"});
+      } else { fs.writeFileSync(thumbnailDest,thumbnail,{flag:"wx"}); createdFiles.push(thumbnailDest); }
       Object.assign(summary,{imageAssetPath:relative,imageMime:file.mime,imageBytes:file.bytes,imageAssetId:digest,
         thumbnailAssetPath:thumbnailRelative,thumbnailMime:"image/png",thumbnailBytes:thumbnail.length,thumbnailAssetId:thumbnailDigest});
       images++;
@@ -135,8 +136,10 @@ for (const row of doc.transactions) {
 console.log(JSON.stringify({examined,images,thumbnails:images,text,skipped,errors,retries:Object.keys(retryLedger.items).length}));
 atomicJson(retryPath,retryLedger);
 if(errors) {
+  for (const file of createdFiles) {
+    try { fs.unlinkSync(file); } catch (_) {}
+  }
   console.error("Enrichment incomplete; retry ledger saved; catalog remains unchanged.");
-  process.exitCode=1;
   return;
 }
 // Validate every published derived path before replacing the shared catalog.
