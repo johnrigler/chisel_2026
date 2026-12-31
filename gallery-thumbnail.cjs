@@ -2,13 +2,14 @@
 const {spawnSync} = require("node:child_process");
 
 module.exports = function createThumbnail(data) {
-    if (!Buffer.isBuffer(data) || data.length === 0 || data.length > 32 * 1024 * 1024) {
+    if (!(Buffer.isBuffer(data) || data instanceof Uint8Array) || data.length === 0 || data.length > 32 * 1024 * 1024) {
         throw new Error("Invalid thumbnail source bytes");
     }
+    const source = Buffer.from(data);
     const result = spawnSync("convert", [
         "-", "-auto-orient", "-thumbnail", "208x112>", "-strip", "png:-"
     ], {
-        input: data,
+        input: source,
         encoding: null,
         maxBuffer: 8 * 1024 * 1024,
         timeout: 10000
