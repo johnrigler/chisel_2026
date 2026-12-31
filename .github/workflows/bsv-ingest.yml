@@ -63,6 +63,7 @@ jobs:
           python3 ../scanner/tools/archive_weekly.py . --apply
           git add -- data/index/portal.index.json data/weekly.manifest.json data/index/weekly
           if [ -d data/assets/bsv ]; then git add -- data/assets/bsv; fi
+          if [ -d data/gallery ]; then git add -- data/gallery; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Enrich BSV archive with shared Chisel transform"
           git push origin HEAD:main
