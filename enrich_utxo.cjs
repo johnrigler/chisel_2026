@@ -12,6 +12,19 @@ require(guardPath);
 const contentGuard = globalThis.CHISEL_CONTENT_GUARD;
 if (!contentGuard || typeof contentGuard.available !== "function") throw Error("Content Guard unavailable");
 const catalog = path.join(root,"data/index/portal.index.json");
+const galleryDir = path.join(root,"data/gallery");
+const retryPath = path.join(galleryDir,"retries.json");
+const statusPath = path.join(galleryDir,"status.json");
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file,"utf8")); }
+  catch(error) { if (error.code === "ENOENT") return fallback; throw error; }
+}
+function atomicJson(file, value) {
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const tmp=file+"."+process.pid+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(value,null,2)+"\n",{flag:"wx"});
+  fs.renameSync(tmp,file);
+}
 const doc = JSON.parse(fs.readFileSync(catalog,"utf8"));
 const coin = process.argv[4] || "mvc";
 if (!["mvc","bsv"].includes(coin)) throw Error("Unsupported ledger");
@@ -41,12 +54,17 @@ const revision = "shared-protocol-v3";
 const limit = 32;
 const ext = {"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp"};
 let examined=0, images=0, text=0, errors=0, skipped=0;
+const retryLedger=readJson(retryPath,{schema:"chisel-gallery-retries-v1",items:{}});
+if (retryLedger.schema!=="chisel-gallery-retries-v1" || !retryLedger.items || typeof retryLedger.items!=="object") throw Error("Invalid gallery retry ledger");
+const now=Date.now();
 async function main() {
 for (const row of doc.transactions) {
   if (row.coin !== coin) continue;
   if (examined + errors >= limit) break;
   if (coin === "bsv" && !String(row.rawPath || "").endsWith(".tx")) continue;
   const old=row.summary||{}, txid=String(row.txid||"");
+  const pending=retryLedger.items[txid];
+  if (pending && Number(pending.nextAttemptAt)>now) { skipped++; continue; }
   if (!isCustodyRow(row,txid)) {
     errors++;continue;
   }
@@ -56,6 +74,7 @@ for (const row of doc.transactions) {
     const summary={...old,contentGuard:"unavailable"};
     for (const key of ["imageAssetPath","imageMime","imageBytes","imageAssetId"]) delete summary[key];
     row.summary=summary;
+    delete retryLedger.items[txid];
     examined++;skipped++;continue;
   }
   // A current transform revision is not proof that image hydration completed.
@@ -78,7 +97,7 @@ for (const row of doc.transactions) {
     const file=api.thumbnailFile(raw,coin);
     if(file && file.complete && file.data.length===file.bytes && ext[file.mime]) {
       const digest=crypto.createHash("sha256").update(file.data).digest("hex");
-      const relative="assets/"+coin+"/"+txid.slice(0,2)+"/"+txid+"/"+digest+"."+ext[file.mime];
+      const relative="assets/shared/"+digest.slice(0,2)+"/"+digest+"."+ext[file.mime];
       const dest=path.join(root,"data",relative);
       fs.mkdirSync(path.dirname(dest),{recursive:true});
       if (fs.existsSync(dest)) {
@@ -88,16 +107,32 @@ for (const row of doc.transactions) {
       images++;
     }
     row.summary=summary;
+    delete retryLedger.items[txid];
     examined++;
-  } catch(error) {errors++;console.warn(txid,error.message);}
+  } catch(error) {
+    errors++;
+    const attempts=Math.min(20,(pending?.attempts||0)+1);
+    const delay=Math.min(6*60*60*1000,30*1000*Math.pow(2,attempts-1));
+    retryLedger.items[txid]={coin,attempts,nextAttemptAt:now+delay,lastError:String(error.message).slice(0,300)};
+    console.warn(txid,error.message);
+  }
 }
-console.log(JSON.stringify({examined,images,text,skipped,errors}));
+console.log(JSON.stringify({examined,images,text,skipped,errors,retries:Object.keys(retryLedger.items).length}));
+atomicJson(retryPath,retryLedger);
 if(errors) {
   console.error("Enrichment failed; catalog not replaced; raw custody unchanged.");
   process.exit(1);
 }
 const tmp=catalog+".tmp";
 fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
+const coverage=readJson(path.join(root,"data/coverage",coin,"forward.json"),{});
+const status=readJson(statusPath,{schema:"chisel-gallery-status-v1",chains:{}});
+status.schema="chisel-gallery-status-v1";
+status.chains=status.chains||{};
+status.chains[coin]={indexedHeight:Number(coverage.lastCompleteHeight||0),updatedAt:new Date().toISOString()};
+status.imageCount=doc.transactions.filter(row=>row.summary&&row.summary.imageAssetPath).length;
+status.lastSuccessfulUpdate=new Date().toISOString();
+atomicJson(statusPath,status);
 
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
