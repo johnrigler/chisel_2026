@@ -2,6 +2,7 @@
 "use strict";
 // Host for shared Chisel browser JavaScript. No npm or duplicate protocol parser.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
+const createThumbnail = require("./gallery-thumbnail.cjs");
 const root = path.resolve(process.argv[2] || "."), core = path.resolve(process.argv[3] || "core");
 for (const name of ["chisel.utxo.wire.js","chisel.bsv.media.js","chisel.portal.payload.js","chisel.transform.js"])
   require(fs.existsSync(path.join(core,"js",name)) ? path.join(core,"js",name) : path.join(core,name));
@@ -72,16 +73,21 @@ for (const row of doc.transactions) {
   // custody refresh before opening raw transaction bytes or derived media.
   if (!await contentGuard.available(txid,row.rawPath,old.imageAssetPath||"")) {
     const summary={...old,contentGuard:"unavailable"};
-    for (const key of ["imageAssetPath","imageMime","imageBytes","imageAssetId"]) delete summary[key];
+    for (const key of ["imageAssetPath","imageMime","imageBytes","imageAssetId","thumbnailAssetPath","thumbnailMime","thumbnailBytes","thumbnailAssetId"]) delete summary[key];
     row.summary=summary;
     delete retryLedger.items[txid];
     examined++;skipped++;continue;
   }
   // A current transform revision is not proof that image hydration completed.
   // Revisit text-only records and missing/corrupt asset paths on later runs.
-  if (old.transformRevision===revision && old.imageAssetPath &&
-    new RegExp("^assets/"+coin+"/[a-f0-9/.-]+(?:png|jpg|gif|webp)$").test(old.imageAssetPath) &&
-    fs.existsSync(path.join(root,"data",old.imageAssetPath))) {skipped++;continue;}
+  const validAssetPath = value => typeof value === "string" &&
+    /^assets\/(?:shared|bsv|mvc)\/[a-f0-9/.-]+\.(?:png|jpg|gif|webp)$/.test(value);
+  const validThumbnailPath = value => typeof value === "string" &&
+    /^assets\/thumbnails\/[a-f0-9/.-]+\.png$/.test(value);
+  if (old.transformRevision===revision && validAssetPath(old.imageAssetPath) &&
+    validThumbnailPath(old.thumbnailAssetPath) &&
+    fs.existsSync(path.join(root,"data",old.imageAssetPath)) &&
+    fs.existsSync(path.join(root,"data",old.thumbnailAssetPath))) {skipped++;continue;}
   try {
     const rawPath=path.join(layout==="root"?root:path.join(root,"data"),row.rawPath);
     if (!rawPath.startsWith(custodyDir+path.sep) || fs.realpathSync(rawPath)!==rawPath) throw Error("Custody path escapes logical root");
@@ -103,7 +109,16 @@ for (const row of doc.transactions) {
       if (fs.existsSync(dest)) {
         if (crypto.createHash("sha256").update(fs.readFileSync(dest)).digest("hex")!==digest) throw Error("existing derived asset mismatch");
       } else fs.writeFileSync(dest,file.data,{flag:"wx"});
-      Object.assign(summary,{imageAssetPath:relative,imageMime:file.mime,imageBytes:file.bytes,imageAssetId:digest});
+      const thumbnail = createThumbnail(file.data);
+      const thumbnailDigest = crypto.createHash("sha256").update(thumbnail).digest("hex");
+      const thumbnailRelative = "assets/thumbnails/"+thumbnailDigest.slice(0,2)+"/"+thumbnailDigest+".png";
+      const thumbnailDest = path.join(root,"data",thumbnailRelative);
+      fs.mkdirSync(path.dirname(thumbnailDest),{recursive:true});
+      if (fs.existsSync(thumbnailDest)) {
+        if (crypto.createHash("sha256").update(fs.readFileSync(thumbnailDest)).digest("hex")!==thumbnailDigest) throw Error("existing thumbnail digest mismatch");
+      } else fs.writeFileSync(thumbnailDest,thumbnail,{flag:"wx"});
+      Object.assign(summary,{imageAssetPath:relative,imageMime:file.mime,imageBytes:file.bytes,imageAssetId:digest,
+        thumbnailAssetPath:thumbnailRelative,thumbnailMime:"image/png",thumbnailBytes:thumbnail.length,thumbnailAssetId:thumbnailDigest});
       images++;
     }
     row.summary=summary;
@@ -117,14 +132,26 @@ for (const row of doc.transactions) {
     console.warn(txid,error.message);
   }
 }
-console.log(JSON.stringify({examined,images,text,skipped,errors,retries:Object.keys(retryLedger.items).length}));
+console.log(JSON.stringify({examined,images,thumbnails:images,text,skipped,errors,retries:Object.keys(retryLedger.items).length}));
 atomicJson(retryPath,retryLedger);
 if(errors) {
   console.error("Enrichment incomplete; retry ledger saved; catalog remains unchanged.");
   return;
 }
-const tmp=catalog+".tmp";
-fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
+// Validate every published derived path before replacing the shared catalog.
+for (const row of doc.transactions) {
+  const summary=row.summary||{};
+  for (const key of ["imageAssetPath","thumbnailAssetPath"]) {
+    const value=summary[key];
+    if (!value) continue;
+    if (typeof value!=="string" || value.startsWith("/") || value.split("/").includes("..")) throw Error("Unsafe derived asset path");
+    const file=path.resolve(root,"data",value);
+    if (!file.startsWith(path.resolve(root,"data")+path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) throw Error("Missing derived asset: "+key);
+    const expected=key==="imageAssetPath"?summary.imageAssetId:summary.thumbnailAssetId;
+    if (expected && crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")!==expected) throw Error("Derived asset digest mismatch: "+key);
+  }
+}
+atomicJson(catalog,doc);
 // BSV's authoritative scanner cursor is named verified-forward.json;
 // MVC's cursor is forward.json. Never publish a zero height just because
 // a chain uses a different checkpoint filename.
@@ -145,6 +172,9 @@ for (const chain of ["bsv","mvc"]) byChain[chain]=doc.transactions.filter(row=>
 const uniqueAssets=new Set(imageRows.map(row=>row.summary.imageAssetId||row.summary.imageAssetPath));
 status.imageCount=imageRows.length; // retain the existing field's row-count meaning
 status.imageCounts={records:imageRows.length,uniqueAssets:uniqueAssets.size,byChain};
+const thumbnailRows=doc.transactions.filter(row=>row.summary&&row.summary.thumbnailAssetPath);
+const uniqueThumbnails=new Set(thumbnailRows.map(row=>row.summary.thumbnailAssetId||row.summary.thumbnailAssetPath));
+status.thumbnailCounts={records:thumbnailRows.length,uniqueAssets:uniqueThumbnails.size};
 status.lastSuccessfulUpdate=new Date().toISOString();
 atomicJson(statusPath,status);
 
