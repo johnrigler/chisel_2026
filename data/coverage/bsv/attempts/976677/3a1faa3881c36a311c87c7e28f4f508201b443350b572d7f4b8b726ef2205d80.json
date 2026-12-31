@@ -1,0 +1,38 @@
+{
+  "startOrdinal": 257,
+  "nextOrdinal": 258,
+  "enumerated": 258,
+  "verified": 1,
+  "selected": 1,
+  "selectedTxids": [
+    "c49bc8ede6b3c1251f5863d6acbe94cf35f2e18b1c311beb9af85340fe5bab25"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 257,
+      "txid": "c49bc8ede6b3c1251f5863d6acbe94cf35f2e18b1c311beb9af85340fe5bab25",
+      "size": 678,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 1,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976677,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000055c634c6a6de84b50ff07d3f37d88c8eaca4438cc7b0e01",
+  "blockTime": 1795390514,
+  "enumerationComplete": true
+}
