@@ -18,3 +18,12 @@ test("rejects invalid and oversized source data", () => {
     assert.throws(() => createThumbnail(Buffer.alloc(0)), /Invalid thumbnail source/);
     assert.throws(() => createThumbnail(Buffer.alloc(32 * 1024 * 1024 + 1)), /Invalid thumbnail source/);
 });
+
+test("accepts Uint8Array payloads from the shared Chisel transform", () => {
+    const source = new Uint8Array(Buffer.concat([
+        Buffer.from("P6\\n1 1\\n255\\n", "ascii"),
+        Buffer.from([12, 34, 56])
+    ]));
+    const thumbnail = createThumbnail(source);
+    assert.equal(thumbnail.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+});
