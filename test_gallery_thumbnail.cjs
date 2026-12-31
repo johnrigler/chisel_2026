@@ -21,7 +21,7 @@ test("rejects invalid and oversized source data", () => {
 
 test("accepts Uint8Array payloads from the shared Chisel transform", () => {
     const source = new Uint8Array(Buffer.concat([
-        Buffer.from("P6\\n1 1\\n255\\n", "ascii"),
+        Buffer.from("P6\n1 1\n255\n", "ascii"),
         Buffer.from([12, 34, 56])
     ]));
     const thumbnail = createThumbnail(source);
@@ -30,7 +30,7 @@ test("accepts Uint8Array payloads from the shared Chisel transform", () => {
 
 test("accepts ArrayBuffer payloads", () => {
     const source = Buffer.concat([
-        Buffer.from("P6\\n1 1\\n255\\n", "ascii"),
+        Buffer.from("P6\n1 1\n255\n", "ascii"),
         Buffer.from([90, 80, 70])
     ]);
     const thumbnail = createThumbnail(source.buffer.slice(
