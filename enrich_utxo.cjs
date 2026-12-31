@@ -136,6 +136,7 @@ console.log(JSON.stringify({examined,images,thumbnails:images,text,skipped,error
 atomicJson(retryPath,retryLedger);
 if(errors) {
   console.error("Enrichment incomplete; retry ledger saved; catalog remains unchanged.");
+  process.exitCode=1;
   return;
 }
 // Validate every published derived path before replacing the shared catalog.
