@@ -12,6 +12,8 @@ on:
       - 'utxo_ingest.py'
       - 'run_utxo_local.py'
       - 'enrich_utxo.cjs'
+      - 'gallery-thumbnail.cjs'
+      - 'test_gallery_thumbnail.cjs'
   workflow_dispatch:
     inputs:
       direction:
@@ -45,7 +47,10 @@ jobs:
           python3 chisel_2026/test_mvc_ingest.py
           PYTHONPATH=scanner/tools python3 chisel_2026/test_bsv_ingest.py
           PYTHONPATH=scanner/tools python3 -m unittest discover -s chisel_2026 -p 'test_bsv_bulk.py'
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
           node --test scanner/tests/chisel-transform.test.mjs
+          node --test chisel_2026/test_gallery_thumbnail.cjs
       - name: Preserve BSV transaction slices
         working-directory: chisel_2026
         env:
@@ -63,6 +68,8 @@ jobs:
           python3 ../scanner/tools/archive_weekly.py . --apply
           git add -- data/index/portal.index.json data/weekly.manifest.json data/index/weekly
           if [ -d data/assets/bsv ]; then git add -- data/assets/bsv; fi
+          if [ -d data/assets/shared ]; then git add -- data/assets/shared; fi
+          if [ -d data/assets/thumbnails ]; then git add -- data/assets/thumbnails; fi
           if [ -d data/gallery ]; then git add -- data/gallery; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Enrich BSV archive with shared Chisel transform"
