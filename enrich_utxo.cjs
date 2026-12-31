@@ -125,12 +125,26 @@ if(errors) {
 }
 const tmp=catalog+".tmp";
 fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+"\n");fs.renameSync(tmp,catalog);
-const coverage=readJson(path.join(root,"data/coverage",coin,"forward.json"),{});
+// BSV's authoritative scanner cursor is named verified-forward.json;
+// MVC's cursor is forward.json. Never publish a zero height just because
+// a chain uses a different checkpoint filename.
+const coverageNames=coin==="bsv"?["verified-forward.json","forward.json"]:["forward.json","verified-forward.json"];
+let coverage={};
+for (const name of coverageNames) {
+  const candidate=path.join(root,"data/coverage",coin,name);
+  if (fs.existsSync(candidate)) { coverage=readJson(candidate,{}); break; }
+}
 const status=readJson(statusPath,{schema:"chisel-gallery-status-v1",chains:{}});
 status.schema="chisel-gallery-status-v1";
 status.chains=status.chains||{};
 status.chains[coin]={indexedHeight:Number(coverage.lastCompleteHeight||0),updatedAt:new Date().toISOString()};
-status.imageCount=doc.transactions.filter(row=>row.summary&&row.summary.imageAssetPath).length;
+const imageRows=doc.transactions.filter(row=>row.summary&&row.summary.imageAssetPath);
+const byChain={};
+for (const chain of ["bsv","mvc"]) byChain[chain]=doc.transactions.filter(row=>
+  row.coin===chain && row.summary && row.summary.imageAssetPath).length;
+const uniqueAssets=new Set(imageRows.map(row=>row.summary.imageAssetId||row.summary.imageAssetPath));
+status.imageCount=imageRows.length; // retain the existing field's row-count meaning
+status.imageCounts={records:imageRows.length,uniqueAssets:uniqueAssets.size,byChain};
 status.lastSuccessfulUpdate=new Date().toISOString();
 atomicJson(statusPath,status);
 
