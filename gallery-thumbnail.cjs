@@ -2,7 +2,7 @@
 const {spawnSync} = require("node:child_process");
 
 module.exports = function createThumbnail(data) {
-    if (!(Buffer.isBuffer(data) || data instanceof Uint8Array) || data.length === 0 || data.length > 32 * 1024 * 1024) {
+    if (!data || !Number.isSafeInteger(data.length) || data.length === 0 || data.length > 32 * 1024 * 1024) {
         throw new Error("Invalid thumbnail source bytes");
     }
     const source = Buffer.from(data);
