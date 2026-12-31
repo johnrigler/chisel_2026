@@ -27,3 +27,14 @@ test("accepts Uint8Array payloads from the shared Chisel transform", () => {
     const thumbnail = createThumbnail(source);
     assert.equal(thumbnail.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
 });
+
+test("accepts ArrayBuffer payloads", () => {
+    const source = Buffer.concat([
+        Buffer.from("P6\\n1 1\\n255\\n", "ascii"),
+        Buffer.from([90, 80, 70])
+    ]);
+    const thumbnail = createThumbnail(source.buffer.slice(
+        source.byteOffset, source.byteOffset + source.byteLength
+    ));
+    assert.equal(thumbnail.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+});
