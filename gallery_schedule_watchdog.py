@@ -22,7 +22,7 @@ def parse_time(value):
 
 def should_dispatch(status, runs, now, stale_after):
     updated = parse_time(status.get("updatedAt"))
-    active = any(run.get("status") in ("queued", "in_progress") for run in runs)
+    active = any(run.get("status") in ("queued", "pending", "in_progress", "waiting", "requested") for run in runs)
     return now - updated >= stale_after and not active
 
 

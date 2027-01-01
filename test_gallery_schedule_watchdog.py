@@ -29,6 +29,11 @@ class WatchdogTests(unittest.TestCase):
         result = plan(self.status, queued, [], now=self.now)
         self.assertFalse(result["bsv"])
 
+    def test_pending_run_suppresses_duplicate_dispatch(self):
+        pending = [{"status": "pending"}]
+        result = plan(self.status, pending, [], now=self.now)
+        self.assertFalse(result["bsv"])
+
     def test_unknown_terminal_run_does_not_suppress_recovery(self):
         failed = [{"status": "completed", "conclusion": "failure"}]
         result = plan(self.status, failed, [], now=self.now)
