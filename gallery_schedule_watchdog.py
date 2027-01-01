@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Plan recovery dispatches for existing gallery ingestion workflows."""
+"""Plan recovery dispatches for existing gallery ingestion and Pages workflows."""
 import argparse
 import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+
+ACTIVE_STATES = ("queued", "pending", "in_progress", "waiting", "requested")
 
 
 def read_json(path):
@@ -13,20 +16,36 @@ def read_json(path):
 
 def parse_time(value):
     if not isinstance(value, str) or not value:
-        raise ValueError("missing chain update timestamp")
+        raise ValueError("missing update timestamp")
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
-        raise ValueError("chain update timestamp must include a timezone")
+        raise ValueError("update timestamp must include a timezone")
     return parsed.astimezone(timezone.utc)
+
+
+def has_active_run(runs):
+    return any(run.get("status") in ACTIVE_STATES for run in runs)
 
 
 def should_dispatch(status, runs, now, stale_after):
     updated = parse_time(status.get("updatedAt"))
-    active = any(run.get("status") in ("queued", "pending", "in_progress", "waiting", "requested") for run in runs)
-    return now - updated >= stale_after and not active
+    return now - updated >= stale_after and not has_active_run(runs)
 
 
-def plan(status_doc, bsv_runs, mvc_runs, now=None, stale_minutes=45):
+def should_publish(status_doc, bsv_runs, mvc_runs, pages_runs, now):
+    if has_active_run(bsv_runs) or has_active_run(mvc_runs) or has_active_run(pages_runs):
+        return False
+    updated = parse_time(status_doc.get("lastSuccessfulUpdate"))
+    if not pages_runs:
+        return True
+    latest = max(pages_runs, key=lambda run: parse_time(run.get("created_at")))
+    created = parse_time(latest.get("created_at"))
+    if latest.get("conclusion") != "success":
+        return now - created >= timedelta(minutes=15)
+    return created < updated
+
+
+def plan(status_doc, bsv_runs, mvc_runs, pages_runs, now=None, stale_minutes=45):
     now = now or datetime.now(timezone.utc)
     stale_after = timedelta(minutes=stale_minutes)
     chains = status_doc.get("chains")
@@ -38,6 +57,7 @@ def plan(status_doc, bsv_runs, mvc_runs, now=None, stale_minutes=45):
         if not isinstance(record, dict):
             raise ValueError(f"gallery status missing {chain} chain")
         result[chain] = should_dispatch(record, runs, now, stale_after)
+    result["pages"] = should_publish(status_doc, bsv_runs, mvc_runs, pages_runs, now)
     return result
 
 
@@ -46,6 +66,7 @@ def main():
     parser.add_argument("--status", required=True)
     parser.add_argument("--bsv-runs", required=True)
     parser.add_argument("--mvc-runs", required=True)
+    parser.add_argument("--pages-runs", required=True)
     parser.add_argument("--stale-minutes", type=int, default=45)
     args = parser.parse_args()
     if args.stale_minutes < 15:
@@ -55,10 +76,11 @@ def main():
         raise ValueError("unsupported gallery status schema")
     bsv = read_json(args.bsv_runs).get("workflow_runs", [])
     mvc = read_json(args.mvc_runs).get("workflow_runs", [])
-    if not isinstance(bsv, list) or not isinstance(mvc, list):
+    pages = read_json(args.pages_runs).get("workflow_runs", [])
+    if not all(isinstance(value, list) for value in (bsv, mvc, pages)):
         raise ValueError("workflow run response is malformed")
-    result = plan(status, bsv, mvc, stale_minutes=args.stale_minutes)
-    lines = [f"{chain}={'true' if dispatch else 'false'}" for chain, dispatch in result.items()]
+    result = plan(status, bsv, mvc, pages, stale_minutes=args.stale_minutes)
+    lines = [f"{name}={'true' if dispatch else 'false'}" for name, dispatch in result.items()]
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
