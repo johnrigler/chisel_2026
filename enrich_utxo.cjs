@@ -84,6 +84,8 @@ for (const row of doc.transactions) {
     /^assets\/(?:shared|bsv|mvc)\/[a-f0-9/.-]+\.(?:png|jpg|gif|webp)$/.test(value);
   const validThumbnailPath = value => typeof value === "string" &&
     /^assets\/thumbnails\/[a-f0-9/.-]+\.png$/.test(value);
+  if (old.transformRevision===revision && old.mediaChecked===true &&
+    !old.imageAssetPath && !old.thumbnailAssetPath) {skipped++;continue;}
   if (old.transformRevision===revision && validAssetPath(old.imageAssetPath) &&
     validThumbnailPath(old.thumbnailAssetPath) &&
     fs.existsSync(path.join(root,"data",old.imageAssetPath)) &&
@@ -98,7 +100,8 @@ for (const row of doc.transactions) {
     if(raw.txid!==txid || raw.coin!==coin || (!rawPath.endsWith(".tx") && raw.txidVerified!==true)) throw Error("custody identity mismatch");
     const result=api.classifyRecord(raw,coin);
     const summary={...old,coin,ticker,title:result.title||old.title,
-      recordKind:result.kind,files:result.files,recordType:result.recordType,transformRevision:revision};
+      recordKind:result.kind,files:result.files,recordType:result.recordType,
+      transformRevision:revision,mediaChecked:true};
     if (result.text) {summary.opReturnText=result.text;text++;}
     let file=api.thumbnailFile(raw,coin);
     // If the transaction no longer yields raster bytes, reuse only the already
