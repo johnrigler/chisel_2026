@@ -1,0 +1,72 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 5,
+  "enumerated": 5,
+  "verified": 5,
+  "selected": 3,
+  "selectedTxids": [
+    "1367448aa8dedca108e103bee87b092a87d4d28551d606f81f416523bd4f563c",
+    "120ba4980685ee84fb78eee987cc0e2be26251d961fbbfe423b6cf6edbc99e5c",
+    "a6a86ac4389b25cbe08cb687127c3fbf37439618742982029b66a1fdf98af053"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "36f97496c04080beff32723d0c247dc3cfce6d65bc4c915d7eb7021731e6a935",
+      "size": 140,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "60be75873dd26e027210ee236b689993a0fd610d59b289bfefc6a8f59796faef",
+      "size": 373,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 2,
+      "txid": "1367448aa8dedca108e103bee87b092a87d4d28551d606f81f416523bd4f563c",
+      "size": 236,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 3,
+      "txid": "120ba4980685ee84fb78eee987cc0e2be26251d961fbbfe423b6cf6edbc99e5c",
+      "size": 234,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "a6a86ac4389b25cbe08cb687127c3fbf37439618742982029b66a1fdf98af053",
+      "size": 344,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "end",
+  "complete": true,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 5,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976681,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "000000000000000018ea2d6b4b6d94c6886560394fd496dbf31efb57f325f7dc",
+  "blockTime": 1795392282,
+  "enumerationComplete": true
+}
