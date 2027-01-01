@@ -39,11 +39,13 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/451865713/runs?branch=main&per_page=20" > "$RUNNER_TEMP/bsv-runs.json"
           gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/447892137/runs?branch=main&per_page=20" > "$RUNNER_TEMP/mvc-runs.json"
           gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/434311048/runs?branch=main&per_page=20" > "$RUNNER_TEMP/pages-runs.json"
+          main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
           python3 gallery_schedule_watchdog.py \
             --status data/gallery/status.json \
             --bsv-runs "$RUNNER_TEMP/bsv-runs.json" \
             --mvc-runs "$RUNNER_TEMP/mvc-runs.json" \
             --pages-runs "$RUNNER_TEMP/pages-runs.json" \
+            --main-sha "$main_sha" \
             --stale-minutes 45
       - name: Recover stale BSV ingestion
         if: steps.freshness.outputs.bsv == 'true'
