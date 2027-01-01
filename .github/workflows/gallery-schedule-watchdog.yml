@@ -7,6 +7,10 @@ on:
       - 'gallery_schedule_watchdog.py'
       - 'test_gallery_schedule_watchdog.py'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['BSV archive ingestion', 'MVC archive ingestion pilot', 'Publish static archive directory']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '7,22,37,52 * * * *'
 permissions:
