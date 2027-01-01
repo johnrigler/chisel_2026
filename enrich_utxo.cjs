@@ -101,7 +101,22 @@ for (const row of doc.transactions) {
     const summary={...old,coin,ticker,title:result.title||old.title,
       recordKind:result.kind,files:result.files,recordType:result.recordType,transformRevision:revision};
     if (result.text) {summary.opReturnText=result.text;text++;}
-    const file=api.thumbnailFile(raw,coin);
+    let file=api.thumbnailFile(raw,coin);
+    // If the transaction no longer yields raster bytes, reuse only the already
+    // published, Content-Guard-approved original asset. Verify its path and
+    // digest before generating a missing thumbnail from it.
+    if (!file || !file.complete || !file.data || file.data.length!==file.bytes || !ext[file.mime]) {
+      const priorPath=old.imageAssetPath, priorMime=old.imageMime;
+      if (validAssetPath(priorPath) && ext[priorMime]) {
+        const priorFile=path.join(root,"data",priorPath);
+        if (fs.existsSync(priorFile) && fs.realpathSync(priorFile)===priorFile) {
+          const priorData=fs.readFileSync(priorFile);
+          const priorDigest=crypto.createHash("sha256").update(priorData).digest("hex");
+          if (old.imageAssetId && priorDigest!==old.imageAssetId) throw Error("existing original asset digest mismatch");
+          file={complete:true,data:priorData,mime:priorMime,bytes:priorData.length};
+        }
+      }
+    }
     if(file && file.complete && file.data.length===file.bytes && ext[file.mime]) {
       const digest=crypto.createHash("sha256").update(file.data).digest("hex");
       const relative="assets/shared/"+digest.slice(0,2)+"/"+digest+"."+ext[file.mime];
