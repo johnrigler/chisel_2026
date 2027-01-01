@@ -23,6 +23,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: main
+          sparse-checkout: |
+            data/gallery/status.json
+            gallery_schedule_watchdog.py
+            test_gallery_schedule_watchdog.py
+          sparse-checkout-cone-mode: false
       - name: Test freshness and active-run decisions
         run: python3 -m unittest -v test_gallery_schedule_watchdog.py
       - name: Inspect chain freshness and active ingestion runs
