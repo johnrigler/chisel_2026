@@ -1,0 +1,143 @@
+{
+  "startOrdinal": 0,
+  "nextOrdinal": 12,
+  "enumerated": 1568,
+  "verified": 12,
+  "selected": 10,
+  "selectedTxids": [
+    "0c67c217a6ad45751d7c6b6191dbe8a3b4758a2019b669011ca9cdd7a72acada",
+    "928db4987d4b35b93e0d7df72a10dd755d126898041f315e51063fbd0bf8d015",
+    "9c74b474c520e1850a9de404885a86e8c6ffcd5dbc161bf958e99ed51f137a91",
+    "56476394230c5e0abfca138326f619b3284434cc927cc90264bebfd7a3fc92d8",
+    "b988d8094be92b93e3739c0b99f1cfc31264e07f710b0031496343db2d9c33a2",
+    "18e0825542f164e6a3c76bd95459123fe4ca84bf54dc4fbda8565fc4d6394125",
+    "d33210968839f084b579221efabade059d295863ffcdc305d111248894d7cc7b",
+    "008e5558718ac4342621ddd8083f4275a9b09b142a47f359f00857b9e5ab21d3",
+    "fbe1442f5409cc630aed3d4d0979ff9036ca1f6b796a5dbd20cd2d4f6c783d6e",
+    "6ba12d8e83ebf45019c4b0612876612559941561f812f8d3c71763aa78b9e2dd"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 0,
+      "txid": "1fbc4a8afa0594421faccc7ed65b55c16d9c9fd5e8d3b0f3325c90fa9afda344",
+      "size": 108,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 1,
+      "txid": "0c67c217a6ad45751d7c6b6191dbe8a3b4758a2019b669011ca9cdd7a72acada",
+      "size": 258,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 2,
+      "txid": "114246a4710e7e68353f11da3346056bbbfaf43935b8455b5c9fbf347e208c03",
+      "size": 372,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 3,
+      "txid": "928db4987d4b35b93e0d7df72a10dd755d126898041f315e51063fbd0bf8d015",
+      "size": 5793,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 4,
+      "txid": "9c74b474c520e1850a9de404885a86e8c6ffcd5dbc161bf958e99ed51f137a91",
+      "size": 915,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 5,
+      "txid": "56476394230c5e0abfca138326f619b3284434cc927cc90264bebfd7a3fc92d8",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 6,
+      "txid": "b988d8094be92b93e3739c0b99f1cfc31264e07f710b0031496343db2d9c33a2",
+      "size": 442,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 7,
+      "txid": "18e0825542f164e6a3c76bd95459123fe4ca84bf54dc4fbda8565fc4d6394125",
+      "size": 571,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 8,
+      "txid": "d33210968839f084b579221efabade059d295863ffcdc305d111248894d7cc7b",
+      "size": 573,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 9,
+      "txid": "008e5558718ac4342621ddd8083f4275a9b09b142a47f359f00857b9e5ab21d3",
+      "size": 572,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 10,
+      "txid": "fbe1442f5409cc630aed3d4d0979ff9036ca1f6b796a5dbd20cd2d4f6c783d6e",
+      "size": 574,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 11,
+      "txid": "6ba12d8e83ebf45019c4b0612876612559941561f812f8d3c71763aa78b9e2dd",
+      "size": 574,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976682,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000182575e22c8a01c9b07c297ede92a0e8e99c7615b8d4d3cd",
+  "blockTime": 1795392886,
+  "enumerationComplete": true
+}
