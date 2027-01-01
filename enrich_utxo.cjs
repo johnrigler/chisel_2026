@@ -76,7 +76,17 @@ for (const row of doc.transactions) {
     const summary={...old,contentGuard:"unavailable"};
     for (const key of ["imageAssetPath","imageMime","imageBytes","imageAssetId","thumbnailAssetPath","thumbnailMime","thumbnailBytes","thumbnailAssetId"]) delete summary[key];
     row.summary=summary;
-    delete retryLedger.items[txid];
+    const hasRaster=!!(file && file.complete && file.data && file.data.length===file.bytes && ext[file.mime]);
+    if (hasRaster) {
+      delete retryLedger.items[txid];
+    } else if (!old.imageAssetPath) {
+      // Defer records with no raster instead of letting the first 32
+      // permanently occupy every enrichment pass. Future runs skip them
+      // until their bounded retry time and continue to later records.
+      const attempts=Math.min(20,(pending?.attempts||0)+1);
+      const delay=Math.min(6*60*60*1000,30*1000*Math.pow(2,attempts-1));
+      retryLedger.items[txid]={coin,attempts,nextAttemptAt:now+delay,lastError:"No raster bytes available for thumbnail enrichment"};
+    }
     examined++;skipped++;continue;
   }
   // A current transform revision is not proof that image hydration completed.
