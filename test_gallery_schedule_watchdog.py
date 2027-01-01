@@ -15,6 +15,15 @@ class WatchdogTests(unittest.TestCase):
             },
         }
 
+    def fresh_status(self):
+        return {
+            "schema": "chisel-gallery-status-v1",
+            "chains": {
+                "bsv": {"updatedAt": "2027-01-01T19:45:00Z"},
+                "mvc": {"updatedAt": "2027-01-01T19:45:00Z"},
+            },
+        }
+
     def test_dispatches_only_stale_chain_without_active_run(self):
         result = plan(self.status, [], [], [], "current-main", now=self.now)
         self.assertEqual(result, {"bsv": True, "mvc": False, "pages": False})
@@ -46,7 +55,7 @@ class WatchdogTests(unittest.TestCase):
 
     def test_pages_dispatches_when_main_is_ahead_of_publication(self):
         published = [{"status": "completed", "conclusion": "success", "created_at": "2027-01-01T19:30:00Z", "head_sha": "old-main"}]
-        result = plan(self.status, [], [], published, "current-main", now=self.now)
+        result = plan(self.fresh_status(), [], [], published, "current-main", now=self.now)
         self.assertTrue(result["pages"])
 
     def test_pages_dispatch_skips_when_publication_matches_main(self):
@@ -61,12 +70,12 @@ class WatchdogTests(unittest.TestCase):
 
     def test_pages_dispatch_waits_for_active_publication(self):
         active = [{"status": "in_progress"}]
-        result = plan(self.status, [], [], active, "current-main", now=self.now)
+        result = plan(self.fresh_status(), [], [], active, "current-main", now=self.now)
         self.assertFalse(result["pages"])
 
     def test_recent_failed_pages_run_is_not_retried_immediately(self):
         failed = [{"status": "completed", "conclusion": "failure", "created_at": "2027-01-01T19:55:00Z", "head_sha": "old-main"}]
-        result = plan(self.status, [], [], failed, "current-main", now=self.now)
+        result = plan(self.fresh_status(), [], [], failed, "current-main", now=self.now)
         self.assertFalse(result["pages"])
 
     def test_old_failed_pages_run_is_retried(self):
