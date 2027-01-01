@@ -61,3 +61,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/447892137/dispatches" -f ref=main
+      - name: Publish updated gallery indexes
+        if: steps.freshness.outputs.pages == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/434311048/dispatches" -f ref=main
