@@ -60,7 +60,7 @@ class WatchdogTests(unittest.TestCase):
 
     def test_pages_dispatch_skips_when_publication_matches_main(self):
         published = [{"status": "completed", "conclusion": "success", "created_at": "2027-01-01T19:30:00Z", "head_sha": "current-main"}]
-        result = plan(self.status, [], [], published, "current-main", now=self.now)
+        result = plan(self.fresh_status(), [], [], published, "current-main", now=self.now)
         self.assertFalse(result["pages"])
 
     def test_pages_dispatch_waits_for_active_ingestion(self):
@@ -80,7 +80,7 @@ class WatchdogTests(unittest.TestCase):
 
     def test_old_failed_pages_run_is_retried(self):
         failed = [{"status": "completed", "conclusion": "failure", "created_at": "2027-01-01T19:30:00Z", "head_sha": "old-main"}]
-        result = plan(self.status, [], [], failed, "current-main", now=self.now)
+        result = plan(self.fresh_status(), [], [], failed, "current-main", now=self.now)
         self.assertTrue(result["pages"])
 
     def test_timezone_is_required(self):
