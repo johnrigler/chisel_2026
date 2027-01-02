@@ -88,10 +88,3 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Enrich BSV archive with shared Chisel transform"
           git push origin HEAD:main
-      - name: Request Pages publication after archive writes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" \\
-            -f event_type=archive-ingestion-complete \\
-            -f 'client_payload[chain]=bsv'
