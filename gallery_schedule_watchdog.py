@@ -68,7 +68,7 @@ def should_publish(bsv_runs, mvc_runs, pages_runs, main_sha, now):
         return True
     latest = max(pages_runs, key=lambda run: parse_time(run.get("created_at")))
     if latest.get("conclusion") != "success":
-        return now - parse_time(latest.get("created_at")) >= timedelta(minutes=15)
+        return retry_ready(pages_runs, now)
     return latest.get("head_sha") != main_sha
 
 
