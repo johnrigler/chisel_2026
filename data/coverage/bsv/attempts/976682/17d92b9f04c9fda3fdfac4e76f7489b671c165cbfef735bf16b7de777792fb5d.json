@@ -1,0 +1,140 @@
+{
+  "startOrdinal": 144,
+  "nextOrdinal": 156,
+  "enumerated": 1568,
+  "verified": 12,
+  "selected": 9,
+  "selectedTxids": [
+    "76a375c2aa10a2a2cf11ca3558a3cede8e1c692f44d67dd53801676e410ecfd1",
+    "374786415a43ae79e61477658943b5137f426a8bd9bd3295055a62432515a53e",
+    "70bb3a8cfb55d2b16df61a410cfb32aaf240dd55c21eb4543bb7afbb30d2e175",
+    "8859d7301f4c908d9314bb823e5dce67e7560152b40e72d18de9aa89962ba049",
+    "007640170da33f69661c8d0f5708c3d81c3cbfa04ac03024c83af0ede47d3a55",
+    "3fdb6a172cf9c7faaa55610fc965c0d897041d3eda9bc3c779cd0371a0ccc150",
+    "e5c670d981532514b0e0fadc58e6d5c5e6d317651e082c11aac615a19391064b",
+    "c4371f280977c3c807156118657762537fd12e4982a615ca36ca08fc48899db3",
+    "a6c2cfcc37c13491eba9afa2521c30c504d8f46b6456a19ea3b726d567298687"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 144,
+      "txid": "76a375c2aa10a2a2cf11ca3558a3cede8e1c692f44d67dd53801676e410ecfd1",
+      "size": 673,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 145,
+      "txid": "374786415a43ae79e61477658943b5137f426a8bd9bd3295055a62432515a53e",
+      "size": 681,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 146,
+      "txid": "70bb3a8cfb55d2b16df61a410cfb32aaf240dd55c21eb4543bb7afbb30d2e175",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 147,
+      "txid": "10daa414387668fe9efff567d782f24e194ed195d5e1014bfdd96638cc002e45",
+      "size": 938,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 148,
+      "txid": "8859d7301f4c908d9314bb823e5dce67e7560152b40e72d18de9aa89962ba049",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 149,
+      "txid": "007640170da33f69661c8d0f5708c3d81c3cbfa04ac03024c83af0ede47d3a55",
+      "size": 1213,
+      "selectionReasons": [
+        "transaction-size",
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 150,
+      "txid": "c5a1117e3a3ac5062f1fb630d1d9a41ea8b49e641e2a6406845cd8351068834d",
+      "size": 972,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 151,
+      "txid": "3fdb6a172cf9c7faaa55610fc965c0d897041d3eda9bc3c779cd0371a0ccc150",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 152,
+      "txid": "e5c670d981532514b0e0fadc58e6d5c5e6d317651e082c11aac615a19391064b",
+      "size": 706,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 153,
+      "txid": "c4371f280977c3c807156118657762537fd12e4982a615ca36ca08fc48899db3",
+      "size": 709,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 154,
+      "txid": "a6c2cfcc37c13491eba9afa2521c30c504d8f46b6456a19ea3b726d567298687",
+      "size": 710,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 155,
+      "txid": "2a3597bac2b8a767a3ba11ed88c429acaad13fc0a4cd8bb603e125345b670570",
+      "size": 972,
+      "selectionReasons": [],
+      "preserved": false
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976682,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000182575e22c8a01c9b07c297ede92a0e8e99c7615b8d4d3cd",
+  "blockTime": 1795392886,
+  "enumerationComplete": true
+}
