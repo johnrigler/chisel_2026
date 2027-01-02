@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 ACTIVE_STATES = ("queued", "pending", "in_progress", "waiting", "requested")
+RETRYABLE_FAILURES = {"failure", "timed_out", "startup_failure"}
+MAX_RETRY_MINUTES = 120
 
 
 def read_json(path):
@@ -27,9 +29,36 @@ def has_active_run(runs):
     return any(run.get("status") in ACTIVE_STATES for run in runs)
 
 
+def retry_ready(runs, now):
+    """Apply cross-run exponential backoff after consecutive failed attempts."""
+    terminal = [run for run in runs if run.get("status") == "completed"]
+    terminal.sort(
+        key=lambda run: parse_time(run.get("updated_at") or run.get("created_at")),
+        reverse=True,
+    )
+    failures = 0
+    latest_failure = None
+    for run in terminal:
+        conclusion = run.get("conclusion")
+        if conclusion in RETRYABLE_FAILURES:
+            failures += 1
+            if latest_failure is None:
+                latest_failure = parse_time(run.get("updated_at") or run.get("created_at"))
+        else:
+            break
+    if failures == 0:
+        return True
+    delay_minutes = min(15 * (2 ** (failures - 1)), MAX_RETRY_MINUTES)
+    return now >= latest_failure + timedelta(minutes=delay_minutes)
+
+
 def should_dispatch(status, runs, now, stale_after):
     updated = parse_time(status.get("updatedAt"))
-    return now - updated >= stale_after and not has_active_run(runs)
+    return (
+        now - updated >= stale_after
+        and not has_active_run(runs)
+        and retry_ready(runs, now)
+    )
 
 
 def should_publish(bsv_runs, mvc_runs, pages_runs, main_sha, now):
