@@ -30,6 +30,8 @@ on:
     workflows: ['MVC archive ingestion pilot', 'BSV archive ingestion', 'Refresh annual archive indexes', 'Main Thunderword address ingestion']
     types: [completed]
     branches: [main]
+  repository_dispatch:
+    types: [archive-ingestion-complete]
 permissions:
   contents: read
   pages: write
