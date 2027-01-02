@@ -43,9 +43,44 @@ class WatchdogTests(unittest.TestCase):
         result = plan(self.status, pending, [], [], "current-main", now=self.now)
         self.assertFalse(result["bsv"])
 
-    def test_unknown_terminal_run_does_not_suppress_recovery(self):
-        failed = [{"status": "completed", "conclusion": "failure"}]
+    def test_recent_failed_ingestion_waits_fifteen_minutes(self):
+        failed = [{
+            "status": "completed",
+            "conclusion": "failure",
+            "created_at": "2027-01-01T19:50:00Z",
+            "updated_at": "2027-01-01T19:55:00Z",
+        }]
         result = plan(self.status, failed, [], [], "current-main", now=self.now)
+        self.assertFalse(result["bsv"])
+
+    def test_old_failed_ingestion_is_retried_after_backoff(self):
+        failed = [{
+            "status": "completed",
+            "conclusion": "failure",
+            "created_at": "2027-01-01T19:20:00Z",
+            "updated_at": "2027-01-01T19:30:00Z",
+        }]
+        result = plan(self.status, failed, [], [], "current-main", now=self.now)
+        self.assertTrue(result["bsv"])
+
+    def test_consecutive_failures_increase_backoff(self):
+        failed = [
+            {"status": "completed", "conclusion": "failure",
+             "created_at": "2027-01-01T19:50:00Z", "updated_at": "2027-01-01T19:55:00Z"},
+            {"status": "completed", "conclusion": "failure",
+             "created_at": "2027-01-01T19:40:00Z", "updated_at": "2027-01-01T19:45:00Z"},
+        ]
+        result = plan(self.status, failed, [], [], "current-main", now=self.now)
+        self.assertFalse(result["bsv"])
+
+    def test_successful_run_resets_failure_backoff(self):
+        runs = [
+            {"status": "completed", "conclusion": "success",
+             "created_at": "2027-01-01T19:58:00Z", "updated_at": "2027-01-01T19:59:00Z"},
+            {"status": "completed", "conclusion": "failure",
+             "created_at": "2027-01-01T19:50:00Z", "updated_at": "2027-01-01T19:55:00Z"},
+        ]
+        result = plan(self.status, runs, [], [], "current-main", now=self.now)
         self.assertTrue(result["bsv"])
 
     def test_uses_chain_specific_timestamps(self):
