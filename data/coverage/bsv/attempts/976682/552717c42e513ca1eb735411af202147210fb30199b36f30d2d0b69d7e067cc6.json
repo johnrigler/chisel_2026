@@ -1,0 +1,142 @@
+{
+  "startOrdinal": 180,
+  "nextOrdinal": 192,
+  "enumerated": 1568,
+  "verified": 12,
+  "selected": 10,
+  "selectedTxids": [
+    "7333d310d5117ca3bc93fe4bcecbd1a5adeb4aa267f38d4d66ee37603817dceb",
+    "0772fbf10d1a41e1a6d4929337f14aab3ec5137b1577a9d1ae99ceaafb986cc9",
+    "3eb7a2f0edaea96628be02957e52d44c556fbc8a1a4d873a5d69549f69821b2a",
+    "69411305a44e1b6e2a6c2dfc53bc81355bfb03eb15a456235fdc0a4378b1cd88",
+    "c63707422f20da9cfcca07e01d5b2ea6dad8741483f848190ee57bf91e1a56bb",
+    "c907530c9d810593ba1ba58c40f5b0e1f17d658caa787258d2e64cd723db66d9",
+    "14cf56386184ce3b27103c5ad9298bd7367fb9b52594b6bcdb909f58cf43568f",
+    "d0ba80c5deea3679e128ba8297e324494ba6f15eca5b73bc7ccb260b65cd296d",
+    "08283d1944a177944be69baa70ed4931d1f0789c6b2b7222a3d2306a431877b5",
+    "dcdc9f9f498edea142b7acabee89f4ef59858b45835679ccd145192e5f8aab21"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 180,
+      "txid": "7333d310d5117ca3bc93fe4bcecbd1a5adeb4aa267f38d4d66ee37603817dceb",
+      "size": 693,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 181,
+      "txid": "11dbe9bdce2aa560ef1d750ed819d06738e86edc81a1d579e5a195f1184ab8d2",
+      "size": 542,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 182,
+      "txid": "0772fbf10d1a41e1a6d4929337f14aab3ec5137b1577a9d1ae99ceaafb986cc9",
+      "size": 714,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 183,
+      "txid": "3eb7a2f0edaea96628be02957e52d44c556fbc8a1a4d873a5d69549f69821b2a",
+      "size": 710,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 184,
+      "txid": "69411305a44e1b6e2a6c2dfc53bc81355bfb03eb15a456235fdc0a4378b1cd88",
+      "size": 634,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 185,
+      "txid": "353deac30d1331d0fc1f67da6b61a8af63d8a6aa4f8112514ac9cee32ccc4051",
+      "size": 542,
+      "selectionReasons": [],
+      "preserved": false
+    },
+    {
+      "ordinal": 186,
+      "txid": "c63707422f20da9cfcca07e01d5b2ea6dad8741483f848190ee57bf91e1a56bb",
+      "size": 258,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 187,
+      "txid": "c907530c9d810593ba1ba58c40f5b0e1f17d658caa787258d2e64cd723db66d9",
+      "size": 743,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 188,
+      "txid": "14cf56386184ce3b27103c5ad9298bd7367fb9b52594b6bcdb909f58cf43568f",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 189,
+      "txid": "d0ba80c5deea3679e128ba8297e324494ba6f15eca5b73bc7ccb260b65cd296d",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 190,
+      "txid": "08283d1944a177944be69baa70ed4931d1f0789c6b2b7222a3d2306a431877b5",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 191,
+      "txid": "dcdc9f9f498edea142b7acabee89f4ef59858b45835679ccd145192e5f8aab21",
+      "size": 442,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976682,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000182575e22c8a01c9b07c297ede92a0e8e99c7615b8d4d3cd",
+  "blockTime": 1795392886,
+  "enumerationComplete": true
+}
