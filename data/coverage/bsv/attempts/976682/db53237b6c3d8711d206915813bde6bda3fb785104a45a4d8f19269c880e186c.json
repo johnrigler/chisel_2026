@@ -1,0 +1,148 @@
+{
+  "startOrdinal": 120,
+  "nextOrdinal": 132,
+  "enumerated": 1568,
+  "verified": 12,
+  "selected": 12,
+  "selectedTxids": [
+    "35fb3ed74e11b0fbe4e9874de24c47a96481417e8fc1b65c485882400dfdf804",
+    "969de00901851509cc4e5c6e61f8c81132d33aa93ff496b8029554a0632aab0a",
+    "5f5bb90997eb49ca1cd598dfbe24f10f693652bd9764238d8a51a8d9943ce940",
+    "500638ea97ea28feed213d3a66ff43e6cbc373976da0fcea6c3635536ade0231",
+    "b987d7e1e262bd7a82ba58bde0dba85aa744f75a24154d7c4d731557735fd8d3",
+    "f823544d5a40641c1482c1a670fdee0314c8abaf76dd6cd647bb17aef1448932",
+    "7b9458b049d8b81e80b6b2e853d6c47b6865f49b121d2f65d213a2a73c9c387f",
+    "cbcdb2a1b7708efaa5c405684e75f911d4f879b9df681288c702037336ec5eec",
+    "b0e90b1c1d4a75c61629c659f63585049c27489469bed15fbd203f27de2e0f5e",
+    "dfd2dfd896618fc41f35fb28bc1caba43a8daa74760475b686d28c44b225d4c4",
+    "515c61835c91a11bf7732f4665ef1fbf11be6ba0a7de5a9bf779ba3ff1f0d2d8",
+    "fd804d5f6af54d032479841f5d8d38f30965c7c213aa4ae4963974475cc2ed9b"
+  ],
+  "unavailable": [],
+  "observations": [
+    {
+      "ordinal": 120,
+      "txid": "35fb3ed74e11b0fbe4e9874de24c47a96481417e8fc1b65c485882400dfdf804",
+      "size": 915,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 121,
+      "txid": "969de00901851509cc4e5c6e61f8c81132d33aa93ff496b8029554a0632aab0a",
+      "size": 467,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 122,
+      "txid": "5f5bb90997eb49ca1cd598dfbe24f10f693652bd9764238d8a51a8d9943ce940",
+      "size": 680,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 123,
+      "txid": "500638ea97ea28feed213d3a66ff43e6cbc373976da0fcea6c3635536ade0231",
+      "size": 706,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 124,
+      "txid": "b987d7e1e262bd7a82ba58bde0dba85aa744f75a24154d7c4d731557735fd8d3",
+      "size": 680,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 125,
+      "txid": "f823544d5a40641c1482c1a670fdee0314c8abaf76dd6cd647bb17aef1448932",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 126,
+      "txid": "7b9458b049d8b81e80b6b2e853d6c47b6865f49b121d2f65d213a2a73c9c387f",
+      "size": 286,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 127,
+      "txid": "cbcdb2a1b7708efaa5c405684e75f911d4f879b9df681288c702037336ec5eec",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 128,
+      "txid": "b0e90b1c1d4a75c61629c659f63585049c27489469bed15fbd203f27de2e0f5e",
+      "size": 709,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 129,
+      "txid": "dfd2dfd896618fc41f35fb28bc1caba43a8daa74760475b686d28c44b225d4c4",
+      "size": 672,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 130,
+      "txid": "515c61835c91a11bf7732f4665ef1fbf11be6ba0a7de5a9bf779ba3ff1f0d2d8",
+      "size": 162,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    },
+    {
+      "ordinal": 131,
+      "txid": "fd804d5f6af54d032479841f5d8d38f30965c7c213aa4ae4963974475cc2ed9b",
+      "size": 287,
+      "selectionReasons": [
+        "data-output"
+      ],
+      "preserved": true
+    }
+  ],
+  "stop": "scan-budget",
+  "complete": false,
+  "rawTransport": {
+    "batchAttempts": 0,
+    "batchHits": 0,
+    "singleAttempts": 12,
+    "requestDelaySeconds": 3.0,
+    "maxTransactionsPerSlice": 12,
+    "finalReserveSeconds": 20
+  },
+  "height": 976682,
+  "source": "https://api.whatsonchain.com/v1/bsv/main",
+  "scannerRef": "590fa127b1fa6d38c4a02f58c5dccc3e62aedc16",
+  "blockHash": "0000000000000000182575e22c8a01c9b07c297ede92a0e8e99c7615b8d4d3cd",
+  "blockTime": 1795392886,
+  "enumerationComplete": true
+}
