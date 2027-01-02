@@ -118,6 +118,14 @@ class WatchdogTests(unittest.TestCase):
         result = plan(self.fresh_status(), [], [], failed, "current-main", now=self.now)
         self.assertTrue(result["pages"])
 
+    def test_consecutive_pages_failures_increase_backoff(self):
+        failed = [
+            {"status": "completed", "conclusion": "failure", "created_at": "2027-01-01T19:50:00Z", "updated_at": "2027-01-01T19:55:00Z", "head_sha": "old-main"},
+            {"status": "completed", "conclusion": "failure", "created_at": "2027-01-01T19:40:00Z", "updated_at": "2027-01-01T19:45:00Z", "head_sha": "older-main"},
+        ]
+        result = plan(self.fresh_status(), [], [], failed, "current-main", now=self.now)
+        self.assertFalse(result["pages"])
+
     def test_timezone_is_required(self):
         self.status["chains"]["bsv"]["updatedAt"] = "2027-01-01T18:00:00"
         with self.assertRaises(ValueError):
